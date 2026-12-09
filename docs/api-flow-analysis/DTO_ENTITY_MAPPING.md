@@ -2,7 +2,7 @@
 
 Status: **Sample, for practice** (prompt #40). Local branch `Master-Mind`, not for merge. Not the code and not a design decision · Last updated: 2026-12-09 · Depends on: [README](README.md), [SERVICE_REPOSITORY_MAPPING.md](SERVICE_REPOSITORY_MAPPING.md)
 
-**Assumption.** The DTOs, entities and mappers are invented for practice.
+**Assumption.** The DTOs, entities and mappers are invented for practice. The practice code in [src/](../../src/README.md) implements them.
 
 ## 1. Mapping approach
 
@@ -15,8 +15,9 @@ The mapping is manual. Each mapper is a set of plain functions in `sample_ui_api
 | `RecommendationMapper` | `to_summary_dto(entity, ticker, latest_event)` | `RecommendationEntity` | `RecommendationSummaryDto` | `LedgerRecommendationService.list_recommendations` |
 | `RecommendationMapper` | `to_detail_dto(entity, ticker, claims, risk, latest_event)` | `RecommendationEntity` and its parts | `RecommendationDetailDto` | `LedgerRecommendationService.get_recommendation` |
 | `RecommendationMapper` | `to_claim_dto(claim, links)` | `ClaimEntity`, `EvidenceLinkEntity` | `ClaimDto`, holding a list of `EvidenceLinkDto` | `to_detail_dto` |
-| `OutcomeMapper` | `to_dto(entity)` | `OutcomeEntity` | `OutcomeDto` | `EvaluationOutcomeService.list_outcomes` |
-| `OutcomeMapper` | `to_track_record_dto(entities, as_of)` | A list of `OutcomeEntity` | `TrackRecordDto` | `EvaluationOutcomeService.list_outcomes` |
+| `RecommendationMapper` | `to_risk_dto(risk)` | `RiskAssessmentEntity` | `RiskAssessmentDto` | `to_detail_dto` |
+| `OutcomeMapper` | `to_dto(entity, horizon)` | `OutcomeEntity` and its recommendation's horizon | `OutcomeDto` | `to_track_record_dto` |
+| `OutcomeMapper` | `to_track_record_dto(rows, as_of)` | A list of `OutcomeWithHorizon` | `TrackRecordDto` | `EvaluationOutcomeService.list_outcomes` |
 
 ## 2. Request DTO to entity
 
@@ -30,7 +31,7 @@ The one write: `ApprovalRequestDto` → `ApprovalEventEntity` (table `ledger.app
 | `approver_actor_id` | `request.approver_actor_id` | Copied, after `ActorRepository.find_active` confirms an active approver |
 | `at` | None | Defaulted: the server clock, UTC. The client cannot set it. |
 | `recorded_at` | None | Defaulted: the server clock, UTC |
-| `run_id` | None | Defaulted: the ID of the request's run record |
+| `run_id` | None | Defaulted: a new ID for this request |
 | `supersedes_id` | None | Defaulted: empty. A decision is never corrected in place. |
 
 The query DTOs (`RecommendationListQuery`, `RecommendationDetailQuery`, `OutcomeListQuery`) map to repository arguments, not to entities. `as_of` is parsed to a UTC timestamp. `limit` defaults to 50 and `offset` to 0.
