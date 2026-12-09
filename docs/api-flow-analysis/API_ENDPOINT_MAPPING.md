@@ -2,7 +2,7 @@
 
 Status: **Sample, for practice** (prompt #40). Local branch `Master-Mind`, not for merge. Not the code and not a design decision · Last updated: 2026-12-09 · Depends on: [README](README.md)
 
-**Assumption.** Every endpoint, class and file below is invented for practice. See the [README](README.md).
+**Assumption.** Every endpoint, class and file below is invented for practice. See the [README](README.md). The practice code is in [src/](../../src/README.md), and its tests run the checks in section 3.
 
 ## 1. Endpoints
 
