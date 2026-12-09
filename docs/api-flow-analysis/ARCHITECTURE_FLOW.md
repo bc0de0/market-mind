@@ -2,7 +2,7 @@
 
 Status: **Sample, for practice** (prompt #40). Local branch `Master-Mind`, not for merge. Not the code and not a design decision · Last updated: 2026-12-09 · Depends on: [README](README.md), [ADR-0012](../adr/0012-data-schema-and-repository-layout.md)
 
-**Assumption.** The diagrams show the invented sample API. Table names are from [ADR-0012 D3](../adr/0012-data-schema-and-repository-layout.md#d3--tables).
+**Assumption.** The diagrams show the sample API, as built in [src/](../../src/README.md). Table names are from [ADR-0012 D3](../adr/0012-data-schema-and-repository-layout.md#d3--tables).
 
 ## 1. Layers
 
@@ -12,7 +12,7 @@ flowchart LR
     CTRL --> SVC["Service interfaces<br/>RecommendationService<br/>ApprovalService<br/>OutcomeService"]
     SVC --> IMPL["Service implementations<br/>LedgerRecommendationService<br/>LedgerApprovalService<br/>EvaluationOutcomeService"]
     IMPL --> REPO["Repositories<br/>Recommendation, ApprovalEvent,<br/>Actor, Horizon, Outcome"]
-    REPO --> DB[("PostgreSQL<br/>ledger, evaluation,<br/>registry, pit")]
+    REPO --> DB[("SQLite, standing in<br/>for PostgreSQL<br/>ledger, evaluation,<br/>registry, pit")]
     DB --> REPO
     REPO -- entities --> IMPL
     IMPL --> MAP["Mappers<br/>RecommendationMapper<br/>ApprovalMapper<br/>OutcomeMapper"]
@@ -35,7 +35,7 @@ sequenceDiagram
     C->>S: list_recommendations(query)
     S->>H: is_registered(horizon)
     H-->>S: true
-    S->>R: find_page(as_of, track, horizon, limit, offset)
+    S->>R: find_page(as_of, filters)
     R-->>S: RecommendationEntity rows with ticker
     S->>A: find_latest(id, as_of) for each row
     A-->>S: ApprovalEventEntity or none
@@ -98,9 +98,9 @@ sequenceDiagram
         S-->>C: NotLiveDraftError, AlreadyDecidedError or RiskNotPassedError
         C-->>UI: 409
     else all checks pass
-        S->>M: to_entity(request, id, now, run_id)
+        S->>M: to_entity(body, id, now, run_id)
         M-->>S: ApprovalEventEntity
-        S->>E: insert(entity)
+        S->>E: insert(event)
         E->>DB: INSERT one row
         S->>M: to_response_dto(entity)
         M-->>S: ApprovalResponseDto
@@ -124,7 +124,7 @@ sequenceDiagram
     S->>H: is_registered(horizon)
     S->>O: find_for_issued_live(as_of, horizon)
     O-->>S: OutcomeEntity rows, live and issued only
-    S->>M: to_track_record_dto(entities, as_of)
+    S->>M: to_track_record_dto(rows, as_of)
     M-->>S: TrackRecordDto
     S-->>C: TrackRecordDto
     C-->>UI: 200
