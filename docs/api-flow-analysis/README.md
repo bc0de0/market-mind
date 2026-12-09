@@ -2,11 +2,11 @@
 
 Status: **Sample, for practice** (prompt #40). Local branch `Master-Mind`, not for merge. Not the code and not a design decision · Last updated: 2026-12-09 · Depends on: [05](../05-architecture.md), [ADR-0012](../adr/0012-data-schema-and-repository-layout.md)
 
-This set is a worked example of an API-to-response mapping: endpoint, service, repository, database, mapping, response. It describes a small internal UI API for Market Mind that does not exist. Use it to practise tracing and checking UI API endpoints.
+This set is a worked example of an API-to-response mapping: endpoint, service, repository, database, mapping, response. It describes a small internal UI API for Market Mind. A runnable practice version is in [src/](../../src/README.md); neither is part of the project. Use them to practise tracing and checking UI API endpoints.
 
 **Finding.** The real code has no API (read at commit `1bcf206` on 2026-12-09). Each package holds only `__version__`.
 
-**Assumption.** Everything else in this set is a sample. The class names, file paths, endpoints, queries and DTOs are invented for practice. The table names come from the planned schema in [ADR-0012 D3](../adr/0012-data-schema-and-repository-layout.md#d3--tables), which is also not built.
+**Assumption.** Everything else in this set is a sample. The class names, file paths, endpoints, queries and DTOs are invented for practice. The table names come from the planned schema in [ADR-0012 D3](../adr/0012-data-schema-and-repository-layout.md#d3--tables), which is also not built. The practice code in `src/` follows this set, with SQLite standing in for PostgreSQL.
 
 ## 1. Files
 
@@ -37,14 +37,14 @@ It is internal only. No recommendation leaves the project (RB-1).
 
 ## 4. High-level architecture
 
-Each request passes through the same layers. All sample code sits under a fictional folder, `sample_ui_api/`.
+Each request passes through the same layers. The practice code sits in [src/sample_ui_api/](../../src/sample_ui_api/).
 
 | Layer | Folder | Does |
 |---|---|---|
 | Controller | `sample_ui_api/api/` | Parses the request into a request DTO, calls one service method, turns errors into HTTP codes |
 | Service interface | `sample_ui_api/services/*_service.py` | A `typing.Protocol` that names the methods |
 | Service implementation | `sample_ui_api/services/*_service_impl.py` | Checks the rules, calls repositories and mappers |
-| Repository | `sample_ui_api/repositories/` | A `Protocol` and a PostgreSQL class per table group. Parameterised SQL. `SELECT` and `INSERT` only. |
+| Repository | `sample_ui_api/repositories/` | A `Protocol` and a SQLite class per table group, SQLite standing in for PostgreSQL. Parameterised SQL. `SELECT` and `INSERT` only. |
 | Entity | `sample_ui_api/entities/` | One frozen data class per table row |
 | Mapper | `sample_ui_api/mappers/` | Plain functions from entity to DTO, and from request DTO to entity. No mapping library. |
 | DTO | `sample_ui_api/dtos/` | The request and response shapes |
