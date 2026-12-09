@@ -392,3 +392,15 @@ Interrupted by the owner before any work. Continued in #16.
 ### 2026-12-09 · #43
 
 > Push it to this repo as Master-Mind, with a draft PR marked "practice, do not merge" and a linked issue.
+
+### 2026-12-09 · #44
+
+> The api's which you have made, explain that into simple terms so taht I can explain that like what we created, bnecause it is a practise
+
+### 2026-12-09 · #45
+
+> save this into a .md file to share
+
+### 2026-12-09 · #46
+
+> Now push the branch, I have aded my named in collabrators
