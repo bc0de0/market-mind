@@ -1,21 +1,21 @@
 # Sample API endpoint mapping
 
-Status: **Sample, for practice** (prompt #40). Local branch `Master-Mind`, not for merge. Not the code and not a design decision · Last updated: 2026-12-09 · Depends on: [README](README.md)
+Status: **Sample, for practice** (prompts #40, #54 and #62). Not the code of Market Mind and not a design decision · Last updated: 2026-12-09 · Depends on: [README](README.md)
 
-**Assumption.** Every endpoint, class and file below is invented for practice. See the [README](README.md). The practice code is in [src/](../../src/README.md), and its tests run the checks in section 3.
+**Assumption.** Every endpoint, class and file below is invented for practice. See the [README](README.md). The practice code is in [src/](../../src/README.md), and its tests run the checks in section 4.
 
 ## 1. Endpoints
 
-All paths start with `/api/v1`. Controllers sit in `sample_ui_api/api/`.
+All paths start with `/api/v1`. Controllers sit in `sample_ui_api/api/`. Every request model refuses unknown parameters and fields.
 
-| # | Controller and file | Endpoint | Method | Parameters and body | Request DTO | Response DTO |
+| # | Controller method | Endpoint | Method | Parameters and body | Request DTO | Response DTO |
 |---|---|---|---|---|---|---|
-| 1 | `RecommendationController.list_recommendations`, `recommendation_controller.py` | `/recommendations` | GET | Query: `as_of` (required, UTC), `track` (`live` or `shadow`), `horizon`, `limit` (default 50, max 200), `offset` (default 0) | `RecommendationListQuery` | `RecommendationPageDto` |
-| 2 | `RecommendationController.get_recommendation`, `recommendation_controller.py` | `/recommendations/{recommendation_id}` | GET | Path: `recommendation_id`. Query: `as_of` (required) | `RecommendationDetailQuery` | `RecommendationDetailDto` |
-| 3 | `RecommendationController.create_approval_event`, `recommendation_controller.py` | `/recommendations/{recommendation_id}/approval-events` | POST | Path: `recommendation_id`. Body: `decision`, `approver_actor_id` | `ApprovalRequestDto` | `ApprovalResponseDto` |
-| 4 | `OutcomeController.list_outcomes`, `outcome_controller.py` | `/outcomes` | GET | Query: `as_of` (required), `horizon` | `OutcomeListQuery` | `TrackRecordDto` |
+| 1 | `RecommendationController.list_recommendations` | `/recommendations` | GET | Query: `as_of` (required: with a timezone, 1970 or later, not after now), `track` (`live` or `shadow`), `horizon`, `limit` (1–200, default 50), `offset` (0 to 1,000,000) | `RecommendationListQuery` | `RecommendationPageDto` |
+| 2 | `RecommendationController.get_recommendation` | `/recommendations/{recommendation_id}` | GET | Path: `recommendation_id`. Query: `as_of` (required) | `RecommendationDetailQuery` | `RecommendationDetailDto` |
+| 3 | `RecommendationController.create_approval_event` | `/recommendations/{recommendation_id}/approval-events` | POST | Header: `Authorization: Bearer <token>`. Path: `recommendation_id`. Body: `decision` (`approve` or `reject`) | `ApprovalRequestDto` | `ApprovalResponseDto` |
+| 4 | `OutcomeController.list_outcomes` | `/outcomes` | GET | Query: `as_of` (required), `horizon`, `limit` (1–200, default 50), `offset` (0 to 1,000,000) | `OutcomeListQuery` | `TrackRecordDto` |
 
-Every error returns `ErrorDto` (`code`, `message`). `sample_ui_api/api/error_handlers.py` maps each exception to its status in `to_error_response`.
+Both list responses carry `limit`, `offset` and `has_more`.
 
 ## 2. Endpoint to service
 
@@ -23,36 +23,53 @@ Every error returns `ErrorDto` (`code`, `message`). `sample_ui_api/api/error_han
 |---|---|---|---|---|
 | 1 | `GET /recommendations` | `RecommendationService` | `LedgerRecommendationService` | `list_recommendations(query)` |
 | 2 | `GET /recommendations/{recommendation_id}` | `RecommendationService` | `LedgerRecommendationService` | `get_recommendation(recommendation_id, as_of)` |
-| 3 | `POST /recommendations/{recommendation_id}/approval-events` | `ApprovalService` | `LedgerApprovalService` | `decide(recommendation_id, request)` |
+| 3 | `POST /recommendations/{recommendation_id}/approval-events` | `ApprovalService` | `LedgerApprovalService` | `decide(recommendation_id, body, actor_id)` |
 | 4 | `GET /outcomes` | `OutcomeService` | `EvaluationOutcomeService` | `list_outcomes(query)` |
 
-## 3. Checking that each endpoint works
+For the two recommendation `GET`s and the `POST`, the dependency `authenticated_actor` in `api/auth.py` resolves the token to `actor_id` before the query or body is read or any record is touched. `GET /outcomes`, the public track record, needs no token.
 
-Run each check against a test database seeded with known rows. Use real IDs from the seed in place of the placeholders.
+## 3. Errors
 
-| # | Request | Expect |
-|---|---|---|
-| 1a | `GET /recommendations?as_of=<now>` | 200. Items newest first. Every item recorded at or before `as_of`. `ai_disclosure` present. |
-| 1b | `GET /recommendations` with no `as_of` | 422, code `as_of_required` |
-| 1c | `GET /recommendations?as_of=<now>&horizon=<unregistered horizon>` | 422, code `horizon_not_registered` |
-| 1d | `GET /recommendations?as_of=<now>&limit=500` | 422, code `limit_out_of_range` |
-| 2a | `GET /recommendations/<known id>?as_of=<now>` | 200. Claims in sequence. Every claim has at least one evidence link. |
-| 2b | `GET /recommendations/<unknown id>?as_of=<now>` | 404, code `recommendation_not_found` |
-| 2c | `GET /recommendations/<known id>?as_of=<before it was recorded>` | 404. The row was not knowable at `as_of`. |
-| 3a | `POST` approve, active approver, live draft, risk passed | 201. Status `issued`. One new `ledger.approval_event` row. No other row changed. |
-| 3b | The same `POST` again | 409, code `already_decided` |
-| 3c | `POST` by an actor whose role is not `approver`, or whose `valid_to` has passed | 403, code `approver_not_authorised` |
-| 3d | `POST` on a draft whose risk assessment did not pass | 409, code `risk_not_passed` |
-| 3e | `POST` on a shadow draft | 409, code `not_live_draft` |
-| 3f | `POST` with `decision` other than `approve` or `reject` | 422, code `invalid_decision` |
-| 4a | `GET /outcomes?as_of=<now>` | 200. Only live, issued recommendations. Decimals as strings. |
-| 4b | `GET /outcomes?as_of=<before any maturity>` | 200, with an empty `outcomes` list |
+Every error is an `ErrorDto`: `{"code": ..., "message": ...}`. The OpenAPI document lists each route's errors with this schema.
 
-Example body for check 3a:
+| Status | Codes |
+|---|---|
+| 401 | `authentication_required`, `invalid_token` (with `WWW-Authenticate: Bearer`) |
+| 403 | `approver_not_authorised` |
+| 404 | `recommendation_not_found`; `not_found` for an unknown route |
+| 405 | `method_not_allowed` (with `Allow`) |
+| 409 | `not_live_draft`, `already_decided`, `risk_not_passed`, `evidence_missing` |
+| 422 | `as_of_required`, `as_of_timezone_required`, `as_of_out_of_range`, `as_of_in_future`, `horizon_not_registered`, `limit_out_of_range`, `offset_out_of_range`, `invalid_track`, `invalid_decision`, `unknown_field`, `invalid_request` |
+| 500 | `internal_error`. The body holds no detail; the log does. |
 
-```json
-{
-  "decision": "approve",
-  "approver_actor_id": "<id of an active approver>"
-}
+## 4. Checking that each endpoint works
+
+The tests in `src/tests/` run all of these against a database seeded with the demo data.
+
+| # | Request | Expect | Test file |
+|---|---|---|---|
+| 1 | `GET /recommendations?as_of=<now>`, with a token | 200. Newest first. Only rows recorded by `as_of`. `ai_disclosure` present. Without a token: 401, before anything is looked up | `test_recommendations_api.py`, `test_auth.py` |
+| 2 | `GET /recommendations` with no `as_of`, a timezone-less one, or one in the future | 422: `as_of_required`, `as_of_timezone_required`, `as_of_in_future` | `test_validation.py` |
+| 3 | `limit=0`, `limit=201`, `offset=-1`, `offset=2**63`, an `as_of` before 1970, `horizon=7d`, a horizon registered after `as_of`, `track=paper`, `sort=ticker` | 422 with the matching code, never a 500 | `test_validation.py`, `test_recommendations_api.py` |
+| 4 | Paging with `limit=2` | Pages join up with no gap or repeat; `has_more` false on the last | `test_paging.py` |
+| 5 | `GET /recommendations/<known id>` | 200. Claims in sequence, each with its evidence | `test_recommendations_api.py` |
+| 6 | `GET /recommendations/<id>` before it was recorded, or after it was corrected | 404 | `test_recommendations_api.py`, `test_temporal_reads.py` |
+| 7 | A corrected risk check, outcome or decision | The correction shows from its recording on; earlier reads show the original | `test_temporal_reads.py` |
+| 8 | A delisted instrument | Still listed with its last ticker, and still decidable | `test_temporal_reads.py` |
+| 9 | `POST` without a token, or with an unknown one | 401, for existing and unknown IDs alike | `test_auth.py` |
+| 10 | `POST` by a non-approver | 403, for existing and unknown IDs alike | `test_auth.py` |
+| 11 | `POST` approve by an active approver, live draft, risk passed | 201, status `issued`, one new row, nothing else changed | `test_approvals_api.py` |
+| 12 | A different decision on a decided draft; a shadow draft; a failed risk check; a claim without evidence | 409: `already_decided`, `not_live_draft`, `risk_not_passed`, `evidence_missing` | `test_approvals_api.py`, `test_ledger_rules.py` |
+| 13 | 8 identical approvals of one draft at the same instant | One 201, seven 200 with the same event, one row | `test_transactions.py` |
+| 14 | `GET /outcomes?as_of=<now>` | 200. Issued live recommendations only, paged, decimals as strings | `test_outcomes_api.py`, `test_paging.py` |
+| 15 | An unknown route; a wrong method | 404 `not_found`; 405 `method_not_allowed` | `test_validation.py` |
+
+Example request for check 11. The token is a placeholder: never put a real one in a document.
+
+```http
+POST /api/v1/recommendations/rec-1002/approval-events
+Authorization: Bearer <token issued to an active approver>
+Content-Type: application/json
+
+{"decision": "approve"}
 ```
