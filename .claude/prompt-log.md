@@ -384,3 +384,11 @@ Interrupted by the owner before any work. Continued in #16.
 ### 2026-12-09 · #41
 
 > commit in this local branch only
+
+### 2026-12-09 · #42
+
+> Why I can't see the branch name in the github branchs ?
+
+### 2026-12-09 · #43
+
+> Push it to this repo as Master-Mind, with a draft PR marked "practice, do not merge" and a linked issue.
