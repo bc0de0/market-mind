@@ -193,3 +193,194 @@ Interrupted by the owner before any work. Continued in #16.
 ### 2026-12-08 · #38
 
 > commit, push, PR and merge also check for open PRs from contributors and then merge all to maintain a single source of truth
+
+### 2026-12-09 · #39
+
+> I want to understand the complete backend functionality of this application by tracing the end-to-end flow across the existing codebase.
+>
+> Step 1: Create a separate Git branch
+>
+> Before making any changes:
+>
+> Check the current Git branch.
+> Check git status for uncommitted changes.
+> Do not overwrite, discard, stash, or commit any existing user changes.
+> Create a new branch with the name:
+>
+> feature/api-service-repository-mapping-analysis
+>
+> Switch to the newly created branch.
+> Confirm that the new branch is active.
+>
+> If the working tree has uncommitted changes, stop and report them before proceeding.
+>
+> Step 2: Analyze the complete application flow
+>
+> Analyze the existing codebase and trace every major API functionality using this exact flow:
+>
+> API Endpoint ↓ Service Interface ↓ Service Implementation ↓ Repository Interface / Implementation ↓ Database Tables / Entities OR External API ↓ Mapping Layer ↓ Response DTO ↓ Final API Response
+>
+> Step 3: Analyze each layer
+>
+> 1. API Endpoint
+>
+> Controller name and file path.
+> Endpoint URL.
+> HTTP method.
+> Request parameters and request body.
+> Request DTO.
+> Response DTO.
+>
+> 2. Service Layer
+>
+> Service interface.
+> Service implementation.
+> Method called by the API.
+> Business logic performed.
+> Other service dependencies.
+> Exception handling relevant to the flow.
+>
+> 3. Repository Layer
+>
+> Repository interface and implementation.
+> Repository methods called.
+> Custom queries and stored procedures.
+> Related database entities and tables.
+> CRUD operations performed.
+>
+> 4. Database / External API
+>
+> Identify database tables and entity relationships from the actual code.
+> Identify external API integrations.
+> Identify what data is retrieved, inserted, updated, or deleted.
+> Show the source of the data.
+>
+> 5. Mapping Layer
+>
+> Request DTO to Entity mapping.
+> Entity to Response DTO mapping.
+> Domain model transformations.
+> Manual mapping or mapping framework.
+> Fields transformed, ignored, defaulted, or calculated.
+> Identify where each mapping is invoked.
+>
+> 6. API Response
+>
+> Final response object.
+> Response fields.
+> Response status.
+> How repository data reaches the API response.
+> Step 4: Create documentation
+>
+> Create a separate documentation directory:
+>
+> docs/api-flow-analysis/
+>
+> Create the following files:
+>
+> README.md
+> Application overview.
+> Main backend functionalities.
+> High-level architecture.
+> API_ENDPOINT_MAPPING.md
+> All API endpoints.
+> Endpoint-to-service mapping.
+> SERVICE_REPOSITORY_MAPPING.md
+> Service-to-repository relationships.
+> Repository methods and database entities.
+> DTO_ENTITY_MAPPING.md
+> Request DTO to Entity mapping.
+> Entity to Response DTO mapping.
+> END_TO_END_BUSINESS_FLOW.md
+> Complete API-to-response execution flow.
+> One section per major functionality.
+> ARCHITECTURE_FLOW.md
+> Mermaid diagrams showing the complete execution flow.
+> Step 5: Required output format
+>
+> For every major API functionality, document it using this format:
+>
+> FUNCTIONALITY NAME:
+>
+> API DETAILS:
+>
+> Controller:
+> Endpoint:
+> HTTP Method:
+> Request DTO:
+> Response DTO:
+>
+> SERVICE DETAILS:
+>
+> Service Interface:
+> Service Implementation:
+> Method Name:
+>
+> REPOSITORY DETAILS:
+>
+> Repository Name:
+> Repository Method:
+> Query / Stored Procedure:
+>
+> DATABASE / EXTERNAL API:
+>
+> Database Entity:
+> Database Table:
+> External API (if applicable):
+>
+> MAPPING DETAILS:
+>
+> Source Model:
+> Destination Model:
+> Mapping Class:
+> Mapping Method:
+>
+> RESPONSE DETAILS:
+>
+> Response DTO:
+> Response Fields:
+> HTTP Status:
+>
+> COMPLETE EXECUTION FLOW: API Endpoint → Service → Repository → Database/External API → Mapping → API Response.
+>
+> BUSINESS PURPOSE: Explain what this functionality actually does in simple language.
+>
+> Step 6: Important restrictions
+> Analyze the existing source code only.
+> Do not modify existing business logic.
+> Do not modify controllers, services, repositories, DTOs, entities, or mapping implementations.
+> Only create documentation files inside docs/api-flow-analysis/.
+> Do not refactor or optimize existing code.
+> Do not invent missing database tables, API endpoints, mappings, or business rules.
+> Clearly mark anything that cannot be confirmed from the source code as "Not identified".
+> Include exact source file paths, class names, and method names.
+> Do not analyze frontend, UI, or deployment.
+> Do not expose secrets, API keys, passwords, or sensitive configuration values.
+> Step 7: Final verification
+>
+> After creating the documentation:
+>
+> Verify all documentation files.
+> Verify Mermaid diagrams.
+> Check that referenced classes and methods actually exist.
+> Check git diff.
+> Confirm that no application source files were modified.
+> Report the new branch name.
+> Provide a summary of the documented API functionalities.
+> List any incomplete or untraceable execution flows.
+>
+> Do not commit or push the branch unless explicitly requested.
+>
+> Start with Git status verification and branch creation. Then perform the analysis and create the documentation.
+
+### 2026-12-09 · #40
+
+> I don't want to integrate this task into main code, this is only a practise so just create sample mapping files.
+>
+> THis is a task which I got right now to check the UI API endpoints work.
+>
+> Use the beanch name as "Master-Mind"
+
+### 2026-12-09 · #41
+
+> commit in this local branch only
