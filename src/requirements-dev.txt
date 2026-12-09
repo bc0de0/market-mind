@@ -1,0 +1,9 @@
+-r requirements.txt
+
+# tests
+httpx2==2.18.1
+pytest==9.2.0
+
+# checks, at the versions the repository's CI uses
+mypy==2.4.1
+ruff==0.17.6
