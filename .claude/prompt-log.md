@@ -404,3 +404,15 @@ Interrupted by the owner before any work. Continued in #16.
 ### 2026-12-09 · #46
 
 > Now push the branch, I have aded my named in collabrators
+
+### 2026-12-09 · #47
+
+> Where you added the end points tell me the basic level
+
+### 2026-12-09 · #48
+
+> Create the code for these endpoints in a src folder, please note that this endpoints we are not going to add in our current project, these are only for practise & write the code in a such way that it should look like the human have wrote this code
+
+### 2026-12-09 · #49
+
+> After creating the codes, Push that into this current branch
