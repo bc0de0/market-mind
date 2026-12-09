@@ -2,18 +2,18 @@
 
 Status: **Sample, for practice** (prompt #45). Branch `Master-Mind`, not for merge. Not the code and not a design decision · Last updated: 2026-12-09 · Depends on: [README](README.md)
 
-**Assumption.** This is a practice exercise. Nothing here is running code. It is a written design of a small API, made to practise tracing an API from the request to the response. The detailed files are listed [at the end](#where-the-details-are).
+**Assumption.** This is a practice exercise: a written design of a small API, made to practise tracing an API from the request to the response, and a runnable practice version of it in [src/](../../src/README.md). Neither is part of Market Mind. The detailed files are listed [at the end](#where-the-details-are).
 
 ## In short
 
-As practice, we designed a small internal API for Market Mind, on paper. It has four endpoints:
+As practice, we designed a small internal API for Market Mind, then built a practice version of it. It has four endpoints:
 
 - list recommendations
 - view one recommendation with its reasons and proof
 - let a named person approve or reject a draft
 - show how the approved recommendations turned out
 
-We traced each request through every layer: controller, service, repository, database, mapper and response. Every read is tied to a date, so there is no hindsight, and nothing is ever edited, only added. We also wrote 15 checks to show that each endpoint works, including the error cases.
+We traced each request through every layer: controller, service, repository, database, mapper and response. Every read is tied to a date, so there is no hindsight, and nothing is ever edited, only added. We also wrote 15 checks to show that each endpoint works, including the error cases, and the practice code runs them as automated tests.
 
 ## What Market Mind is
 
@@ -90,3 +90,4 @@ A restaurant is a good picture of the layers.
 | [DTO_ENTITY_MAPPING.md](DTO_ENTITY_MAPPING.md) | Field-by-field mapping: copied, renamed, calculated, defaulted or ignored |
 | [END_TO_END_BUSINESS_FLOW.md](END_TO_END_BUSINESS_FLOW.md) | One full trace per endpoint |
 | [ARCHITECTURE_FLOW.md](ARCHITECTURE_FLOW.md) | Diagrams of the layers, each endpoint and the tables |
+| [src/README.md](../../src/README.md) | The practice code: how to run it and test it |
