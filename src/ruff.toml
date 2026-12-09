@@ -1,0 +1,4 @@
+# Same rules as the rest of the repository. The only change: sort sample_ui_api
+# as first-party in imports, since the root config only lists the real packages.
+extend = "../pyproject.toml"
+src = ["."]
