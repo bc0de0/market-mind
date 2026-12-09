@@ -2,7 +2,7 @@
 
 Status: **Sample, for practice** (prompt #40). Local branch `Master-Mind`, not for merge. Not the code and not a design decision · Last updated: 2026-12-09 · Depends on: [README](README.md), [API_ENDPOINT_MAPPING.md](API_ENDPOINT_MAPPING.md), [SERVICE_REPOSITORY_MAPPING.md](SERVICE_REPOSITORY_MAPPING.md), [DTO_ENTITY_MAPPING.md](DTO_ENTITY_MAPPING.md)
 
-**Assumption.** Every functionality below is invented for practice. All paths are under the fictional `sample_ui_api/`.
+**Assumption.** Every functionality below is invented for practice. All paths are relative to [src/](../../src/README.md), where the practice code is.
 
 ## 1. List recommendations
 
@@ -24,13 +24,13 @@ Status: **Sample, for practice** (prompt #40). Local branch `Master-Mind`, not f
 
 **REPOSITORY DETAILS:**
 
-- Repository Name: `RecommendationRepository` / `PostgresRecommendationRepository`; `ApprovalEventRepository` / `PostgresApprovalEventRepository`; `HorizonRepository` / `PostgresHorizonRepository`
+- Repository Name: `RecommendationRepository` / `SqliteRecommendationRepository`; `ApprovalEventRepository` / `SqliteApprovalEventRepository`; `HorizonRepository` / `SqliteHorizonRepository`
 - Repository Method: `find_page`, `find_latest`, `is_registered`
 - Query / Stored Procedure: `SELECT` with an as-of ticker join. See [the queries](SERVICE_REPOSITORY_MAPPING.md#queries). No stored procedure.
 
 **DATABASE / EXTERNAL API:**
 
-- Database Entity: `RecommendationEntity`, `InstrumentTickerEntity`, `ApprovalEventEntity`
+- Database Entity: `RecommendationEntity`, `ApprovalEventEntity`
 - Database Table: `ledger.recommendation`, `pit.instrument_ticker`, `ledger.approval_event`, `registry.horizon`
 - External API (if applicable): None
 
@@ -71,13 +71,13 @@ Status: **Sample, for practice** (prompt #40). Local branch `Master-Mind`, not f
 
 **REPOSITORY DETAILS:**
 
-- Repository Name: `RecommendationRepository` / `PostgresRecommendationRepository`; `ApprovalEventRepository` / `PostgresApprovalEventRepository`
+- Repository Name: `RecommendationRepository` / `SqliteRecommendationRepository`; `ApprovalEventRepository` / `SqliteApprovalEventRepository`
 - Repository Method: `find_by_id`, `find_claims_with_evidence`, `find_risk_assessment`, `find_latest`
 - Query / Stored Procedure: Four `SELECT` statements, each limited to rows recorded by `as_of`. No stored procedure.
 
 **DATABASE / EXTERNAL API:**
 
-- Database Entity: `RecommendationEntity`, `ClaimEntity`, `EvidenceLinkEntity`, `RiskAssessmentEntity`, `ApprovalEventEntity`, `InstrumentTickerEntity`
+- Database Entity: `RecommendationEntity`, `ClaimEntity`, `EvidenceLinkEntity`, `RiskAssessmentEntity`, `ApprovalEventEntity`
 - Database Table: `ledger.recommendation`, `ledger.claim`, `ledger.evidence_link`, `ledger.risk_assessment`, `ledger.approval_event`, `pit.instrument_ticker`
 - External API (if applicable): None
 
@@ -118,7 +118,7 @@ Status: **Sample, for practice** (prompt #40). Local branch `Master-Mind`, not f
 
 **REPOSITORY DETAILS:**
 
-- Repository Name: `ActorRepository` / `PostgresActorRepository`; `ApprovalEventRepository` / `PostgresApprovalEventRepository`
+- Repository Name: `ActorRepository` / `SqliteActorRepository`; `ApprovalEventRepository` / `SqliteApprovalEventRepository`
 - Repository Method: `find_active`, `find_latest`, `insert`
 - Query / Stored Procedure: Two `SELECT` statements, then one `INSERT`. See [the queries](SERVICE_REPOSITORY_MAPPING.md#queries). No stored procedure.
 
@@ -165,7 +165,7 @@ Status: **Sample, for practice** (prompt #40). Local branch `Master-Mind`, not f
 
 **REPOSITORY DETAILS:**
 
-- Repository Name: `OutcomeRepository` / `PostgresOutcomeRepository`; `HorizonRepository` / `PostgresHorizonRepository`
+- Repository Name: `OutcomeRepository` / `SqliteOutcomeRepository`; `HorizonRepository` / `SqliteHorizonRepository`
 - Repository Method: `find_for_issued_live`, `is_registered`
 - Query / Stored Procedure: One `SELECT` joining outcomes to live recommendations with an `approve` event. No stored procedure.
 
