@@ -2,20 +2,21 @@
 
 from datetime import datetime
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
-from sample_ui_api.dtos.recommendation import RecommendationStatus
+from sample_ui_api.domain import Decision, RecommendationStatus
 
 
 class ApprovalRequestDto(BaseModel):
     """Body of ``POST /recommendations/{recommendation_id}/approval-events``.
 
-    ``decision`` is a plain string on purpose: the service checks it, so a bad
-    value gets the ``invalid_decision`` code rather than a generic one.
+    The approver is not named here: it is the actor the bearer token was issued to.
+    Unknown fields are refused, so a client cannot believe it set one.
     """
 
-    decision: str
-    approver_actor_id: str
+    model_config = ConfigDict(extra="forbid")
+
+    decision: Decision
 
 
 class ApprovalResponseDto(BaseModel):

@@ -17,6 +17,6 @@ class RecommendationService(Protocol):
         """Return one page of recommendations as the ledger knew them at ``query.as_of``."""
 
     def get_recommendation(
-        self, recommendation_id: str, as_of: datetime | None
+        self, recommendation_id: str, as_of: datetime
     ) -> RecommendationDetailDto:
         """Return one recommendation with its claims, evidence and risk check."""

@@ -10,6 +10,8 @@ What the rows are for:
 - rec-1004 is on the shadow track, so nobody may approve it.
 - rec-1005 was rejected. It still has an outcome, because every draft is scored.
 - GLOBEX changed its ticker from GLBX on 2026-11-15, to show the as-of lookup.
+
+Every row is an original, so a record's stable ID is its own id.
 """
 
 import hashlib
@@ -94,10 +96,10 @@ def seed_demo_data(connection: sqlite3.Connection) -> None:
 def _seed_pit(connection: sqlite3.Connection) -> None:
     since = _t("2020-01-01T00:00")
     connection.executemany(
-        "INSERT INTO pit.instrument VALUES (?, ?, ?, ?, ?, NULL)",
+        "INSERT INTO pit.instrument VALUES (?, ?, ?, ?, ?, ?, NULL)",
         [
-            ("ins-acme", "XNYS", "USD", since, SEED_RUN),
-            ("ins-globex", "XNAS", "USD", since, SEED_RUN),
+            ("ins-acme", "ins-acme", "XNYS", "USD", since, SEED_RUN),
+            ("ins-globex", "ins-globex", "XNAS", "USD", since, SEED_RUN),
         ],
     )
     renamed = _t("2026-11-15T00:00")
@@ -114,11 +116,21 @@ def _seed_pit(connection: sqlite3.Connection) -> None:
 def _seed_registry(connection: sqlite3.Connection) -> None:
     since = _t("2026-01-01T00:00")
     connection.executemany(
-        "INSERT INTO registry.actor VALUES (?, ?, ?, ?, ?, ?, ?, NULL)",
+        "INSERT INTO registry.actor VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL)",
         [
-            ("act-approver-1", "Approver One", "approver", since, None, since, SEED_RUN),
+            (
+                "act-approver-1",
+                "act-approver-1",
+                "Approver One",
+                "approver",
+                since,
+                None,
+                since,
+                SEED_RUN,
+            ),
             # Left the approver role at the end of June.
             (
+                "act-approver-2",
                 "act-approver-2",
                 "Approver Two",
                 "approver",
@@ -127,7 +139,16 @@ def _seed_registry(connection: sqlite3.Connection) -> None:
                 since,
                 SEED_RUN,
             ),
-            ("act-promoter-1", "Promoter One", "promoter", since, None, since, SEED_RUN),
+            (
+                "act-promoter-1",
+                "act-promoter-1",
+                "Promoter One",
+                "promoter",
+                since,
+                None,
+                since,
+                SEED_RUN,
+            ),
         ],
     )
     connection.executemany(
@@ -145,6 +166,7 @@ def _seed_recommendations(connection: sqlite3.Connection) -> None:
         rows.append(
             (
                 rec_id,
+                rec_id,
                 instrument,
                 direction,
                 track,
@@ -161,16 +183,26 @@ def _seed_recommendations(connection: sqlite3.Connection) -> None:
         )
         prev_hash = row_hash
     connection.executemany(
-        "INSERT INTO ledger.recommendation VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)",
+        "INSERT INTO ledger.recommendation VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)",
         rows,
     )
 
 
 def _seed_claims_and_risk(connection: sqlite3.Connection) -> None:
     connection.executemany(
-        "INSERT INTO ledger.claim VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL)",
+        "INSERT INTO ledger.claim VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)",
         [
-            (clm_id, rec_id, position, text, kind, fields, _t(_RECORDED_AT[rec_id]), SEED_RUN)
+            (
+                clm_id,
+                clm_id,
+                rec_id,
+                position,
+                text,
+                kind,
+                fields,
+                _t(_RECORDED_AT[rec_id]),
+                SEED_RUN,
+            )
             for clm_id, rec_id, position, text, kind, fields in _CLAIMS
         ],
     )

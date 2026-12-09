@@ -1,18 +1,26 @@
-"""Rows of the ledger schema."""
+"""Rows of the ledger schema.
+
+``id`` names one version of a record. A record that other rows refer to also carries its
+stable ID (``recommendation_id`` of a recommendation, ``claim_id`` of a claim), the same in
+every version; references to it, such as a claim's ``recommendation_id``, use that.
+"""
 
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
 
+from sample_ui_api.domain import ClaimKind, Decision, Direction, RiskResult, Track
+
 
 @dataclass(frozen=True, slots=True)
 class RecommendationEntity:
-    """A row of ``ledger.recommendation``."""
+    """A row of ``ledger.recommendation``: one version of a recommendation."""
 
     id: str
+    recommendation_id: str
     instrument_id: str
-    direction: str
-    track: str
+    direction: Direction
+    track: Track
     horizon: str
     benchmark_rule_version_id: str
     cost_model_rule_version_id: str
@@ -27,13 +35,14 @@ class RecommendationEntity:
 
 @dataclass(frozen=True, slots=True)
 class ClaimEntity:
-    """A row of ``ledger.claim``."""
+    """A row of ``ledger.claim``: one version of a claim."""
 
     id: str
+    claim_id: str
     recommendation_id: str
     position: int
     text: str
-    kind: str
+    kind: ClaimKind
     computed_fields: str | None
     recorded_at: datetime
     run_id: str
@@ -62,7 +71,7 @@ class RiskAssessmentEntity:
     recommendation_id: str
     risk_policy_rule_version_id: str
     measured: dict[str, Decimal]
-    result: str
+    result: RiskResult
     computed_at: datetime
     recorded_at: datetime
     run_id: str
@@ -75,7 +84,7 @@ class ApprovalEventEntity:
 
     id: str
     recommendation_id: str
-    decision: str
+    decision: Decision
     approver_actor_id: str
     at: datetime
     recorded_at: datetime

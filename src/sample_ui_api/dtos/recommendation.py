@@ -1,56 +1,65 @@
 """Shapes for the recommendation endpoints."""
 
 from datetime import datetime
-from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
-from sample_ui_api.dtos.common import AI_DISCLOSURE
-
-DEFAULT_PAGE_SIZE = 50
-
-RecommendationStatus = Literal["draft", "issued", "rejected"]
+from sample_ui_api.domain import ClaimKind, Direction, RecommendationStatus, RiskResult, Track
+from sample_ui_api.dtos.common import (
+    AI_DISCLOSURE,
+    AS_OF_DESCRIPTION,
+    DEFAULT_PAGE_SIZE,
+    EARLIEST_AS_OF,
+    HORIZON_DESCRIPTION,
+    MAX_OFFSET,
+    MAX_PAGE_SIZE,
+)
 
 
 class RecommendationListQuery(BaseModel):
-    """Query string of ``GET /recommendations``.
+    """Query string of ``GET /recommendations``. Unknown parameters are refused."""
 
-    ``as_of`` is optional here only so the service can refuse a missing one
-    with our own error code instead of the framework's.
-    """
+    model_config = ConfigDict(extra="forbid")
 
-    as_of: datetime | None = None
-    track: Literal["live", "shadow"] | None = None
-    horizon: str | None = None
-    limit: int = DEFAULT_PAGE_SIZE
-    offset: int = Field(default=0, ge=0)
+    as_of: AwareDatetime = Field(ge=EARLIEST_AS_OF, description=AS_OF_DESCRIPTION)
+    track: Track | None = None
+    horizon: str | None = Field(default=None, description=HORIZON_DESCRIPTION)
+    limit: int = Field(default=DEFAULT_PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE)
+    offset: int = Field(default=0, ge=0, le=MAX_OFFSET)
 
 
 class RecommendationDetailQuery(BaseModel):
     """Query string of ``GET /recommendations/{recommendation_id}``."""
 
-    as_of: datetime | None = None
+    model_config = ConfigDict(extra="forbid")
+
+    as_of: AwareDatetime = Field(ge=EARLIEST_AS_OF, description=AS_OF_DESCRIPTION)
 
 
 class RecommendationSummaryDto(BaseModel):
-    """One row of the list screen."""
+    """One row of the list screen.
+
+    ``ticker`` is the one valid at ``as_of`` or, for a delisted name, the last one it
+    had. It is null only if the instrument had no ticker yet.
+    """
 
     id: str
-    ticker: str
-    direction: str
-    track: str
+    ticker: str | None
+    direction: Direction
+    track: Track
     horizon: str
     status: RecommendationStatus
     recorded_at: datetime
 
 
 class RecommendationPageDto(BaseModel):
-    """One page of the list screen."""
+    """One page of the list screen. ``has_more`` says whether another page follows."""
 
     items: list[RecommendationSummaryDto]
     as_of: datetime
     limit: int
     offset: int
+    has_more: bool
     ai_disclosure: str = AI_DISCLOSURE
 
 
@@ -67,14 +76,14 @@ class ClaimDto(BaseModel):
 
     sequence: int
     text: str
-    kind: str
+    kind: ClaimKind
     evidence: list[EvidenceLinkDto]
 
 
 class RiskAssessmentDto(BaseModel):
     """The risk check a draft went through. Measures are decimal strings."""
 
-    result: str
+    result: RiskResult
     measured: dict[str, str]
     computed_at: datetime
 
