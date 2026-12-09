@@ -13,6 +13,7 @@ This set is a worked example of an API-to-response mapping: endpoint, service, r
 | File | Holds |
 |---|---|
 | [README.md](README.md) | Overview, functionalities, architecture, the rules the sample keeps |
+| [EXPLAINED_SIMPLY.md](EXPLAINED_SIMPLY.md) | The sample in plain words, to share |
 | [API_ENDPOINT_MAPPING.md](API_ENDPOINT_MAPPING.md) | Endpoints, endpoint-to-service mapping, and how to check that each endpoint works |
 | [SERVICE_REPOSITORY_MAPPING.md](SERVICE_REPOSITORY_MAPPING.md) | Services, repositories, queries, tables |
 | [DTO_ENTITY_MAPPING.md](DTO_ENTITY_MAPPING.md) | Request-to-entity and entity-to-response mappings, field by field |
