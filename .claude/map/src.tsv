@@ -25,11 +25,11 @@ packages/returns/src/mm_returns/__init__.py	module	The shared returns library: t
 packages/returns/src/mm_returns/py.typed	config	-	-	-
 packages/returns/tests/test_returns_package.py	test	Unit test: the returns package imports and declares a version (ST-101).	test_version_is_declared()	imports:packages/returns/src/mm_returns/__init__.py cites:ST-101
 pyproject.toml	package	Workspace root. The product is the three packages under packages/ (ADR-0002…	market-mind	needs:packages/evaluation/pyproject.toml,packages/generation/pyproject.toml,packages/returns/pyproject.toml uses:import-linter,mypy,pre-commit,pytest,ruff cites:ADR-0002,ADR-0011,ADR-0012,E-18
-src/controller.py	module	-	StockController,saveStock(),fetchStockList(),fetchStock(),updateStock(),AiRecommendation()	imports:src/repository.py,src/service.py uses:fastapi,sqlalchemy
-src/entity.py	module	-	MarketMind	-
-src/repository.py	module	-	get_db(),MarketMindRepository	imports:src/entity.py uses:sqlalchemy
+src/controller.py	module	Controller layer: the HTTP endpoints. They hand each request to StockService.	StockController,saveStock(),fetchStockList(),fetchStock(),updateStock(),AiRecommendation()	imports:src/repository.py,src/service.py uses:fastapi,sqlalchemy
+src/entity.py	module	Entity layer: the ORM class mapped to the "Market-mind" table in PostgreSQL.	MarketMind	uses:sqlalchemy
+src/repository.py	module	Repository layer: the only place that talks to PostgreSQL.	get_db(),MarketMindRepository	imports:src/entity.py uses:sqlalchemy
 src/schema.sql	config	Reference schema and seed data for the "Market-mind" table.	-	-
-src/service.py	module	-	StockService	-
+src/service.py	module	Service layer: business logic between the controller and the repository.	StockService	imports:src/entity.py,src/repository.py
 tests/__init__.py	test-support	Repository-level tests: invariants that no single package owns (doc 09 E-62).	-	cites:E-62
 tests/invariants/__init__.py	test-support	Invariant tests: each seeds one fault and expects its check to fail (E-114).	-	cites:E-114
 tests/invariants/conftest.py	test-support	Shared fixtures for the invariant tests: run a tool against a scratch tree.	repo_root(),run_tool(),tool_path()	uses:pytest cites:E-62,E-114
