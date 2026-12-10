@@ -1,6 +1,6 @@
 # Sample architecture flow
 
-Status: **Sample, for practice** (prompts #40, #54, #55 and #62). Not the code of Market Mind and not a design decision · Last updated: 2026-12-09 · Depends on: [README](README.md), [ADR-0012](../adr/0012-data-schema-and-repository-layout.md)
+Status: **Sample, for practice** (prompts #40, #54, #55, #62 and #70). Not the code of Market Mind and not a design decision · Last updated: 2026-12-10 · Depends on: [README](README.md), [ADR-0012](../adr/0012-data-schema-and-repository-layout.md)
 
 **Assumption.** The diagrams show the sample API, as built in [src/](../../src/README.md). Table names are from [ADR-0012 D3](../adr/0012-data-schema-and-repository-layout.md#d3--tables).
 
@@ -102,11 +102,11 @@ sequenceDiagram
                 S->>E: find_standing(id, now)
                 S-->>UI: 200 with that event if the same approver repeats it, else 409
             else live, undecided draft
-                S->>R: find_risk_assessment and find_claims_with_evidence, for an approval only
+                S->>R: find_risk_assessment and find_claims_with_evidence, then the horizon check, for an approval only
                 S->>E: insert(event), in a locked transaction
-                E-->>S: recorded, or DuplicateDecisionError if another approver won
+                E-->>S: recorded, DuplicateDecisionError if another approver won, or LedgerRuleError if a ledger rule refused it
                 S-->>C: ApprovalResponseDto
-                C-->>UI: 201, or 409 already_decided
+                C-->>UI: 201, or 409 already_decided or refused_by_ledger
             end
         end
     end
