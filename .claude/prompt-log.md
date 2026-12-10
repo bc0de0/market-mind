@@ -1519,3 +1519,1478 @@ Interrupted by the owner before any work. Continued in #16.
 ### 2026-12-10 · #69
 
 > do it now limit is back
+
+### 2026-12-10 · #70
+
+> MARKET MIND – THIRD REVIEW FINDINGS IMPLEMENTATION
+>
+> Act as a Principal Backend Architect, Database Engineer, Security Engineer and Senior Python Developer.
+>
+> We have completed the third independent review.
+>
+> Current independent score: 78/100.
+>
+> The review returned NO-GO because of unresolved business-integrity, database and temporal-consistency defects.
+>
+> Your task is to resolve the approved findings without introducing unnecessary abstractions or changing undocumented business requirements.
+>
+> APPROVED DECISIONS
+> Fix N2-01. Do not exclude database-level writes from the review scope.
+> A correction must never reverse an existing decision.
+> Late approvals must be handled according to documented business rules. Do not invent a rule without checking the specifications.
+> Implement all six phases listed below.
+> PHASE 1 – IMMUTABLE CLAIMS AND EVIDENCE
+>
+> Fix N2-01.
+>
+> Once a recommendation has a recorded decision:
+>
+> No new claims can be added.
+> Existing claims cannot be edited.
+> Claims cannot be corrected.
+> Evidence cannot be added, changed or removed.
+> Evidence cannot be moved to another observation.
+> Existing evidence relationships must remain intact.
+>
+> Enforce these rules at database level, not only through API validation.
+>
+> Test direct repository writes and supported raw SQL write paths.
+>
+> Verify INV-021, INV-022 and INV-023.
+>
+> PHASE 2 – DECISION INTEGRITY
+>
+> Fix N2-02.
+>
+> The database must enforce:
+>
+> Only a valid draft can receive a decision.
+> The approver must be authorized at the applicable decision time.
+> Decision time must follow the recommendation's creation time.
+> Decision time and recorded time must follow the documented temporal rules.
+> A decision cannot be backdated or future-dated.
+> Existing decisions cannot be reversed through corrections.
+> Duplicate decisions remain impossible.
+>
+> Test all rules through direct database writes as well as API requests.
+>
+> PHASE 3 – TEMPORAL CONSISTENCY
+>
+> Fix N2-04 and N2-05.
+>
+> Investigate:
+>
+> Outcome evaluation time.
+> Outcome recorded time.
+> Historical track-record calculations.
+> as_of filtering.
+> Timestamp normalization.
+> Non-standard timestamp formats.
+> Timezone handling.
+> Timestamp precision.
+> Concurrent historical reads.
+>
+> Ensure a historical query cannot change because of records that were recorded later.
+>
+> Use one canonical timestamp representation throughout the system.
+>
+> PHASE 4 – DATABASE REGRESSION TESTS
+>
+> Fix N2-06.
+>
+> The previous independent reviewer tested 13 targeted mutations, of which 10 survived.
+>
+> Create a dedicated database-level regression test for every surviving mutation.
+>
+> Requirements:
+>
+> Each business invariant must have a corresponding test.
+> Test both accepted and rejected writes.
+> Test direct database writes.
+> Test correction scenarios.
+> Test concurrency where relevant.
+> Test transaction rollback.
+> Test historical reads.
+>
+> Do not count test quantity as proof of quality.
+>
+> Demonstrate that each targeted mutation is caught by the relevant regression test.
+>
+> PHASE 5 – REMAINING FINDINGS
+>
+> Investigate and resolve:
+>
+> N2-07: inactive or unregistered actors must not access protected recommendation lists.
+> N2-08: database refusal must return the correct API error, not HTTP 500.
+> N2-09: deregistered horizons must not be accepted for new approvals.
+> N2-10: newer database schema versions must be rejected safely.
+> N2-11: database connections must consistently enforce required guards.
+> N2-12: invalid outcome creation order must be rejected.
+> N2-13: corrections must preserve risk policy and evidence identity.
+>
+> Preserve existing business requirements.
+>
+> PHASE 6 – DOCUMENTATION
+>
+> Fix N2-14.
+>
+> Correct the test count.
+> Correct claims about database enforcement.
+> Update API behaviour documentation.
+> Update business invariant documentation.
+> Update migration documentation.
+> Save the third independent review under:
+>
+> docs/competition-readiness/FINAL_INDEPENDENT_REVIEW.md
+>
+> Maintain one authoritative document for each subject.
+>
+> STRICT ENGINEERING REQUIREMENTS
+> Follow existing architecture.
+> Preserve controller → service → repository → database separation.
+> Keep business rules out of DTO mappers.
+> Avoid duplicated queries.
+> Avoid unnecessary abstractions.
+> Preserve stable IDs.
+> Preserve migration safety.
+> Never weaken existing constraints to make tests pass.
+> Never change business requirements without approval.
+> TESTING AND VERIFICATION
+>
+> Run:
+>
+> Full pytest suite.
+> Branch coverage.
+> Strict mypy.
+> Ruff check and format.
+> Database integrity checks.
+> Migration tests.
+> Concurrency tests.
+> API integration tests.
+> Targeted mutation testing.
+> Clean-copy verification.
+>
+> Clearly distinguish checks you executed from evidence you only inspected.
+>
+> GIT RESTRICTIONS
+>
+> Do not commit, push or merge.
+>
+> Do not modify main.
+>
+> Preserve the current branch and existing Git history.
+>
+> Inspect the existing changes before editing.
+>
+> FINAL DELIVERABLE
+>
+> Provide:
+>
+> Finding-by-finding resolution report.
+> Exact source locations.
+> Database enforcement evidence.
+> Regression test mapping.
+> Before-and-after test results.
+> Remaining risks.
+> Updated documentation.
+> Updated score estimate, clearly labelled as your own estimate.
+> Recommendation for a fresh independent review.
+>
+> Stop after implementation and wait for approval.
+
+### 2026-12-10 · #71
+
+> PROMPT #71 – FOURTH INDEPENDENT COMPETITION READINESS REVIEW
+> ROLE
+>
+> Act as a completely independent Principal Software Architect, Senior Python Backend Engineer, Database Security Specialist, QA Architect and Competition Evaluator.
+>
+> You have no ownership of the implementation.
+>
+> Your responsibility is to challenge the latest implementation, reproduce defects and independently evaluate its engineering quality.
+>
+> Do not trust previous review conclusions or developer-reported test results without verification.
+>
+> 1. CURRENT PROJECT STATE
+>
+> Repository: Market Mind
+>
+> Implementation branch: Master-Mind
+>
+> Latest known committed baseline: ac04023
+>
+> The latest implementation round addresses findings N2-01 through N2-14.
+>
+> The application is the practice backend under:
+>
+> src/
+>
+> The main branch must remain untouched.
+>
+> The latest implementation has not been committed.
+>
+> 2. STRICT REVIEW RULES
+> Do not modify application code.
+> Do not modify documentation.
+> Do not stage files.
+> Do not commit.
+> Do not push.
+> Do not merge.
+> Do not create branches.
+> Perform experiments only on a separate scratchpad copy.
+> Preserve the existing working tree.
+> Independently inspect all relevant source files and migrations.
+>
+> Do not treat developer-written tests as sufficient proof.
+>
+> 3. VERIFY ALL N2 FINDINGS
+>
+> Independently investigate:
+>
+> N2-01: Claims and evidence immutability after a decision.
+> N2-02: Decision integrity and temporal validity.
+> N2-03: Late approvals and track-record eligibility.
+> N2-04: Historical outcome correctness.
+> N2-05: Canonical timestamp representation.
+> N2-06: Database-level regression coverage.
+> N2-07: Active actor authorization.
+> N2-08: Database refusal and correct HTTP error handling.
+> N2-09: Registered horizon validation.
+> N2-10: Migration safety and schema version compatibility.
+> N2-11: Connection guard enforcement.
+> N2-12: Record creation and event ordering.
+> N2-13: Correction identity preservation.
+> N2-14: Documentation accuracy.
+>
+> For each finding provide:
+>
+> Original defect.
+> Current implementation.
+> Exact file and line.
+> Independent test or reproduction.
+> Final status.
+> Remaining limitations.
+> 4. DATABASE-LEVEL ATTACK SURFACE REVIEW
+>
+> This is a priority area.
+>
+> Test all supported database write paths:
+>
+> API requests.
+> Service methods.
+> Repository methods.
+> Direct SQL using the application's connection.
+> Direct SQL using another connection.
+> Connections without temporary guards.
+> Transactions involving multiple related writes.
+> Failed transactions and rollback.
+>
+> Verify every trigger and integrity rule in:
+>
+> src/sample_ui_api/db/migrations/0002_integrity_rules.sql
+>
+> Also inspect:
+>
+> src/sample_ui_api/db/connection_guards.sql
+>
+> Check whether every documented business invariant is actually enforced.
+>
+> 5. MUTATION TEST VERIFICATION
+>
+> The implementation reports:
+>
+> 67 of 70 new mutations caught.
+> 3 equivalent mutations.
+> 13 targeted reviewer mutations, with 10 caught and 2 equivalent plus 1 obsolete.
+>
+> Independently inspect these claims.
+>
+> Requirements:
+>
+> Reproduce the original surviving mutations.
+> Independently determine whether equivalent mutations really are equivalent.
+> Check whether the obsolete mutation genuinely targets removed code.
+> Identify business rules without direct database regression tests.
+> Do not count a mutation as equivalent without a clear logical explanation.
+>
+> Produce a mutation verification table.
+>
+> 6. CONCURRENCY REVIEW
+>
+> Investigate:
+>
+> Concurrent approvals.
+> Concurrent corrections.
+> Concurrent claim and evidence writes.
+> Concurrent outcome creation.
+> Concurrent historical reads.
+> Transaction rollback.
+> Database writes outside the application lock.
+>
+> Use a real running server where possible.
+>
+> Clearly distinguish single-process guarantees from multi-process guarantees.
+>
+> 7. TEMPORAL AND BUSINESS RULE REVIEW
+>
+> Investigate:
+>
+> Back-dated recorded_at values.
+> Future timestamps.
+> Timestamp normalization.
+> Historical queries.
+> Decision time versus recorded time.
+> Outcome evaluation time.
+> Late approval behaviour.
+> Q-31: Late approvals
+>
+> No documented business rule currently decides whether an approval after horizon maturity can count.
+>
+> Do not invent a policy.
+>
+> Explain the alternatives and leave this as an explicit business decision.
+>
+> Q-32: Correction identity
+>
+> Determine whether the existing documentation establishes whether a correction is a new version of the same record or a new recommendation.
+>
+> Do not silently change the current implementation.
+>
+> 8. REMAINING EARLIER FINDINGS
+>
+> Review SR13, SR19, SR20, SR21, SR22, SR23, SR25, SR26 and SR27.
+>
+> For each:
+>
+> Determine whether it still exists.
+> Assign severity.
+> Provide source evidence.
+> Explain its practical impact.
+> Recommend a fix only where justified.
+> 9. ARCHITECTURE AND CODE QUALITY
+>
+> Review:
+>
+> SOLID principles.
+> Controller responsibilities.
+> Service responsibilities.
+> Repository responsibilities.
+> DTO design.
+> Mapping logic.
+> Dependency injection.
+> Error handling.
+> API consistency.
+> SQL efficiency.
+> Query plans.
+> Database transaction boundaries.
+> Maintainability.
+>
+> Do not recommend unnecessary abstractions.
+>
+> 10. INDEPENDENT TEST EXECUTION
+>
+> Where possible, execute:
+>
+> Full pytest suite.
+> Branch coverage.
+> Strict mypy.
+> Ruff check.
+> Ruff format.
+> Database integrity checks.
+> Foreign-key checks.
+> Migration tests.
+> Concurrency tests.
+> API integration tests.
+> Clean-copy verification.
+>
+> For each check state:
+>
+> EXECUTED AND PASSED EXECUTED AND FAILED INSPECTED ONLY NOT AVAILABLE
+>
+> Never claim a check passed unless you executed it.
+>
+> 11. INDEPENDENT SCORING
+>
+> Use the original 100-point scoring system.
+>
+> Category	Weight
+> Architecture	15
+> API Design	10
+> Service Layer	15
+> Repository and Database	15
+> Mapping and DTOs	10
+> Performance	10
+> Code Quality	10
+> Error Handling and Validation	5
+> Testing	10
+> Total	100
+>
+> Compare:
+>
+> Original: 60.
+> First independent review: 70.
+> Second independent review: 74.5.
+> Third independent review: 78.
+> Fourth independent score.
+>
+> Every deduction must have concrete code evidence.
+>
+> Do not inflate the score.
+>
+> 12. FINAL REPORT
+>
+> Save the independent report in the scratchpad first.
+>
+> The report must contain:
+>
+> Executive summary.
+> Scope and limitations.
+> N2-01 to N2-14 verification.
+> Database integrity review.
+> Mutation testing review.
+> Concurrency review.
+> Temporal consistency review.
+> Architecture and SOLID review.
+> Remaining SR findings.
+> Eight critical verification questions.
+> Updated scorecard.
+> Remaining risks.
+> Recommended improvements.
+> Final GO/NO-GO decision.
+> 13. GO/NO-GO RULE
+>
+> GO requires:
+>
+> Zero unresolved Critical defects.
+> Zero unresolved High correctness defects.
+> Zero unresolved High security defects.
+> Zero unresolved High data-integrity defects.
+> All eight verification questions answered with evidence.
+> No unsupported score deductions.
+> All reproduced findings independently verified.
+>
+> Medium and Low findings must still be documented.
+>
+> A GO recommendation does not authorize commits or pushes.
+>
+> FINAL INSTRUCTION
+>
+> Complete the independent review.
+>
+> Do not change the repository.
+>
+> Present the full report and wait for explicit approval.
+>
+> No Git operations are authorized.
+
+### 2026-12-10 · #72
+
+> PROMPT #72 – FINAL COMPETITION READINESS, CODE OPTIMIZATION, INDEPENDENT AUDIT AND GIT PUSH
+> ROLE
+>
+> Act as a Principal Software Architect, Staff Backend Engineer, Senior Database Engineer, Application Security Auditor, QA Architect, Performance Engineer and extremely strict Coding Competition Evaluator.
+>
+> Think like a professor who is comparing multiple teams' repositories and selecting the team with the strongest engineering implementation.
+>
+> Your objective is to make our existing implementation the strongest technically defensible submission possible.
+>
+> Do not focus on superficial code changes or inflated scores.
+>
+> Focus on correctness, security, architecture, maintainability, performance, database integrity, API quality, test reliability and professional engineering practices.
+>
+> PROJECT OBJECTIVE
+>
+> We are participating in a coding competition.
+>
+> Multiple teams are implementing the same application or similar backend functionality.
+>
+> Our professor will inspect the Git repositories and use Claude Code or AI-assisted code review to determine which team has the best implementation.
+>
+> We want our code to demonstrate:
+>
+> Excellent software architecture.
+> Clean separation of responsibilities.
+> Correct API endpoint design.
+> Well-structured service implementations.
+> Efficient repository and database operations.
+> Consistent DTO and mapping implementations.
+> Strong database integrity.
+> Secure authentication and authorization.
+> Reliable transaction management.
+> Comprehensive meaningful tests.
+> Maintainable and readable code.
+> Professional documentation.
+> No unnecessary abstractions or overengineering.
+>
+> Our target is a genuinely excellent implementation, not an artificially inflated score.
+>
+> IMPORTANT PROJECT CONTEXT
+>
+> The existing implementation has already undergone multiple improvement rounds.
+>
+> Previous independently reported scores:
+>
+> Review	Score
+> Original implementation	60/100
+> First independent review	70/100
+> Second independent review	74.5/100
+> Third independent review	78/100
+> Latest developer estimate	82–84/100
+>
+> The fourth independent review has been started in a separate scratch directory.
+>
+> Its report is expected at:
+>
+> r4/FOURTH_INDEPENDENT_REVIEW.md
+>
+> Do not assume that the report exists or that the review has finished.
+>
+> The latest implementation includes:
+>
+> Stable record IDs and version IDs.
+> Database integrity triggers.
+> Temporal consistency rules.
+> Approval authorization.
+> Correction restrictions.
+> Cross-schema connection guards.
+> Database migrations.
+> Transaction handling.
+> API validation.
+> Regression tests.
+> Competition-readiness documentation.
+>
+> The application under review is the practice backend in src/.
+>
+> Do not misrepresent it as a completed production Market Mind backend.
+>
+> PHASE 1 – CHECK THE CURRENT PROJECT STATE
+>
+> Before doing anything:
+>
+> Inspect the current Git branch.
+> Inspect git status.
+> Inspect the latest commit.
+> Inspect the configured remote.
+> Determine whether the feature branch already exists remotely.
+> Determine whether the local and remote branches have diverged.
+> Identify all tracked, untracked and modified files.
+> Inspect .gitignore.
+> Identify sensitive files and generated artifacts without printing secrets.
+>
+> Expected implementation branch:
+>
+> Master-Mind
+>
+> Expected competition improvement branch, if that is the existing agreed branch:
+>
+> feature/competition-code-quality-improvements
+>
+> IMPORTANT:
+>
+> Do not create a duplicate branch if the intended branch already exists.
+>
+> Do not switch branches while uncommitted user changes could be lost.
+>
+> Preserve all existing changes.
+>
+> Do not reset, clean, overwrite or discard user files.
+>
+> If the current branch is not the intended feature branch, inspect the situation and safely determine the correct destination before making changes.
+>
+> PHASE 2 – OBTAIN AND VERIFY THE FOURTH INDEPENDENT REVIEW
+>
+> First inspect whether:
+>
+> r4/FOURTH_INDEPENDENT_REVIEW.md
+>
+> exists and whether the fourth reviewer has finished.
+>
+> If the review is still running, wait for its completion rather than inventing results.
+>
+> Once available:
+>
+> Read the complete report.
+> Extract every Critical and High finding.
+> Extract Medium and Low findings.
+> Extract all reproduced defects.
+> Extract all code-confirmed weaknesses.
+> Extract theoretical risks.
+> Extract subjective recommendations separately.
+> Identify the eight business-invariant verification answers.
+> Identify every test the reviewer actually executed.
+> Identify every test that was only inspected.
+>
+> Independently verify the reviewer's reproduced findings against the actual source code.
+>
+> Do not automatically trust either the reviewer or the original developer.
+>
+> If the review is unavailable, clearly report that limitation and continue only with findings you can independently establish. Do not claim that the fourth review passed.
+>
+> PHASE 3 – COMPLETE BACKEND ARCHITECTURE AUDIT
+>
+> Analyze the entire existing backend.
+>
+> Pay particular attention to:
+>
+> API controllers and endpoints.
+> Service interfaces.
+> Service implementations.
+> Repository interfaces.
+> Repository implementations.
+> Database entities.
+> Database relationships.
+> Request DTOs.
+> Response DTOs.
+> Mapping classes.
+> External API integrations, where present.
+> Authentication and authorization.
+> Exception handling.
+> Input validation.
+> Database migrations.
+> Database triggers and indexes.
+> Unit tests.
+> Integration tests.
+>
+> Trace every major API operation using:
+>
+> API Endpoint ↓ Controller ↓ Service Method ↓ Repository Method ↓ Database / External API ↓ Mapping Layer ↓ DTO ↓ API Response
+>
+> For each endpoint document:
+>
+> HTTP method.
+> URL.
+> Request DTO.
+> Controller method.
+> Service method.
+> Repository methods.
+> SQL queries.
+> Tables accessed.
+> External services accessed, if applicable.
+> Mapping method.
+> Response DTO.
+> Success status codes.
+> Error status codes.
+> Validation rules.
+> Authorization requirements.
+>
+> Identify duplicate queries, unnecessary mapping, N+1 problems and misplaced business logic.
+>
+> Do not invent external integrations that do not exist.
+>
+> PHASE 4 – STRICT BUSINESS AND DATABASE INTEGRITY REVIEW
+>
+> This phase is critical.
+>
+> Verify every documented business invariant.
+>
+> Investigate:
+>
+> Can corrected records bypass approval?
+> Can decisions be duplicated?
+> Can claims or evidence change after approval?
+> Can invalid cross-schema references be inserted?
+> Can historical queries return future information?
+> Can a failed migration damage existing records?
+> Can concurrent requests create inconsistent states?
+> Can unauthorized users discover recommendation IDs?
+> Can inactive actors access protected endpoints?
+> Can an invalid approval be inserted directly into the database?
+> Can an outcome exist before its recommendation?
+> Can an outcome be evaluated after it was recorded?
+> Can timestamps be back-dated or malformed?
+> Can corrections change protected identities?
+> Can an unregistered horizon be approved?
+> Can a database newer than the application be accepted?
+>
+> Test:
+>
+> API writes.
+> Service writes.
+> Repository writes.
+> Direct SQL writes.
+> Database triggers.
+> Temporary connection guards.
+> Connections without temporary guards.
+> Transaction rollback.
+> Concurrent writes.
+> Migration rollback.
+>
+> Distinguish between guarantees enforced by permanent database constraints and those enforced only by application-managed connections.
+>
+> Do not claim that SQLite guarantees PostgreSQL behaviour.
+>
+> PHASE 5 – FIX ALL VERIFIED DEFECTS
+>
+> After identifying and verifying defects, implement justified improvements.
+>
+> You are authorized to make code improvements in this round.
+>
+> Priority order:
+>
+> Priority 1: Critical and High
+>
+> Fix all verified:
+>
+> Business logic defects.
+> Security vulnerabilities.
+> Authorization bypasses.
+> Database integrity defects.
+> Transaction failures.
+> Data corruption risks.
+> Incorrect temporal behaviour.
+> Concurrency defects.
+> Priority 2: Medium
+>
+> Improve:
+>
+> Inefficient database queries.
+> N+1 query problems.
+> Duplicate logic.
+> Poor separation of concerns.
+> Inconsistent error responses.
+> Weak validation.
+> Incomplete integration tests.
+> Unnecessary object transformations.
+> Inconsistent mapping.
+> Missing database indexes.
+> Priority 3: Low
+>
+> Improve:
+>
+> Naming.
+> Readability.
+> Type annotations.
+> Logging.
+> Documentation consistency.
+> Unused dependencies.
+> Dead code.
+> Minor duplication.
+>
+> Do not change documented business requirements without evidence.
+>
+> Keep Q-31 and Q-32 open unless the existing project documentation resolves them.
+>
+> Do not invent a late-approval policy.
+>
+> Do not arbitrarily change correction identity semantics.
+>
+> Every implemented fix must have a meaningful regression test.
+>
+> Do not introduce abstractions just to make the architecture look sophisticated.
+>
+> PHASE 6 – PROFESSIONAL CODE QUALITY IMPROVEMENT
+>
+> Evaluate and improve the following:
+>
+> Architecture
+> Thin controllers.
+> Focused services.
+> Clear repository responsibilities.
+> Appropriate dependency injection.
+> No unnecessary coupling.
+> API design
+> Correct HTTP methods.
+> Consistent endpoint naming.
+> Appropriate status codes.
+> Predictable error responses.
+> Strict input validation.
+> Accurate OpenAPI documentation.
+> Service layer
+> Readable business rules.
+> Small, focused methods.
+> No duplicated validation.
+> Correct transaction boundaries.
+> Proper authorization checks.
+> Repository and database
+> Efficient SQL.
+> Appropriate indexes.
+> No unnecessary full-table scans.
+> Correct pagination.
+> Deterministic ordering.
+> Safe migrations.
+> Correct transaction isolation for the selected database.
+> DTO and mapping
+> Consistent request and response models.
+> Explicit mapping responsibilities.
+> Correct null handling.
+> No unnecessary dictionary round-trips.
+> No business rules hidden in mappers.
+> Security
+> Secure token handling.
+> Authorization before sensitive resource lookup.
+> No secret leakage.
+> Correct error handling.
+> Safe logging.
+> Testing
+> Unit tests.
+> Integration tests.
+> Database-level tests.
+> Concurrency tests.
+> Negative tests.
+> Regression tests.
+> Boundary tests.
+> PHASE 7 – TESTING AND VALIDATION
+>
+> Run the complete available validation suite.
+>
+> Where supported:
+>
+> Full pytest suite.
+> Branch coverage.
+> Strict mypy.
+> Ruff check.
+> Ruff format check.
+> Database integrity checks.
+> Foreign-key checks.
+> Migration upgrade tests.
+> Migration rollback tests.
+> API integration tests.
+> Real Uvicorn server tests.
+> Concurrent approval tests.
+> Direct database integrity tests.
+> Query-plan inspection.
+> Clean-copy verification.
+> Secret scanning.
+>
+> For every test, report:
+>
+> Command executed.
+> Actual result.
+> Pass count.
+> Failure count.
+> Coverage.
+> Limitations.
+>
+> Do not fabricate results.
+>
+> Do not claim a performance improvement without comparable benchmarks.
+>
+> Do not claim PostgreSQL compatibility based only on SQLite tests.
+>
+> If a test fails, investigate and fix the underlying defect where justified. Rerun the complete affected suite.
+>
+> PHASE 8 – INDEPENDENT PROFESSOR-LEVEL RE-REVIEW
+>
+> After fixing all verified issues, conduct a fresh review.
+>
+> Do not simply reuse the previous developer's conclusions.
+>
+> Evaluate:
+>
+> Architecture.
+> SOLID principles.
+> API design.
+> Service implementation.
+> Repository implementation.
+> Database integrity.
+> Mapping.
+> DTO design.
+> Security.
+> Performance.
+> Error handling.
+> Validation.
+> Testing.
+> Maintainability.
+> Documentation.
+>
+> Label findings exactly:
+>
+> Verified: reproduced through an experiment.
+> Confirmed: established from source code.
+> Theoretical: plausible but not demonstrated.
+> Subjective: design preference.
+>
+> Keep severity separate from evidence labels.
+>
+> Every score deduction must include source-code evidence.
+>
+> PHASE 9 – FINAL COMPETITION SCORING
+>
+> Use this exact scoring model:
+>
+> Category	Weight
+> Architecture	15
+> API Design	10
+> Service Layer	15
+> Repository and Database	15
+> Mapping and DTOs	10
+> Performance	10
+> Code Quality and Maintainability	10
+> Error Handling and Validation	5
+> Testing	10
+> Total	100
+>
+> Compare the latest independently measured score against:
+>
+> Original: 60.
+> First review: 70.
+> Second review: 74.5.
+> Third review: 78.
+> Fourth review.
+> Final post-fix review, if performed.
+>
+> Do not use the developer's estimated score as an independent score.
+>
+> Target 90+ only if justified by actual evidence.
+>
+> Do not promise that we will win. The objective is to maximize genuine implementation quality.
+>
+> PHASE 10 – UPDATE COMPETITION DOCUMENTATION
+>
+> Maintain the existing documentation structure.
+>
+> Update:
+>
+> docs/competition-readiness/
+>
+> Maintain these documents:
+>
+> EXISTING_CODE_AUDIT.md
+> CODE_QUALITY_ISSUES.md
+> ARCHITECTURE_REVIEW.md
+> API_AND_SERVICE_REVIEW.md
+> REPOSITORY_AND_DATABASE_REVIEW.md
+> DTO_AND_MAPPING_REVIEW.md
+> PERFORMANCE_REVIEW.md
+> TESTING_AND_RELIABILITY_REVIEW.md
+> IMPROVEMENT_CHANGELOG.md
+> FINAL_COMPETITION_READINESS_REPORT.md
+>
+> Also maintain the relevant files under:
+>
+> docs/api-flow-analysis/
+>
+> Include:
+>
+> Current endpoint-to-database mappings.
+> Verified defects.
+> Implemented fixes.
+> Test evidence.
+> Independent review results.
+> Updated scorecard.
+> Remaining risks.
+> Known limitations.
+> Open business questions.
+>
+> Avoid duplicate documentation.
+>
+> Correct outdated numbers and claims.
+>
+> Do not document unexecuted tests as passed.
+>
+> PHASE 11 – FINAL GIT BRANCH PREPARATION
+>
+> IMPORTANT: Our objective is to push the completed code to our existing competition feature branch.
+>
+> Do not push to main.
+>
+> Expected target:
+>
+> feature/competition-code-quality-improvements
+>
+> Before committing:
+>
+> Confirm the current branch.
+> Confirm the target remote branch.
+> Inspect the complete Git diff.
+> Inspect untracked files.
+> Check ignored files.
+> Check for secrets and credentials.
+> Check for temporary audit scripts.
+> Check for generated artifacts.
+> Check that no unrelated Market Mind files have been modified.
+> Regenerate the source map if required by project rules.
+> Verify that all intended files are included.
+>
+> Preserve the existing Git history.
+>
+> Do not force-push.
+>
+> Do not use destructive Git commands.
+>
+> If the remote branch has diverged, stop and report the divergence rather than overwriting remote history.
+>
+> If there are unrelated user changes, preserve them and exclude them from the competition submission unless they are explicitly required.
+>
+> Commit strategy
+>
+> Follow the repository's actual Git contribution rules.
+>
+> Use meaningful commits grouped by logical implementation area.
+>
+> Examples:
+>
+> fix: enforce recommendation immutability
+> fix: strengthen approval integrity rules
+> fix: enforce temporal database consistency
+> test: add database invariant regression coverage
+> perf: optimize repository queries
+> docs: update competition readiness reports
+>
+> Do not create dozens of meaningless commits merely to increase commit count.
+>
+> Commit only after all required checks pass.
+>
+> Push authorization
+>
+> I explicitly authorize you to:
+>
+> Commit the verified competition improvements.
+> Push the commits to the existing feature/competition-code-quality-improvements branch.
+>
+> I do NOT authorize:
+>
+> Pushing to main.
+> Merging a PR.
+> Force-pushing.
+> Rewriting existing history.
+> Deleting remote branches.
+> Changing project-wide business requirements without documentation.
+>
+> If any safety condition prevents a normal push, stop and explain the exact issue.
+>
+> After a successful push, report the actual remote branch and commit hashes.
+>
+> PHASE 12 – FINAL SUBMISSION REPORT
+>
+> Provide the final report in this structure:
+>
+> 1. Executive summary
+>
+> What was improved and why.
+>
+> 2. Git information
+> Original branch.
+> Final branch.
+> Remote repository.
+> Commits created.
+> Push status.
+> 3. Architecture improvements
+>
+> Before and after.
+>
+> 4. API endpoint mapping
+>
+> Endpoint → Controller → Service → Repository → Database → Mapper → Response.
+>
+> 5. Database improvements
+>
+> Indexes, migrations, triggers, integrity and transactions.
+>
+> 6. Security improvements
+>
+> Authentication, authorization and access control.
+>
+> 7. Testing results
+>
+> Actual commands and results.
+>
+> 8. Independent review
+>
+> Findings and their evidence labels.
+>
+> 9. Scorecard
+>
+> Original versus latest independently measured score.
+>
+> 10. Remaining limitations
+>
+> Every unresolved issue and its severity.
+>
+> 11. Competition readiness
+>
+> Give one explicit verdict:
+>
+> GO
+> CONDITIONAL GO
+> NO-GO
+>
+> Explain the evidence behind the verdict.
+>
+> 12. Final Git submission
+>
+> Provide the branch name and actual pushed commit hashes.
+>
+> FINAL STRICT INSTRUCTIONS
+> First inspect the repository.
+> Obtain the fourth independent review before treating its findings as resolved.
+> Do not overwrite existing work.
+> Fix verified defects before cosmetic improvements.
+> Preserve business functionality.
+> Add regression tests for every meaningful fix.
+> Do not fabricate benchmarks or test results.
+> Do not expose secrets.
+> Do not touch main.
+> Do not force-push.
+> Do not claim the professor will award us first place.
+> Push only the verified final code to the intended feature branch.
+> Provide a complete, honest final report.
+>
+> ULTIMATE OBJECTIVE
+>
+> Make this repository demonstrate the highest practical level of backend engineering quality that can be achieved without overengineering.
+>
+> We want the professor to see a codebase that is correct, secure, efficient, maintainable, testable, professionally structured and supported by real evidence.
+>
+> Start by inspecting the current Git state and the fourth independent review.
+>
+> Then execute the work systematically through all phases.
+
+### 2026-12-10 · #73
+
+> Continue Prompt #72 from Phase 2.
+>
+> The repository is currently frozen while the fourth independent review runs.
+>
+> Do not modify source code, documentation or Git state while the review is running.
+>
+> Once the report is available:
+>
+> Read the complete fourth independent review.
+> Independently reproduce every Verified finding.
+> Prepare a severity-ranked fix plan.
+> Fix all verified Critical and High defects.
+> Fix justified Medium and Low defects.
+> Preserve existing business requirements and unresolved questions Q-31 and Q-32.
+> Run the complete validation suite.
+> Update the competition documentation.
+> Request a completely fresh independent review after implementation.
+> Obtain a final GO decision with no unresolved Critical or High correctness, security or data-integrity defects.
+>
+> Only after all checks and the independent review pass, commit and push the verified implementation to Master-Mind.
+>
+> Never push to main. Never force-push. Never overwrite existing history.
+>
+> If any critical check fails, stop and report rather than pushing questionable code.
+>
+> Provide the actual commit hashes and push result at completion.
+
+### 2026-12-10 · #74
+
+> This is the correct approach. Keep the repository frozen until the fourth review is complete.
+>
+> I agree with all six steps.
+>
+> One additional requirement for the final submission:
+>
+> - Verify that the pushed commit contains all intended source files, tests and documentation.
+> - Confirm that no `.env`, credentials, temporary audit files or unrelated changes are included.
+> - Confirm that `origin/Master-Mind` matches the final local commit after pushing.
+> - Preserve the existing PR #46 history.
+> - Do not merge into `main`.
+>
+> ### Final acceptance criteria
+>
+> Required before push1. Fourth independent review completed.
+> 2. All Verified findings reproduced and addressed.
+> 3. Zero unresolved Critical or High defects.
+> 4. All regression and integration tests pass.
+> 5. Fresh independent review returns GO.
+> 6. Git diff and submission contents verified.
+>
+> My position: proceed exactly as planned. No premature commits or pushes.
+>
+> The final objective is a technically excellent, independently verified competition submission. I hope you win, but let the code and evidence make the case.
+
+### 2026-12-10 · #75
+
+> FINAL COMPETITION READINESS — EXECUTION APPROVAL
+>
+> Act as the Principal Software Architect, Senior Backend Engineer and Strict Competition Code Auditor.
+>
+> Objective
+>
+> My objective is to get the strongest technically justified implementation into my remote Master-Mind branch.
+>
+> Repository: bc0de0/market-mind
+>
+> Target branch: Master-Mind
+>
+> Do not merge into main.
+>
+> Execution instructions
+> Wait for the fourth independent review to finish.
+> Read the complete report and independently reproduce every finding marked Verified.
+> Identify all remaining Critical, High and Medium defects.
+> Fix every justified defect, preserving documented business requirements.
+> Add regression tests for every verified defect.
+> Keep Q-31 and Q-32 governed by documented decisions, not assumptions.
+> Run the complete validation suite, including database integrity, migration, concurrency and API tests.
+> Update all competition-readiness documentation with accurate results.
+> Arrange a fresh independent review of the final corrected code.
+> Do not claim GO unless the independent review and acceptance criteria support it.
+> Commit and push authorization
+>
+> Once all review and validation gates pass:
+>
+> Commit all intended approved code, tests and documentation on Master-Mind.
+> Follow the repository's commit-per-document requirements.
+> Do not include secrets, scratchpad files or unrelated changes.
+> Push normally to origin/Master-Mind.
+> Never force push.
+> Verify the pushed commit hash against the remote.
+> Preserve the existing Git history and PR #46.
+> Do not merge into main.
+>
+> If any mandatory gate fails, stop, report the exact failure and do not push.
+>
+> Final report
+>
+> Provide:
+>
+> Independent final score.
+> Previous score versus final score.
+> Critical, High and Medium findings resolved.
+> Remaining risks.
+> Test and validation results.
+> Commit hashes.
+> Remote push verification.
+> Final competition readiness verdict.
+>
+> Do not promise first place or fabricate scores. Optimize for genuine engineering quality, correctness and maintainability.
+>
+> The final goal is a verified, professionally implemented competition submission on Master-Mind.
+
+### 2026-12-10 · #76
+
+> Understood. The execution plan is approved.
+>
+> The key requirement is that all corrected code, tests and documentation must reach `origin/Master-Mind` after the independent review returns GO.
+>
+> The final sequence remains:
+>
+> 1. Complete fourth independent review.
+> 2. Reproduce and fix verified findings.
+> 3. Run full validation.
+> 4. Obtain fresh independent GO.
+> 5. Commit all intended changes using the repository's commit conventions.
+> 6. Push to `origin/Master-Mind`.
+> 7. Verify local and remote commit hashes.
+> 8. Deliver the final competition-readiness report.
+>
+> Two non-negotiable conditions:
+>
+> - No unresolved Critical or High defects.
+> - No force push and no merge into `main`.
+>
+> One important distinction: a passing test suite alone is not sufficient. Business invariants, database integrity, security and independent review must also pass.
+>
+> I recommend keeping the repository frozen until the fourth review finishes. No speculative fixes or changes during that review.
+>
+> Final target: a verified, independently reviewed implementation pushed to `Master-Mind`, ready for competition evaluation.
+
+### 2026-12-10 · #77
+
+> FINAL EXECUTION — FIX, REVIEW, COMMIT AND PUSH MASTER-MIND
+>
+> Act as a Principal Software Architect, Senior Backend Engineer, Database Integrity Specialist and Strict Competition Code Auditor.
+>
+> My explicit objective is to finish the competition-readiness work and push the complete, corrected implementation to my existing GitHub branch.
+>
+> Repository: bc0de0/market-mind Target branch: Master-Mind Remote: origin Push destination: origin/Master-Mind
+>
+> DO NOT create another branch. DO NOT merge into main. DO NOT force push.
+>
+> STEP 1 — Inspect the current repository
+>
+> Before changing anything:
+>
+> Confirm the current branch is Master-Mind.
+> Inspect git status and the complete diff.
+> Identify all 43 pending changes.
+> Preserve all existing user changes.
+> Check the fourth independent review in scratchpad/r4.
+> Do not assume that the review has finished.
+> STEP 2 — Independent review
+>
+> If the fourth review is unfinished, wait for its report.
+>
+> Once available:
+>
+> Read its entire report.
+> Reproduce every Verified finding.
+> Verify every source-code claim.
+> Identify Critical, High and Medium defects.
+> Fix every justified finding.
+> Add regression tests.
+> Preserve all documented business requirements.
+> STEP 3 — Resolve remaining issues
+>
+> Pay particular attention to:
+>
+> Database integrity and cross-schema references.
+> Historical reads and timestamp handling.
+> Approval and correction invariants.
+> Authentication and authorization.
+> Concurrent approvals and transactions.
+> Migration safety.
+> Repository query performance.
+> API validation and error consistency.
+>
+> Do not introduce unnecessary abstractions.
+>
+> STEP 4 — Full validation
+>
+> Run and report actual results for:
+>
+> Complete pytest suite.
+> Branch coverage.
+> Strict mypy.
+> Ruff check and formatting.
+> Real-server integration tests.
+> Direct database-write invariant tests.
+> Migration and rollback tests.
+> Concurrency tests.
+> Integrity and foreign-key checks across all five schemas.
+> Secret scanning.
+> Clean-copy installation and application startup.
+>
+> Do not fabricate results.
+>
+> STEP 5 — Fresh independent review
+>
+> Give the final corrected implementation to a fresh independent reviewer.
+>
+> Require:
+>
+> Evidence-based findings.
+> Reproduced-defect verification.
+> A strict score out of 100.
+> No unresolved Critical or High correctness, security or integrity defects.
+> Explicit GO or NO-GO.
+>
+> If NO-GO, fix and repeat the review.
+>
+> STEP 6 — Prepare commits
+>
+> After GO:
+>
+> Review the complete diff.
+> Include all intended source files, migrations, tests and documentation.
+> Follow the repository's one-commit-per-document convention.
+> Group code, tests and generated maps appropriately.
+> Exclude secrets, temporary scripts and unrelated files.
+> Verify no intended file is omitted.
+> STEP 7 — Push
+>
+> Once all gates pass:
+>
+> Commit the approved changes on Master-Mind.
+> Push normally to origin/Master-Mind.
+> Never force push.
+> Do not merge into main.
+> Verify the local and remote commit hashes.
+> Confirm that every intended change is present on GitHub.
+>
+> If any gate fails, stop and report the exact reason. Do not push an unapproved or unverified result.
+>
+> STEP 8 — Final report
+>
+> Provide:
+>
+> Final independent score.
+> Previous score versus final score.
+> All defects fixed.
+> Remaining risks.
+> Test and validation results.
+> Commit hashes.
+> Push confirmation.
+> GitHub branch verification.
+> Final competition-readiness verdict.
+>
+> My priority is genuine technical quality, not artificially increasing the score.
+>
+> The final deliverable must be on my existing Master-Mind branch.
+
+### 2026-12-10 · #78
+
+> URGENT FINAL COMPETITION PUSH — MASTER-MIND
+>
+> I am explicitly authorizing you to proceed without waiting for the fourth independent review.
+>
+> The competition deadline is approaching. Prioritize delivering the existing corrected implementation to my GitHub branch.
+>
+> Repository: bc0de0/market-mind Branch: Master-Mind Remote: origin/Master-Mind
+>
+> 1. Preserve existing work
+> Confirm Master-Mind is checked out.
+> Inspect all 43 pending changes.
+> Preserve every intended source, test and documentation change.
+> Do not reset, discard or overwrite user changes.
+> Do not create another branch.
+> 2. Final defect check
+> Review the known findings from previous independent reviews.
+> Fix outstanding known Critical and High defects where justified.
+> Do not invent business requirements.
+> Add regression tests for fixes.
+> Do not wait for the fourth review report.
+> 3. Run essential validation
+>
+> Run:
+>
+> pytest
+> branch coverage
+> mypy --strict
+> Ruff check and formatting
+> API integration tests
+> database integrity and foreign-key checks
+> migration checks
+> concurrency tests
+> secret scanning
+>
+> Report actual results. Do not fabricate passing checks.
+>
+> 4. Commit
+>
+> If validation passes:
+>
+> Stage all intended application code, tests and documentation.
+> Follow the repository's commit conventions.
+> Regenerate required source and object maps.
+> Exclude .env, credentials, temporary review scripts and unrelated files.
+> Review the staged diff before committing.
+> 5. Push immediately after successful validation
+> Commit on the existing Master-Mind branch.
+> Push normally to origin/Master-Mind.
+> Never force push.
+> Do not merge into main.
+> Verify the final local and remote commit hashes.
+> Confirm all intended files reached GitHub.
+>
+> If a critical security or data-integrity check fails, do not blindly push. Report the exact blocker.
+>
+> 6. Final report
+>
+> Provide:
+>
+> Commit hashes.
+> Push confirmation.
+> Number of files committed.
+> Test results.
+> Remaining defects and risks.
+> Independent review status.
+> Final competition-readiness assessment.
+>
+> The fourth review is no longer a prerequisite for pushing. Clearly disclose that it remains unfinished.
+>
+> My priority is to submit the strongest verified implementation possible before the competition deadline.
+
+### 2026-12-10 · #79
+
+> can u do it now for the main and i want recent pull
+
+### 2026-12-10 · #80
+
+> yes
+
+### 2026-12-10 · #81
+
+> not margging to the main only i want all push in my branch as per the request do it now
+
+### 2026-12-10 · #82
+
+> yes do it
+
+### 2026-12-10 · #83
+
+> you can do it in ur side as per the request
