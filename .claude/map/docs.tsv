@@ -24,7 +24,7 @@ ADR-0013	adr	docs/adr/0013-lock-file-and-one-command.md	Lock file, workspace lay
 ADR-0014	adr	docs/adr/0014-pr-review-and-merge-protection.md	Pull request review and merge protection for main	cites:01,08,09,ADR-0010,ADR-0013
 ADR-0015	adr	docs/adr/0015-storyboard-csv-is-the-record.md	The storyboard CSV files are the record	cites:06,08,ADR-0010
 ADR-0016	adr	docs/adr/0016-generated-object-maps.md	Generated object maps: three graphs a session reads first	cites:01,05,07,09,ADR-0010,ADR-0014,ADR-0015
-open-questions	doc	docs/open-questions.md	Open questions and self-review	cites:01,02,03,04,05,06,07,08,09,ADR-0001,ADR-0002,ADR-0003,ADR-0004,ADR-0005,ADR-0006,ADR-0007,ADR-0008,ADR-0009,ADR-0010,ADR-0011,ADR-0012,ADR-0013,ADR-0014,ADR-0015,ADR-0016,research-qualitative-sources defines:C=23,Q=30,T=16,U=26
+open-questions	doc	docs/open-questions.md	Open questions and self-review	cites:01,02,03,04,05,06,07,08,09,ADR-0001,ADR-0002,ADR-0003,ADR-0004,ADR-0005,ADR-0006,ADR-0007,ADR-0008,ADR-0009,ADR-0010,ADR-0011,ADR-0012,ADR-0013,ADR-0014,ADR-0015,ADR-0016,research-qualitative-sources defines:C=23,Q=32,T=16,U=26
 research-qualitative-sources	doc	docs/research-qualitative-sources.md	Research note: qualitative sources, timestamps, event…	cites:01,02,05,08,ADR-0005,ADR-0006,ADR-0008,ADR-0012,open-questions
 A-001	assumption	01§4	Benchmark-relative return over a fixed horizon is a useful…	-
 A-002	assumption	01§4	Point-in-time history with dead names is obtainable for both…	cites:ADR-0006,F-035
@@ -390,6 +390,8 @@ Q-27	owner-decision	open-questions§1	Choose the model for judgements with the e
 Q-28	owner-decision	open-questions§1	Ask NSE and BSE in writing about training, derived data…	cites:OQ-011,ST-003
 Q-29	owner-decision	open-questions§1	Accept or amend ADR-0016: three generated object maps, a…	cites:ADR-0016
 Q-30	owner-decision	open-questions§1	Say whether CLAUDE.md rule 1, read /docs in order before…	cites:ADR-0016
+Q-31	owner-decision	open-questions§1	Say whether an approval recorded after the recommendation's…	cites:INV-013,INV-024
+Q-32	owner-decision	open-questions§1	Say whether a correction of a recommendation is a new version…	cites:ADR-0012,PRIM-012
 R-01	risk	06§3	No model clears SC-5 or SC-9	cites:F-002,F-005,SC-5,SC-9
 R-02	risk	06§3	No history source passes admission, especially for India	cites:BL-004,F-034,F-036
 R-03	risk	06§3	A licence bars training, derived data or transfer	cites:BL-003,F-035,RB-6

@@ -1,6 +1,6 @@
 # Open questions and self-review
 
-Last updated: 2026-12-08. Covers docs 01 to 09, ADR-0001 to 0016 and the [research note](research-qualitative-sources.md).
+Last updated: 2026-12-10. Covers docs 01 to 09, ADR-0001 to 0016, the [research note](research-qualitative-sources.md) and, for Q-31 and Q-32, the reviews of the practice API in [competition-readiness](competition-readiness/FINAL_INDEPENDENT_REVIEW.md).
 
 ## 1. Decisions the owner needs to make
 
@@ -36,6 +36,8 @@ Last updated: 2026-12-08. Covers docs 01 to 09, ADR-0001 to 0016 and the [resear
 | Q-28 | Ask NSE and BSE in writing about training, derived data, transfer to a buyer, and the exact announcement time stamps. Extends OQ-011 and ST-003. | [research note](research-qualitative-sources.md) part 1.5 | Open |
 | Q-29 | Accept or amend ADR-0016: three generated object maps, a session that starts from them, and the prompt log outside `CLAUDE.md`. Four of its decisions are the owner's (prompt #35). The rest is a session's design. | ADR-0016 | Open |
 | Q-30 | Say whether `CLAUDE.md` rule 1, read `/docs` in order before writing code, may narrow to the sections a story's map rows point at. The owner chose to wait until the maps have held for two sprints (prompt #35). | ADR-0016 D8 | Open |
+| Q-31 | Say whether an approval recorded after the recommendation's horizon matured, but before its outcome was evaluated, may count in the track record. No doc forbids a late approval. The practice API counts it, and leaves out an approval recorded after the evaluation. | Third independent review N2-03; INV-013, INV-024 | Open |
+| Q-32 | Say whether a correction of a recommendation is a new version of the same ledger record, as the practice API stores it, or a new recommendation that supersedes the old one, as doc 02 PRIM-012 reads. Settle it in the ledger's ADR before the real ledger is built. | Second independent review SR04; doc 02 PRIM-012; ADR-0012 | Open |
 
 Other open questions are listed in [01 §5](01-epistemics.md#5-open-questions).
 

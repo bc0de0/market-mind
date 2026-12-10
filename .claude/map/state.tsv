@@ -4,7 +4,7 @@ id	kind	state	label	attrs	links
 =epic	sum	Open=11	-	-	-
 =intake	sum	Converted=28 Rejected=3 New=1	-	-	new:IN-010
 =open-question	sum	Open=10 Answered=3 Partly answered=1	-	-	open:OQ-004,OQ-005,OQ-006,OQ-007,OQ-008,OQ-009,OQ-010,OQ-011,OQ-012,OQ-013,OQ-014
-=owner-decision	sum	Open=23 Done=4 Accepted=2 Partly done=1	-	-	open:Q-01,Q-02,Q-03,Q-04,Q-05,Q-06,Q-07,Q-08,Q-09,Q-11,Q-12,Q-15,Q-16,Q-20,Q-21,Q-22,Q-23,Q-24,Q-25,Q-26,Q-27,Q-28,Q-29,Q-30
+=owner-decision	sum	Open=25 Done=4 Accepted=2 Partly done=1	-	-	open:Q-01,Q-02,Q-03,Q-04,Q-05,Q-06,Q-07,Q-08,Q-09,Q-11,Q-12,Q-15,Q-16,Q-20,Q-21,Q-22,Q-23,Q-24,Q-25,Q-26,Q-27,Q-28,Q-29,Q-30,Q-31,Q-32
 =story	sum	Draft=70	-	-	-
 stage-1	stage	Enabled	Intake	-	-
 stage-2	stage	Not enabled	Backlog	-	-
@@ -196,6 +196,8 @@ Q-27	owner-decision	Open	Choose the model for judgements with the eligible windo
 Q-28	owner-decision	Open	Ask NSE and BSE in writing about training, derived data…	-	-
 Q-29	owner-decision	Open	Accept or amend ADR-0016: three generated object maps, a…	-	-
 Q-30	owner-decision	Open	Say whether CLAUDE.md rule 1, read /docs in order before…	-	-
+Q-31	owner-decision	Open	Say whether an approval recorded after the recommendation's…	-	-
+Q-32	owner-decision	Open	Say whether a correction of a recommendation is a new version…	-	-
 OQ-001	open-question	Answered	Market(s)?	-	-
 OQ-002	open-question	Answered	Primary user?	-	-
 OQ-003	open-question	Answered	Recommendation horizon?	-	-
