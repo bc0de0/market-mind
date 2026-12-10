@@ -11,10 +11,11 @@ from sample_ui_api.entities.registry import ActorEntity
 class ActorRepository(Protocol):
     """Reads ``registry.actor``."""
 
-    def find_active(self, actor_id: str, role: Role, at: datetime) -> ActorEntity | None:
+    def find_active(self, actor_id: str, role: Role | None, at: datetime) -> ActorEntity | None:
         """Return the actor if, by the current record, they held ``role`` at ``at``.
 
-        ``actor_id`` is the stable ID. A version ``id`` finds nothing.
+        ``role`` None means any role. ``actor_id`` is the stable ID; a version ``id`` finds
+        nothing.
         """
 
 
@@ -25,10 +26,11 @@ class SqliteActorRepository:
         """Keep the database the queries run on."""
         self._database = database
 
-    def find_active(self, actor_id: str, role: Role, at: datetime) -> ActorEntity | None:
+    def find_active(self, actor_id: str, role: Role | None, at: datetime) -> ActorEntity | None:
         """Return the actor if, by the current record, they held ``role`` at ``at``.
 
-        ``actor_id`` is the stable ID. A version ``id`` finds nothing.
+        ``role`` None means any role. ``actor_id`` is the stable ID; a version ``id`` finds
+        nothing.
         """
         # By stable ID: a corrected record still names the same person, so the correction,
         # not the original, decides whether they may act.
@@ -39,7 +41,7 @@ class SqliteActorRepository:
                        ac.recorded_at, ac.run_id, ac.supersedes_id
                 FROM registry.actor AS ac
                 WHERE ac.actor_id = :actor_id
-                  AND ac.role = :role
+                  AND (:role IS NULL OR ac.role = :role)
                   AND ac.valid_from <= :at
                   AND (ac.valid_to IS NULL OR ac.valid_to > :at)
                   AND ac.recorded_at <= :at

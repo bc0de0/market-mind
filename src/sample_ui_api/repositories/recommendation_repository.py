@@ -25,9 +25,11 @@ from sample_ui_api.entities.ledger import (
 )
 
 # Every recommendation read starts from this: the current rows as of :as_of, with the
-# ticker the instrument had then and the current decision, each found through an index.
-# The ticker is the one valid at as_of or, for a delisted name, the last one it had
-# (INV-011). E-34: rows join on the instrument ID; the ticker is only displayed.
+# ticker the instrument had then and the decision, each found through an index. The
+# ticker is the one valid at as_of or, for a delisted name, the last one it had (INV-011).
+# E-34: rows join on the instrument ID; the ticker is only displayed. The decision is the
+# original one, recorded by as_of: the ledger refuses a correction that reverses it, and a
+# correction is recorded after what it corrects, so the original stands for every as_of.
 _SELECT_CURRENT = """
 SELECT r.id, r.recommendation_id, r.instrument_id, r.direction, r.track, r.horizon,
        r.benchmark_rule_version_id, r.cost_model_rule_version_id,
@@ -45,11 +47,8 @@ SELECT r.id, r.recommendation_id, r.instrument_id, r.direction, r.track, r.horiz
        (SELECT a.decision
           FROM ledger.approval_event AS a
          WHERE a.recommendation_id = r.recommendation_id
-           AND a.recorded_at <= :as_of
-           AND NOT EXISTS (SELECT 1 FROM ledger.approval_event AS s
-                            WHERE s.supersedes_id = a.id AND s.recorded_at <= :as_of)
-         ORDER BY a.recorded_at DESC, a.id DESC
-         LIMIT 1) AS decision
+           AND a.supersedes_id IS NULL
+           AND a.recorded_at <= :as_of) AS decision
   FROM ledger.recommendation AS r
  WHERE r.recorded_at <= :as_of
    AND NOT EXISTS (SELECT 1 FROM ledger.recommendation AS s

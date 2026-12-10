@@ -16,8 +16,11 @@ from sample_ui_api.services.errors import (
     AlreadyDecidedError,
     ApproverNotAuthorisedError,
     EvidenceMissingError,
+    HorizonNotRegisteredError,
     InvalidRequestError,
+    LedgerRefusedError,
     NotLiveDraftError,
+    ReaderNotAuthorisedError,
     RecommendationNotFoundError,
     RiskNotPassedError,
     SampleApiError,
@@ -30,10 +33,13 @@ _STATUS_BY_ERROR: dict[type[SampleApiError], HTTPStatus] = {
     AuthenticationError: HTTPStatus.UNAUTHORIZED,
     RecommendationNotFoundError: HTTPStatus.NOT_FOUND,
     ApproverNotAuthorisedError: HTTPStatus.FORBIDDEN,
+    ReaderNotAuthorisedError: HTTPStatus.FORBIDDEN,
     NotLiveDraftError: HTTPStatus.CONFLICT,
     AlreadyDecidedError: HTTPStatus.CONFLICT,
     RiskNotPassedError: HTTPStatus.CONFLICT,
     EvidenceMissingError: HTTPStatus.CONFLICT,
+    HorizonNotRegisteredError: HTTPStatus.CONFLICT,
+    LedgerRefusedError: HTTPStatus.CONFLICT,
 }
 
 # Pydantic reports which field failed and why. These pairs keep the codes clients match

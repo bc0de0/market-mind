@@ -18,7 +18,13 @@ from sample_ui_api.api.outcome_controller import OutcomeController
 from sample_ui_api.api.recommendation_controller import RecommendationController
 from sample_ui_api.clock import Clock, utc_now
 from sample_ui_api.db.seed import seed_demo_data
-from sample_ui_api.db.sqlite import Database, create_schema, open_connection
+from sample_ui_api.db.sqlite import (
+    Database,
+    create_schema,
+    ensure_guards,
+    open_connection,
+    require_current_schema,
+)
 from sample_ui_api.ids import IdFactory, new_id
 from sample_ui_api.repositories.actor_repository import SqliteActorRepository
 from sample_ui_api.repositories.approval_event_repository import SqliteApprovalEventRepository
@@ -44,17 +50,23 @@ def create_app(
     With no token registry it reads the tokens from the environment. Tests pass a fixed
     clock, tokens made at run time and, where they need to, predictable IDs.
     """
+    # The app runs only on the schema its migrations build, and every connection it works
+    # on carries the connection settings and the guards for references between schemas.
+    require_current_schema(connection)
+    ensure_guards(connection)
     database = Database(connection)
     recommendations = SqliteRecommendationRepository(database)
     horizons = SqliteHorizonRepository(database)
+    actors = SqliteActorRepository(database)
 
-    recommendation_service = LedgerRecommendationService(recommendations, horizons, clock)
+    recommendation_service = LedgerRecommendationService(recommendations, horizons, actors, clock)
     approval_service = LedgerApprovalService(
         recommendations,
-        SqliteActorRepository(database),
+        actors,
         SqliteApprovalEventRepository(database),
-        clock,
-        ids,
+        horizons,
+        clock=clock,
+        new_id=ids,
     )
     outcome_service = EvaluationOutcomeService(SqliteOutcomeRepository(database), horizons, clock)
 

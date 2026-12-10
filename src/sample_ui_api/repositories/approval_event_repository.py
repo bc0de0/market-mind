@@ -13,6 +13,10 @@ class DuplicateDecisionError(Exception):
     """A standing decision already exists for this recommendation."""
 
 
+class LedgerRuleError(Exception):
+    """The ledger refused the event under one of its rules; the message says which."""
+
+
 class ApprovalEventRepository(Protocol):
     """Appends ``ledger.approval_event`` rows and reads the decision that stands."""
 
@@ -23,7 +27,11 @@ class ApprovalEventRepository(Protocol):
         """Return the decision current at ``as_of`` for this stable ID, or None."""
 
     def insert(self, event: ApprovalEventEntity) -> None:
-        """Append one event. Raise ``DuplicateDecisionError`` if one already stands."""
+        """Append one event.
+
+        Raise ``DuplicateDecisionError`` if one already stands, ``LedgerRuleError`` if the
+        ledger refuses it under one of its rules.
+        """
 
 
 class SqliteApprovalEventRepository:
@@ -68,10 +76,14 @@ class SqliteApprovalEventRepository:
         )
 
     def insert(self, event: ApprovalEventEntity) -> None:
-        """Append one event. Raise ``DuplicateDecisionError`` if one already stands."""
+        """Append one event.
+
+        Raise ``DuplicateDecisionError`` if one already stands, ``LedgerRuleError`` if the
+        ledger refuses it under one of its rules.
+        """
         # TB-3: the one place this API writes a record. INV-021: an INSERT and nothing
-        # else; the schema's triggers refuse updates and deletes, and refuse an approval
-        # that breaks INV-005, INV-022 or INV-023 whoever writes it.
+        # else; the schema's triggers refuse updates and deletes, and a decision that
+        # breaks INV-005, INV-022 or INV-023 on any connection the app has built.
         try:
             with self._database.transaction() as connection:
                 connection.execute(
@@ -100,4 +112,8 @@ class SqliteApprovalEventRepository:
             # clash (SQLITE_CONSTRAINT_PRIMARYKEY) is not mistaken for a second decision.
             if error.sqlite_errorname == "SQLITE_CONSTRAINT_UNIQUE":
                 raise DuplicateDecisionError(event.recommendation_id) from error
+            # A trigger's refusal: the service checks the same rules first, so this is
+            # reached only if the data changed underneath it. It still fails closed.
+            if error.sqlite_errorname == "SQLITE_CONSTRAINT_TRIGGER":
+                raise LedgerRuleError(str(error)) from error
             raise

@@ -47,13 +47,17 @@ class SqliteOutcomeRepository:
     ) -> list[OutcomeWithHorizon]:
         """Return one page of current outcomes of live, issued recommendations at ``as_of``."""
         # RB-4: performance comes only from issued live recommendations. Shadow and
-        # rejected drafts are scored too (INV-024), but never shown here. An outcome is
+        # rejected drafts are scored too (INV-024), but never shown here. Only an approval
+        # counts, and the ledger approves only live drafts whose terms never change, so an
+        # approval already means a live recommendation. An outcome is
         # known once it is recorded, not when its horizon ended (INV-010), and a restated
         # outcome replaces the one it corrects. The outcome names the recommendation by
         # stable ID and joins only its current version, so a corrected recommendation
-        # neither loses its outcome nor counts it once per version. INV-013: the decision
-        # must already have been "approve" when the outcome was evaluated, so neither a
-        # late approval nor a rejection later turned into an approval can count in hindsight.
+        # neither loses its outcome nor counts it once per version. The approval must have
+        # been recorded before the outcome was evaluated: an approval made once the result
+        # was known would pick what gets graded (INV-013, INV-024). A correction never
+        # reverses a decision, so the original approval decides; and an outcome is never
+        # recorded before its evaluation, so that approval was also recorded by as_of.
         with self._database.read() as connection:
             rows = connection.execute(
                 """
@@ -66,28 +70,14 @@ class SqliteOutcomeRepository:
                  AND r.recorded_at <= :as_of
                  AND NOT EXISTS (SELECT 1 FROM ledger.recommendation AS s
                                   WHERE s.supersedes_id = r.id AND s.recorded_at <= :as_of)
-                WHERE r.track = 'live'
-                  AND o.recorded_at <= :as_of
+                WHERE o.recorded_at <= :as_of
                   AND NOT EXISTS (SELECT 1 FROM evaluation.outcome AS s
                                    WHERE s.supersedes_id = o.id AND s.recorded_at <= :as_of)
-                  AND (SELECT a.decision
-                         FROM ledger.approval_event AS a
-                        WHERE a.recommendation_id = o.recommendation_id
-                          AND a.recorded_at <= :as_of
-                          AND NOT EXISTS (SELECT 1 FROM ledger.approval_event AS s
-                                           WHERE s.supersedes_id = a.id
-                                             AND s.recorded_at <= :as_of)
-                        ORDER BY a.recorded_at DESC, a.id DESC
-                        LIMIT 1) = 'approve'
-                  AND (SELECT a.decision
-                         FROM ledger.approval_event AS a
-                        WHERE a.recommendation_id = o.recommendation_id
-                          AND a.recorded_at <= o.evaluated_at
-                          AND NOT EXISTS (SELECT 1 FROM ledger.approval_event AS s
-                                           WHERE s.supersedes_id = a.id
-                                             AND s.recorded_at <= o.evaluated_at)
-                        ORDER BY a.recorded_at DESC, a.id DESC
-                        LIMIT 1) = 'approve'
+                  AND EXISTS (SELECT 1 FROM ledger.approval_event AS a
+                               WHERE a.recommendation_id = o.recommendation_id
+                                 AND a.supersedes_id IS NULL
+                                 AND a.decision = 'approve'
+                                 AND a.recorded_at <= o.evaluated_at)
                   AND (:horizon IS NULL OR r.horizon = :horizon)
                 ORDER BY o.evaluated_at DESC, o.id DESC
                 LIMIT :limit OFFSET :offset

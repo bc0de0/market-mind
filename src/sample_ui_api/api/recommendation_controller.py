@@ -34,16 +34,19 @@ class RecommendationController:
             "",
             self.list_recommendations,
             methods=["GET"],
-            dependencies=[Depends(authenticated_actor)],
-            responses=error_responses(HTTPStatus.UNAUTHORIZED, HTTPStatus.UNPROCESSABLE_ENTITY),
+            responses=error_responses(
+                HTTPStatus.UNAUTHORIZED, HTTPStatus.FORBIDDEN, HTTPStatus.UNPROCESSABLE_ENTITY
+            ),
         )
         self.router.add_api_route(
             "/{recommendation_id}",
             self.get_recommendation,
             methods=["GET"],
-            dependencies=[Depends(authenticated_actor)],
             responses=error_responses(
-                HTTPStatus.UNAUTHORIZED, HTTPStatus.NOT_FOUND, HTTPStatus.UNPROCESSABLE_ENTITY
+                HTTPStatus.UNAUTHORIZED,
+                HTTPStatus.FORBIDDEN,
+                HTTPStatus.NOT_FOUND,
+                HTTPStatus.UNPROCESSABLE_ENTITY,
             ),
         )
         self.router.add_api_route(
@@ -68,16 +71,21 @@ class RecommendationController:
         )
 
     def list_recommendations(
-        self, query: Annotated[RecommendationListQuery, Query()]
+        self,
+        query: Annotated[RecommendationListQuery, Query()],
+        actor_id: Annotated[str, Depends(authenticated_actor)],
     ) -> RecommendationPageDto:
         """One page of recommendations as the ledger knew them at ``as_of``, newest first."""
-        return self._recommendations.list_recommendations(query)
+        return self._recommendations.list_recommendations(query, actor_id)
 
     def get_recommendation(
-        self, recommendation_id: str, query: Annotated[RecommendationDetailQuery, Query()]
+        self,
+        recommendation_id: str,
+        query: Annotated[RecommendationDetailQuery, Query()],
+        actor_id: Annotated[str, Depends(authenticated_actor)],
     ) -> RecommendationDetailDto:
         """One recommendation in full: its claims, their evidence and its risk check."""
-        return self._recommendations.get_recommendation(recommendation_id, query.as_of)
+        return self._recommendations.get_recommendation(recommendation_id, query.as_of, actor_id)
 
     def create_approval_event(
         self,

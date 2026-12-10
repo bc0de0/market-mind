@@ -12,13 +12,17 @@ from sample_ui_api.repositories.actor_repository import ActorRepository
 from sample_ui_api.repositories.approval_event_repository import (
     ApprovalEventRepository,
     DuplicateDecisionError,
+    LedgerRuleError,
 )
+from sample_ui_api.repositories.horizon_repository import HorizonRepository
 from sample_ui_api.repositories.recommendation_repository import RecommendationRepository
 from sample_ui_api.services.approval_service import DecisionResult
 from sample_ui_api.services.errors import (
     AlreadyDecidedError,
     ApproverNotAuthorisedError,
     EvidenceMissingError,
+    HorizonNotRegisteredError,
+    LedgerRefusedError,
     NotLiveDraftError,
     RecommendationNotFoundError,
     RiskNotPassedError,
@@ -37,18 +41,21 @@ class LedgerApprovalService:
     that skips this service cannot record them either.
     """
 
-    def __init__(
+    def __init__(  # noqa: PLR0913 - the gate's own collaborators, wired by create_app only
         self,
         recommendations: RecommendationRepository,
         actors: ActorRepository,
         approval_events: ApprovalEventRepository,
+        horizons: HorizonRepository,
+        *,
         clock: Clock,
         new_id: IdFactory,
     ) -> None:
-        """Keep what the gate needs: the draft, who may decide, where to record it, time, IDs."""
+        """Keep what the gate reads, where it records, and the injected time and IDs."""
         self._recommendations = recommendations
         self._actors = actors
         self._approval_events = approval_events
+        self._horizons = horizons
         self._clock = clock
         self._new_id = new_id
 
@@ -83,6 +90,8 @@ class LedgerApprovalService:
                     self._approval_events.insert(event)
                 except DuplicateDecisionError as error:
                     raise AlreadyDecidedError(recommendation_id) from error
+                except LedgerRuleError as error:
+                    raise LedgerRefusedError(recommendation_id, str(error)) from error
         except SampleApiError as refusal:
             # %r keeps a client-supplied ID on one log line, whatever it contains.
             logger.warning(
@@ -118,7 +127,8 @@ class LedgerApprovalService:
         if row.decision is not None:
             return self._standing_if_retry(recommendation_id, body, actor_id, now)
         # Rejecting a draft is always allowed; issuing one needs a passing risk check
-        # (INV-005) and claims that each have evidence (INV-023).
+        # (INV-005), claims that each have evidence (INV-023), and a horizon still in the
+        # registered set (INV-013).
         if body.decision == "approve":
             risk = self._recommendations.find_risk_assessment(recommendation_id, now)
             if risk is None or risk.result != "pass":
@@ -126,6 +136,8 @@ class LedgerApprovalService:
             claims = self._recommendations.find_claims_with_evidence(recommendation_id, now)
             if not claims or any(not claim.evidence for claim in claims):
                 raise EvidenceMissingError(recommendation_id)
+            if not self._horizons.is_registered(row.recommendation.horizon, now):
+                raise HorizonNotRegisteredError(recommendation_id)
         return None
 
     def _standing_if_retry(

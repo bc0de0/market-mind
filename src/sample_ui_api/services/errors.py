@@ -74,6 +74,39 @@ class RiskNotPassedError(SampleApiError):
         )
 
 
+class ReaderNotAuthorisedError(SampleApiError):
+    """Reading drafts needs an actor active in the registry, whatever the role."""
+
+    code = "reader_not_authorised"
+
+    def __init__(self, actor_id: str) -> None:
+        """Name the actor whose token was refused."""
+        super().__init__(f"Actor {actor_id!r} is not an active actor.")
+
+
+class HorizonNotRegisteredError(SampleApiError):
+    """INV-013: a draft is issued only on a horizon still in the registered set."""
+
+    code = "horizon_not_registered"
+
+    def __init__(self, recommendation_id: str) -> None:
+        """Name the draft that cannot be approved."""
+        super().__init__(
+            f"Recommendation {recommendation_id!r} is on a horizon no longer registered, "
+            "so it cannot be approved. It can still be rejected."
+        )
+
+
+class LedgerRefusedError(SampleApiError):
+    """The ledger refused the decision under one of its own rules."""
+
+    code = "refused_by_ledger"
+
+    def __init__(self, recommendation_id: str, reason: str) -> None:
+        """Name the recommendation and the ledger's reason."""
+        super().__init__(f"The ledger refused the decision on {recommendation_id!r}: {reason}.")
+
+
 class EvidenceMissingError(SampleApiError):
     """INV-023: a draft is issued only if it states claims and every claim has evidence."""
 
