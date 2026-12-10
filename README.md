@@ -46,15 +46,15 @@ flowchart LR
 
 ## Status
 
-**Documentation phase.** There is no application code yet.
+**Documentation phase.** The only application code is a mocked API surface ([doc 10](docs/10-api-surface.md)). Every answer it gives is made up.
 
 | Exists today | Not yet |
 |---|---|
-| Founding docs 01 to 09 and ten decision records | Application code and CI |
+| Founding docs 01 to 10 and seventeen decision records | Application code behind the mocked surface |
 | A storyboard of user needs, epics and stories | Any data pull, vendor sign-up or model spend |
 | A harness of rules and skills for AI coding sessions | Any release outside the project |
 
-Two decision records are accepted (0001, 0008). Every stack choice is still a proposal. The decisions waiting for the owner are listed in [open questions](docs/open-questions.md).
+Ten decision records are accepted and seven are proposals; the table below gives each status. The decisions waiting for the owner are listed in [open questions](docs/open-questions.md).
 
 ## Core ideas
 
@@ -81,6 +81,7 @@ flowchart LR
     D6 --> D7[07 Traceability]
     D7 --> D8[08 Delivery loop]
     D8 --> D9[09 Engineering conventions]
+    D9 --> D10[10 API surface<br/>mocked first]
 ```
 
 | # | Document | What it answers | Status |
@@ -95,6 +96,7 @@ flowchart LR
 | 07 | [Traceability](docs/07-traceability.md) | Invariant → primitive → component → backlog | Draft |
 | 08 | [Delivery loop](docs/08-delivery-loop.md) | How a user's need becomes running software | Proposed |
 | 09 | [Engineering conventions](docs/09-engineering-conventions.md) | The rules for code, tests, docs, git and threat boundaries; the owner's ground rules | Proposed |
+| 10 | [API surface](docs/10-api-surface.md) | What a caller may ask and what comes back; mocked first | Proposed |
 | – | [Open questions](docs/open-questions.md) | Decisions needed, unverified claims, tensions | Living |
 | – | [Research note: qualitative sources](docs/research-qualitative-sources.md) | Which documents we read, when each became knowable, a draft of event categories, a gold-set plan (issue #32) | Proposed |
 
@@ -117,7 +119,9 @@ flowchart LR
 | [0013](docs/adr/0013-lock-file-and-one-command.md) | uv lock file, hatchling, the one local command and pinned CI | Accepted |
 | [0014](docs/adr/0014-pr-review-and-merge-protection.md) | Pull request review and merge protection for `main`; Copilot comments, never approves | Proposed |
 | [0015](docs/adr/0015-storyboard-csv-is-the-record.md) | The storyboard CSV files are the record; amends ADR-0010 D5 and D6 | Proposed |
-| [0016](docs/adr/0016-generated-object-maps.md) | Three generated object maps that a session reads first; the prompt log leaves CLAUDE.md; amends ADR-0010 D8 | Proposed |
+| [0016](docs/adr/0016-generated-object-maps.md) | Three generated object maps that a session reads first; the prompt log leaves CLAUDE.md; amends ADR-0010 D8 | Accepted |
+| [0017](docs/adr/0017-api-surface-first.md) | The API surface comes first, on mock data; adds `src/` to the layout of ADR-0012 | Proposed |
+| [0018](docs/adr/0018-fastapi-for-the-api-surface.md) | FastAPI, Pydantic and uvicorn for the API surface; Swagger documentation and an actuator | Proposed |
 
 ## How we work
 
@@ -138,8 +142,9 @@ A user's need moves through seven stages: intake, backlog, sprint, code, validat
 
 ```text
 .
-├── docs/               Founding docs 01 to 09 and open questions
+├── docs/               Founding docs 01 to 10 and open questions
 │   └── adr/            Decision records
+├── src/                The mocked API surface (doc 10): the FastAPI package backend
 ├── storyboard/         Intake, epics and stories, as CSV
 ├── .claude/            Session harness
 │   ├── skills/         One skill per delivery stage, a tool picker, helper scripts
@@ -158,7 +163,13 @@ A user's need moves through seven stages: intake, backlog, sprint, code, validat
 
 ## Getting started
 
-There is nothing to install or run yet.
+Nothing real runs yet. The mocked API surface runs on FastAPI ([ADR-0018](docs/adr/0018-fastapi-for-the-api-surface.md), Proposed):
+
+```text
+uv run python -m backend
+```
+
+It answers callers on this machine only, at `http://127.0.0.1:8000`. Start at `/docs`, the Swagger UI. `/actuator/health` says whether it is up. [Doc 10](docs/10-api-surface.md) lists every path.
 
 1. Read [kickoff.md](kickoff.md), then the docs in order.
 2. Read [open questions](docs/open-questions.md) to see what is undecided or unverified.

@@ -1,6 +1,6 @@
 # ADR-0016 · Generated object maps: three graphs a session reads first
 
-Status: **Proposed** · Date: 2026-12-08 · In force from the owner's instruction (prompts #35 and #36). It amends D8 of [ADR-0010](0010-delivery-loop-and-storyboard.md). The owner accepts or amends it under Q-29.
+Status: **Accepted** 2026-12-09 (prompt #39) · Date: 2026-12-08 · In force from the owner's instruction (prompts #35 and #36). It amends D8 of [ADR-0010](0010-delivery-loop-and-storyboard.md). The owner accepted it under Q-29.
 
 ## Context
 

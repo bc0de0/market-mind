@@ -2,12 +2,13 @@ id	kind	home	label	links
 01	doc	docs/01-epistemics.md	Epistemics: what we know	cites:03,04,05,ADR-0001,ADR-0002,ADR-0005,ADR-0006,ADR-0007,ADR-0008,ADR-0009,ADR-0010,open-questions defines:A=12,F=36,INV=18,OQ=14
 02	doc	docs/02-ontology.md	Ontology: what exists	cites:01,04,ADR-0001,ADR-0008 defines:PRIM=19
 03	doc	docs/03-problem-statement.md	Problem statement	cites:01,02,ADR-0008 defines:NC=10,SC=12
-04	doc	docs/04-scope.md	Scope	cites:01,02,03,ADR-0008 defines:RB=6,S=12
-05	doc	docs/05-architecture.md	Architecture	cites:01,04,08,ADR-0006,ADR-0008 defines:C=18,G=4,L=6,P=12
-06	doc	docs/06-project-plan.md	Project plan	cites:01,02,05,07,08,09,ADR-0002,ADR-0006,ADR-0007,ADR-0008,ADR-0009,ADR-0010,ADR-0011 defines:BL=58,R=16
-07	doc	docs/07-traceability.md	Traceability	cites:01,02,05,06,08,09,ADR-0006,ADR-0008,ADR-0010,ADR-0014,ADR-0016 defines:X=14
+04	doc	docs/04-scope.md	Scope	cites:01,02,03,10,ADR-0008,ADR-0017 defines:RB=6,S=12
+05	doc	docs/05-architecture.md	Architecture	cites:01,04,08,10,ADR-0006,ADR-0008,ADR-0017,ADR-0018 defines:C=18,G=4,L=6,P=12
+06	doc	docs/06-project-plan.md	Project plan	cites:01,02,05,07,08,09,10,ADR-0002,ADR-0006,ADR-0007,ADR-0008,ADR-0009,ADR-0010,ADR-0011,ADR-0017,ADR-0018 defines:BL=67,R=16
+07	doc	docs/07-traceability.md	Traceability	cites:01,02,05,06,08,09,ADR-0006,ADR-0008,ADR-0010,ADR-0014,ADR-0016,ADR-0017,ADR-0018 defines:X=15
 08	doc	docs/08-delivery-loop.md	Delivery loop: how work flows	cites:01,02,04,05,06,07,09,ADR-0007,ADR-0010,ADR-0015
-09	doc	docs/09-engineering-conventions.md	Engineering conventions	cites:01,02,04,05,06,07,08,ADR-0002,ADR-0003,ADR-0004,ADR-0005,ADR-0006,ADR-0007,ADR-0009,ADR-0010,ADR-0011,ADR-0016 defines:E=97,TB=7
+09	doc	docs/09-engineering-conventions.md	Engineering conventions	cites:01,02,04,05,06,07,08,10,ADR-0002,ADR-0003,ADR-0004,ADR-0005,ADR-0006,ADR-0007,ADR-0009,ADR-0010,ADR-0011,ADR-0016,ADR-0017,ADR-0018 defines:E=97,TB=7
+10	doc	docs/10-api-surface.md	API surface	cites:01,02,05,06,09,ADR-0012,ADR-0017,ADR-0018,open-questions
 ADR-0001	adr	docs/adr/0001-review-outcomes-01-02.md	Review outcomes for 01 and 02	cites:01,03,04,05,open-questions
 ADR-0002	adr	docs/adr/0002-language-python.md	Language: Python	cites:05,09
 ADR-0003	adr	docs/adr/0003-storage-postgresql.md	Storage: PostgreSQL plus content-addressed files	cites:05,ADR-0008
@@ -24,7 +25,9 @@ ADR-0013	adr	docs/adr/0013-lock-file-and-one-command.md	Lock file, workspace lay
 ADR-0014	adr	docs/adr/0014-pr-review-and-merge-protection.md	Pull request review and merge protection for main	cites:01,08,09,ADR-0010,ADR-0013
 ADR-0015	adr	docs/adr/0015-storyboard-csv-is-the-record.md	The storyboard CSV files are the record	cites:06,08,ADR-0010
 ADR-0016	adr	docs/adr/0016-generated-object-maps.md	Generated object maps: three graphs a session reads first	cites:01,05,07,09,ADR-0010,ADR-0014,ADR-0015
-open-questions	doc	docs/open-questions.md	Open questions and self-review	cites:01,02,03,04,05,06,07,08,09,ADR-0001,ADR-0002,ADR-0003,ADR-0004,ADR-0005,ADR-0006,ADR-0007,ADR-0008,ADR-0009,ADR-0010,ADR-0011,ADR-0012,ADR-0013,ADR-0014,ADR-0015,ADR-0016,research-qualitative-sources defines:C=23,Q=30,T=16,U=26
+ADR-0017	adr	docs/adr/0017-api-surface-first.md	The API surface comes first, on mock data	cites:01,02,04,05,06,07,09,10,ADR-0012,ADR-0018
+ADR-0018	adr	docs/adr/0018-fastapi-for-the-api-surface.md	FastAPI, Pydantic and uvicorn for the API surface	cites:10,ADR-0013,ADR-0017
+open-questions	doc	docs/open-questions.md	Open questions and self-review	cites:01,02,03,04,05,06,07,08,09,ADR-0001,ADR-0002,ADR-0003,ADR-0004,ADR-0005,ADR-0006,ADR-0007,ADR-0008,ADR-0009,ADR-0010,ADR-0011,ADR-0012,ADR-0013,ADR-0014,ADR-0015,ADR-0016,ADR-0017,ADR-0018,research-qualitative-sources defines:C=24,Q=38,T=16,U=27
 research-qualitative-sources	doc	docs/research-qualitative-sources.md	Research note: qualitative sources, timestamps, event…	cites:01,02,05,08,ADR-0005,ADR-0006,ADR-0008,ADR-0012,open-questions
 A-001	assumption	01§4	Benchmark-relative return over a fixed horizon is a useful…	-
 A-002	assumption	01§4	Point-in-time history with dead names is obtainable for both…	cites:ADR-0006,F-035
@@ -43,6 +46,15 @@ BL-002	backlog-item	06§2	Close unverified claims	-
 BL-003	backlog-item	06§2	Read data licence terms	cites:ADR-0006
 BL-004	backlog-item	06§2	Select history vendors by admission test	cites:ADR-0006,BL-003
 BL-005	backlog-item	06§2	Set phase budgets and cost caps	cites:BL-001
+BL-006	backlog-item	06§2	API surface contract and mock skeleton	cites:ADR-0018
+BL-007	backlog-item	06§2	Mock: instruments, prices and fundamentals	cites:BL-006
+BL-008	backlog-item	06§2	Mock: documents and extracted facts	cites:BL-006
+BL-009	backlog-item	06§2	Mock: recommendations	cites:BL-007,BL-008
+BL-010	backlog-item	06§2	Mock: outcomes, the record and the evidence pack	cites:BL-009
+BL-011	backlog-item	06§2	Mock: models	cites:BL-006
+BL-012	backlog-item	06§2	Mock: gates, actors and rules	cites:BL-009,BL-011
+BL-013	backlog-item	06§2	Mock: runs, alerts and the digest	cites:BL-006
+BL-014	backlog-item	06§2	Surface review and the decisions it raises	cites:BL-006,BL-007,BL-008,BL-009,BL-010,BL-011,BL-012,BL-013,Q-31,Q-32,Q-33,Q-34,Q-35,Q-36,Q-37,Q-38
 BL-101	backlog-item	06§2	Repository skeleton and CI	cites:ADR-0011,BL-001
 BL-102	backlog-item	06§2	Observation and Source Document schema	cites:BL-101
 BL-103	backlog-item	06§2	Issuer and Instrument ID map	cites:BL-102
@@ -122,7 +134,7 @@ C-12	component	05§1.3	Run log and model registry	cites:INV-014,INV-025,PRIM-009
 C-12	tension	open-questions§3	A human approver shown a model score may simply agree (R-10).	cites:R-10,SC-12
 C-13	component	05§1.3	Monitor	cites:INV-003,INV-004,INV-021,INV-024,INV-025,INV-027,PRIM-019 trace:BL-116,BL-209,BL-210,BL-403,BL-404,BL-405,BL-406
 C-13	tension	open-questions§3	Budget is "no constraint" yet baselines come later.	cites:R-15
-C-14	component	05§1.3	User surface	cites:INV-026,PRIM-012,PRIM-013 trace:BL-409,BL-502,BL-503,BL-505
+C-14	component	05§1.3	User surface	cites:INV-026,PRIM-012,PRIM-013 trace:BL-006,BL-007,BL-008,BL-009,BL-010,BL-011,BL-012,BL-013,BL-409,BL-502,BL-503,BL-505
 C-14	tension	open-questions§3	The independent harness and the label builder share one returns…	cites:X-04
 C-15	component	05§1.3	Training pipeline	cites:INV-010,INV-012,INV-014,INV-025,PRIM-009,PRIM-010 trace:BL-303,BL-304,BL-305,BL-407
 C-15	tension	open-questions§3	Kickoff rule "no vendor sign-ups, no data pulls" against a plan…	cites:ADR-0006
@@ -137,7 +149,8 @@ C-20	tension	open-questions§3	Doc 09 sets rules for code that does not exist, o
 C-21	tension	open-questions§3	A pull request must link an issue (E-108), yet issues are not…	cites:ADR-0010,E-82,E-108
 C-22	tension	open-questions§3	main is protected by rule (E-106), yet every commit through…	cites:E-106,Q-17
 C-23	tension	open-questions§3	Convention over configuration (E-07) against values that must…	cites:E-07,E-73
-E-01	eng-rule	09§2	One repository, three installable packages: generation…	cites:ADR-0002,BL-101
+C-24	tension	open-questions§3	The mocked surface answers gate requests and reads stores that…	cites:ADR-0017,E-06,Q-34,Q-35,Q-37
+E-01	eng-rule	09§2	One repository, three installable packages: generation…	cites:ADR-0002,ADR-0017,ADR-0018,BL-006,BL-101
 E-02	eng-rule	09§2	Evaluation never imports generation. Generation imports nothing…	cites:BL-101,INV-024
 E-03	eng-rule	09§2	The two sides meet only in the database, under separate roles.…	cites:INV-024
 E-04	eng-rule	09§2	A pipeline is one command. It takes as_of, is safe to rerun…	cites:ADR-0004
@@ -390,6 +403,14 @@ Q-27	owner-decision	open-questions§1	Choose the model for judgements with the e
 Q-28	owner-decision	open-questions§1	Ask NSE and BSE in writing about training, derived data…	cites:OQ-011,ST-003
 Q-29	owner-decision	open-questions§1	Accept or amend ADR-0016: three generated object maps, a…	cites:ADR-0016
 Q-30	owner-decision	open-questions§1	Say whether CLAUDE.md rule 1, read /docs in order before…	cites:ADR-0016
+Q-31	owner-decision	open-questions§1	Accept or amend ADR-0017 and the API surface of doc 10: the…	cites:ADR-0017,Q-32
+Q-32	owner-decision	open-questions§1	Choose the web framework and the validation library for the…	cites:ADR-0017,ADR-0018
+Q-33	owner-decision	open-questions§1	Say how a named Actor proves who they are at a gate. The mock…	cites:Q-07
+Q-34	owner-decision	open-questions§1	Say whether a gate may be reached over HTTP before P5, or stays…	cites:BL-309,BL-310,BL-503,E-06
+Q-35	owner-decision	open-questions§1	Say what the surface may read: the ledger and outcomes only…	cites:ADR-0012,BL-003
+Q-36	owner-decision	open-questions§1	Confirm that as_of is required on every read at the surface…	cites:E-21
+Q-37	owner-decision	open-questions§1	Say who may read a draft that was not issued: blocked…	-
+Q-38	owner-decision	open-questions§1	Say whether the Swagger UI and ReDoc pages may load their…	cites:ADR-0018
 R-01	risk	06§3	No model clears SC-5 or SC-9	cites:F-002,F-005,SC-5,SC-9
 R-02	risk	06§3	No history source passes admission, especially for India	cites:BL-004,F-034,F-036
 R-03	risk	06§3	A licence bars training, derived data or transfer	cites:BL-003,F-035,RB-6
@@ -406,11 +427,11 @@ R-13	risk	06§3	Long horizons have too little independent evidence	cites:F-031
 R-14	risk	06§3	LLM behaviour drifts under one model ID	cites:F-022
 R-15	risk	06§3	Spend runs ahead of any baseline	cites:BL-005
 R-16	risk	06§3	More parts than a small team can run	-
-RB-1	boundary-rule	04§5	No recommendation leaves the project. v0 is paper only.	cites:OQ-004 trace:BL-211,BL-501
-RB-2	boundary-rule	04§5	No release in a market without a registered accountable Actor…	trace:BL-211,BL-501
+RB-1	boundary-rule	04§5	No recommendation leaves the project. v0 is paper only.	cites:OQ-004 trace:BL-006,BL-211,BL-501
+RB-2	boundary-rule	04§5	No release in a market without a registered accountable Actor…	trace:BL-006,BL-211,BL-501
 RB-3	boundary-rule	04§5	No personalisation. The system stores no user financial profile.	trace:BL-211
 RB-4	boundary-rule	04§5	No performance statement except from scored ledger records of…	cites:INV-026 trace:BL-409,BL-505
-RB-5	boundary-rule	04§5	Every surface and document states that AI is used, how, and the…	trace:BL-505
+RB-5	boundary-rule	04§5	Every surface and document states that AI is used, how, and the…	trace:BL-006,BL-505
 RB-6	boundary-rule	04§5	No model is trained on a dataset whose licence has not been…	cites:F-035 trace:BL-003,BL-303
 S-01	scope-item	04§1	Two markets: listed equities in India and in the US. Separate…	-
 S-02	scope-item	04§1	Common equity only. One direction in v0: buy, meaning "expected…	cites:SC-5
@@ -485,6 +506,7 @@ U-23	unverified-claim	open-questions§2	The rules of doc 09	cites:BL-101
 U-24	unverified-claim	open-questions§2	The trust boundaries and the STRIDE table of doc 09 §13	-
 U-25	unverified-claim	open-questions§2	Qualitative-source findings marked S or N in the research note	cites:Q-28,ST-003
 U-26	unverified-claim	open-questions§2	ADR-0016: the token saving of the object maps	cites:ADR-0016
+U-27	unverified-claim	open-questions§2	The API surface of doc 10 and its mock	cites:BL-014,Q-31
 X-01	trace-flag	07§6	PRIM-015 Actor	cites:OQ-005,PRIM-015,R-11
 X-02	trace-flag	07§6	INV-026	cites:BL-505,INV-026
 X-03	trace-flag	07§6	INV-003, INV-004	cites:INV-003,INV-004,OQ-008
@@ -493,9 +515,10 @@ X-05	trace-flag	07§6	Horizon set	-
 X-06	trace-flag	07§6	BL-001, 002, 005, 101, 211, 411, 501	cites:BL-001,BL-002,BL-005,BL-101,BL-211,BL-411,BL-501
 X-07	trace-flag	07§6	BL-401 Orchestrated operation	cites:BL-401,SC-5
 X-08	trace-flag	07§6	A-005, A-006, A-008	cites:A-005,A-006,A-008,BL-411,OQ-012
-X-09	trace-flag	07§6	SC-7 and RB-5	cites:RB-5,SC-7
+X-09	trace-flag	07§6	SC-7 and RB-5	cites:BL-006,RB-5,SC-7
 X-10	trace-flag	07§6	Top-N cap, retraining cadence, calibration tolerance	cites:BL-005,OQ-014
 X-11	trace-flag	07§6	Delivery-loop stories (DL-01 to DL-12)	cites:ADR-0010,DL-01,DL-02,DL-03,DL-04,DL-05,DL-06,DL-07,DL-08,DL-09,DL-10,DL-11,DL-12,Q-13
 X-12	trace-flag	07§6	Rules of doc 09	cites:BL-101
 X-13	trace-flag	07§6	E-17, E-39, E-97	cites:E-17,E-39,E-97
 X-14	trace-flag	07§6	Doc 09 rules marked "Owner"; the trust boundaries TB-1 to TB-7	cites:ADR-0010,BL-101,E-106,E-109,Q-16,Q-17,TB-1,TB-2,TB-3,TB-4,TB-5,TB-6,TB-7,U-24
+X-15	trace-flag	07§6	BL-006 to BL-014, the mocked API surface	cites:ADR-0017,BL-006,BL-007,BL-008,BL-009,BL-010,BL-011,BL-012,BL-013,BL-014,C-14,Q-34,Q-35,Q-37

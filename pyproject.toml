@@ -3,10 +3,11 @@ name = "market-mind"
 version = "0.0.0"
 description = "Workspace root. The product is the three packages under packages/ (ADR-0002, ADR-0012)."
 requires-python = ">=3.12"
-dependencies = ["mm-generation", "mm-evaluation", "mm-returns"]
+dependencies = ["mm-generation", "mm-evaluation", "mm-returns", "market-mind-api"]
 
 [dependency-groups]
 dev = [
+    "httpx2",
     "import-linter",
     "mypy",
     "pre-commit",
@@ -18,12 +19,13 @@ dev = [
 package = false
 
 [tool.uv.workspace]
-members = ["packages/*"]
+members = ["packages/*", "src"]
 
 [tool.uv.sources]
 mm-generation = { workspace = true }
 mm-evaluation = { workspace = true }
 mm-returns = { workspace = true }
+market-mind-api = { workspace = true }
 
 # The tools are those of ADR-0011. The limits of a "small" unit are its D7:
 # complexity 10, 5 arguments, 30 statements. They change only by a pull request
@@ -33,7 +35,7 @@ line-length = 100
 target-version = "py312"
 # The harness scripts under .claude/ are not product code. They have their own rules.
 extend-exclude = [".claude"]
-src = ["packages/generation/src", "packages/evaluation/src", "packages/returns/src"]
+src = ["packages/generation/src", "packages/evaluation/src", "packages/returns/src", "src"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "C90", "PLR", "D", "ANN", "S", "SIM", "RUF"]
@@ -55,9 +57,9 @@ convention = "google"
 [tool.mypy]
 strict = true
 python_version = "3.12"
-mypy_path = "packages/generation/src:packages/evaluation/src:packages/returns/src"
+mypy_path = "packages/generation/src:packages/evaluation/src:packages/returns/src:src"
 explicit_package_bases = true
-files = ["packages", "tests"]
+files = ["packages", "src/backend", "tests"]
 
 [tool.pytest.ini_options]
 testpaths = ["packages", "tests"]

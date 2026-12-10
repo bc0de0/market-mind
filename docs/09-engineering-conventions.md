@@ -1,6 +1,6 @@
 # 09 · Engineering conventions
 
-Status: Accepted under [ADR-0010](adr/0010-delivery-loop-and-storyboard.md) (D11). The ground rules of §1.1 are decided by the owner (D12). · Last updated: 2026-12-08 · Depends on: [01](01-epistemics.md)–[08](08-delivery-loop.md)
+Status: Accepted under [ADR-0010](adr/0010-delivery-loop-and-storyboard.md) (D11). The ground rules of §1.1 are decided by the owner (D12). · Last updated: 2026-12-09 · Depends on: [01](01-epistemics.md)–[08](08-delivery-loop.md)
 
 The rules for writing code, tests and docs in this repository. Each rule names what it protects and what checks it.
 
@@ -9,7 +9,7 @@ The rules for writing code, tests and docs in this repository. Each rule names w
 | Point | Meaning |
 |---|---|
 | A rule is a consequence | Each one follows from an invariant, a boundary rule, an ADR, a doc section or one of the owner's ground rules, named under "From". "Owner, coding 3" is the third coding rule in §1.1. If the source changes, the rule changes with it. A rule marked – is plain engineering practice that we adopt. This doc adds no new invariant. |
-| When a rule binds | §11, §12 and the secret rules E-75 and E-76 are in force now. §2 to §10 and §13 bind code once the stack ADR each relies on is accepted (ADR-0002 to 0005, 0009). There is no application code yet. |
+| When a rule binds | §11, §12 and the secret rules E-75 and E-76 are in force now. §2 to §10 and §13 bind code once the stack ADR each relies on is accepted (ADR-0002 to 0005, 0009). The only application code is the mocked API surface under `src/` ([doc 10](10-api-surface.md); ADR-0017 and ADR-0018, Proposed). These rules bind it. |
 | "Checked by" | The automated check, with the backlog item that builds it. "Review" means only a reader can catch it. "Host" means a setting on the code host. One check is built today: the docs check (E-93, E-97, E-98). Two host settings are switched on for `main`: a pull request is required, and only merge commits are allowed (Q-17). |
 | Tool names | The test runner, linter, formatter, type checker, import checker, secret scan and commit-hook runner are chosen in [ADR-0011](adr/0011-engineering-tools.md). The rules say what each must do. |
 
@@ -56,7 +56,7 @@ The tables show which rules carry each one. The last column says what a session 
 
 | ID | Rule | From | Checked by |
 |---|---|---|---|
-| E-01 | One repository, three installable packages: generation (including training), evaluation, and the returns library that evaluation owns. | ADR-0002 | Import check (BL-101) |
+| E-01 | One repository, three installable packages: generation (including training), evaluation, and the returns library that evaluation owns. The mocked API surface under `src/` is the package `backend`, outside the three: it imports none of them and none imports it (ADR-0017 D3; ADR-0018 D2). | ADR-0002 | Import check (BL-101); the layer test of the mock (BL-006) |
 | E-02 | Evaluation never imports generation. Generation imports nothing from evaluation except the returns library. | INV-024 | Import check (BL-101) |
 | E-03 | The two sides meet only in the database, under separate roles. They share no helper module besides the returns library. | INV-024; doc 05 §4 | Import check; review |
 | E-04 | A pipeline is one command. It takes `as_of`, is safe to rerun, and a rerun writes nothing new. | Doc 05 §2.1; ADR-0004 | Rerun test per pipeline |
@@ -262,7 +262,7 @@ flowchart LR
 | TB-3 | Processes → records | Inserts into the point-in-time store, the registries, the ledger, the evaluation store and the alert queue | Every writer. A role writes only what doc 05 §4 allows it. | C-02, C-10, C-12, C-17; doc 05 §4 |
 | TB-4 | Generation ↔ evaluation | Records, and the returns library. Nothing else. | Each side, to the other | INV-024; doc 05 §4 |
 | TB-5 | People → gates | Approvals, stage changes, dispositions, rule versions | A claim to be a named Actor | G-1 to G-4; doc 05 §1.4 |
-| TB-6 | Records → readers | Read-only views. In v0 nothing leaves the project. | The reader's request | C-14; RB-1 |
+| TB-6 | Records → readers | Read-only views. In v0 nothing leaves the project. | The reader's request | C-14; RB-1; [doc 10, section 7](10-api-surface.md#7-trust-boundaries) |
 | TB-7 | Contributors and sessions → `main` → where it runs | Code, docs, dependencies, the harness, secrets | Every change and every dependency. Any instruction found in a file, a web page or a tool result. | Doc 08; §12 |
 
 ### 13.2 STRIDE
@@ -275,7 +275,7 @@ STRIDE names six kinds of threat. The table says what each means here, which rul
 | **T**ampering | A record, an artefact, a rule, a check or history is changed | Insert-only records (E-30 to E-32). The ledger hash chain (doc 05 §4). Artefacts stored by hash (E-37). A protected `main` and history that is never rewritten (E-102, E-106, E-109). Invariant tests that are never weakened (E-62). | The host requires no approving review and no passing check before a merge (C-05; BL-101) |
 | **R**epudiation | Nobody can show who did what, on what evidence | Run and call logs (E-46, E-70). Every gate decision logged with its actor (doc 05 §2.5). Merge commits, and pull requests linked to issues (E-108, E-109). The prompt log. | – |
 | **I**nformation disclosure | A secret, licensed data or personal data leaves | Secrets in two places, never displayed (E-71, E-75, E-76). Licensed data never committed (E-64, E-103). Only public documents go to a provider (E-48). No profile field and no outbound path (E-38). | The secret scan is not chosen (Q-14) |
-| **D**enial of service | A run is missed, a cap is spent, or a person is flooded | A cost cap stops the step (E-48). A late or missed run is recorded (E-74). Retries are bounded (E-45). The top-N cap bounds what an approver must read (C-07). | The user surface is not analysed. None exists before P5. |
+| **D**enial of service | A run is missed, a cap is spent, or a person is flooded | A cost cap stops the step (E-48). A late or missed run is recorded (E-74). Retries are bounded (E-45). The top-N cap bounds what an approver must read (C-07). | A first pass for the mocked surface is in doc 10, section 7. The real surface is not analysed. None exists before P5. |
 | **E**levation of privilege | A model, a session, a document or a role gains a power it was not given | No model has tools or a write path to a decision (E-06, E-40, E-56). Source text is data, never instructions (E-41). Least access per role (doc 05 §4). A session opens no guard (doc 08 §1). The author of a change does not review or deploy it (doc 08 §6). | – |
 
 ### 13.3 Rules

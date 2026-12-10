@@ -12,7 +12,7 @@ Rules marked ● carry one of the owner's ground rules for code (doc 09 §1.1).
 
 ## Stop first
 
-There is no application code yet. Before writing any, open the `dl-code` skill. It checks that the stack ADR is accepted, the story is In sprint and the repository skeleton exists (BL-101). If one is missing, report it. Do not write the code.
+The only application code is the mocked API surface in `src/backend` (doc 10; ADR-0017 and ADR-0018), built on the owner's instruction. Before writing any other code, open the `dl-code` skill. It checks that the stack ADR is accepted, the story is In sprint and the repository skeleton exists (BL-101). If one is missing, report it. Do not write the code.
 
 A script under `.claude/` is a harness tool, not product code. It uses the standard library only, and a change to it is High tier.
 

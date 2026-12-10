@@ -1,6 +1,6 @@
 # 04 · Scope
 
-Status: Draft for review; revised for [ADR-0008](adr/0008-ai-central-mlops.md) · Last updated: 2026-12-06 · Depends on: [01](01-epistemics.md), [02](02-ontology.md), [03](03-problem-statement.md)
+Status: Draft for review; revised for [ADR-0008](adr/0008-ai-central-mlops.md) and [ADR-0017](adr/0017-api-surface-first.md) · Last updated: 2026-12-09 · Depends on: [01](01-epistemics.md), [02](02-ontology.md), [03](03-problem-statement.md)
 
 ## 1. In scope
 
@@ -71,7 +71,7 @@ flowchart LR
 | Models | Naive baselines, linear rung, tree classifier | Multi-output across horizons; neural models |
 | LLM use | Reading, classifying, watching, wording | The same. Never scoring or deciding. |
 | Approver | Owner (proposed, OQ-005) | Registered Actor per market |
-| Surface | Command line and generated reports | Web surfaces (S-11) |
+| Surface | Command line and generated reports. A mocked API surface on the loopback address, for design only ([doc 10](10-api-surface.md); ADR-0017) | Web surfaces (S-11) |
 | Budget | Not a constraint for now; spend is logged | Baseline budgets and caps per phase (OQ-014) |
 
 ## 5. Regulatory boundary

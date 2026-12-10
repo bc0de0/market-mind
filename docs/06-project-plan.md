@@ -1,6 +1,6 @@
 # 06 · Project plan
 
-Status: Draft for review; revised for [ADR-0008](adr/0008-ai-central-mlops.md) · Last updated: 2026-12-07 · Depends on: [01](01-epistemics.md)–[05](05-architecture.md)
+Status: Draft for review; revised for [ADR-0008](adr/0008-ai-central-mlops.md) and [ADR-0017](adr/0017-api-surface-first.md) · Last updated: 2026-12-09 · Depends on: [01](01-epistemics.md)–[05](05-architecture.md)
 
 No dates are given. There is no team yet (OQ-005) and budgets are set later (OQ-014). Phases are ordered by dependency and end on a test.
 
@@ -8,7 +8,7 @@ No dates are given. There is no team yet (OQ-005) and budgets are set later (OQ-
 
 ```mermaid
 flowchart LR
-    P0[P0 Docs and decisions] --> P1[P1 Data, PIT store, AI ingestion]
+    P0[P0 Docs, decisions and the mocked API surface] --> P1[P1 Data, PIT store, AI ingestion]
     P1 --> P2[P2 Harness, validation gate, baselines]
     P2 --> P3[P3 Model ladder]
     P3 --> P4[P4 Forward paper trading, AI monitoring]
@@ -19,9 +19,11 @@ flowchart LR
 
 Forward collection starts as early in P1 as the licence allows. The forward record cannot be hurried later.
 
+The owner changed the order of work on 2026-12-09 ([ADR-0017](adr/0017-api-surface-first.md), Proposed). The API surface is defined first, in P0, with everything behind it mocked ([doc 10](10-api-surface.md)). Each later phase replaces a part of the mock with the real thing. P5 still gates any release.
+
 | Phase | Goal | Exit criteria (all testable) |
 |---|---|---|
-| P0 Docs and decisions | Agreed foundations; data rights known | Owner has accepted or rejected each ADR. Licences read and recorded. History vendors chosen by admission test. Phase budgets set. |
+| P0 Docs, decisions and the mocked API surface | Agreed foundations; data rights known; a surface to argue with | Owner has accepted or rejected each ADR. Licences read and recorded. History vendors chosen by admission test. Phase budgets set. Every path of doc 10 answers in the mock. The owner has answered or parked each decision the surface raises. |
 | P1 Data, PIT store, AI ingestion | Facts with two clocks, read by AI | Leak test passes in CI. An update on an observation is refused. Each admission test rejects a seeded bad dataset. A historical universe contains a later-delisted instrument. Each LLM task has a gold set and a measured accuracy. A judgement dated before its LLM's cutoff is flagged. |
 | P2 Harness, validation gate, baselines | Honest scoring before any model | Harness imports no generation code. Naive baselines flow through ledger and harness. A random-pick baseline scores near minus its cost. Drafts = scored + pending. Validation refuses an unregistered trial and a split without a horizon gap. |
 | P3 Model ladder | Trained models, reproducible, in shadow | Every training run is registered first. A retrain from the recorded snapshot reproduces within tolerance. Rungs 1 and 2 have validation reports by period. A model cannot reach Shadow without a named promoter. A draft blocked on a risk breach cannot be issued. Every claim has an evidence link. |
@@ -34,7 +36,7 @@ Forward collection starts as early in P1 as the licence allows. The forward reco
 
 Each row is one backlog item. It is mirrored by one story in the storyboard with the same number: `BL-104` is `ST-104` ([doc 08](08-delivery-loop.md) §2). This doc defines the item. The story holds its state. IDs are grouped by phase. "Deps" lists backlog IDs.
 
-### P0 Docs and decisions
+### P0 Docs, decisions and the mocked API surface
 
 | ID | Title | Description | Acceptance check | Deps |
 |---|---|---|---|---|
@@ -43,6 +45,15 @@ Each row is one backlog item. It is mirrored by one story in the storyboard with
 | BL-003 | Read data licence terms | For each candidate source: collection, model training, derived data, display, transfer to a buyer. | ADR-0006 lists each source with terms, access date and a yes/no per use. | – |
 | BL-004 | Select history vendors by admission test | Run the tests of ADR-0006 §5 on trial samples for each market. | Results table recorded in ADR-0006; one source and one cross-check source chosen per market. | BL-003 |
 | BL-005 | Set phase budgets and cost caps | Owner sets a cap per phase for data, LLM calls and hosting. | Caps recorded; the spend report exists and totals per pipeline. | BL-001 |
+| BL-006 | API surface contract and mock skeleton | The contract of [doc 10](10-api-surface.md): paths, inputs, responses and errors. A mock on FastAPI ([ADR-0018](adr/0018-fastapi-for-the-api-surface.md)) that answers this machine only, with generated Swagger documentation and an actuator. | Every path of doc 10 answers. A read without `as_of`, an unknown parameter and an unknown path are each refused with the documented error. Every response is marked as mock and carries the notice. `/docs` and `/openapi.json` describe every path and every refusal. `/actuator/health` answers. A caller on another machine is refused. | – |
+| BL-007 | Mock: instruments, prices and fundamentals | Instruments as of a time, their prices and reported figures. | A delisted instrument is listed for an earlier `as_of`. A reused ticker finds two instruments on two dates. A price knowable after `as_of` is not returned. Every amount is a decimal string. | BL-006 |
+| BL-008 | Mock: documents and extracted facts | Source documents, and the facts and judgements read from each. | A transcribed fact names its source span. A judgement names its model version and carries a cutoff flag. A document retrieved after `as_of` is not returned. No document text is served. | BL-006 |
+| BL-009 | Mock: recommendations | The list and the full view: terms, model, risk assessment, claims with evidence, approval. | Each recommendation shows its benchmark, horizon, cost model, risk assessment and approver. Each claim has an evidence link. A horizon outside the registered set is refused. | BL-007, BL-008 |
+| BL-010 | Mock: outcomes, the record and the evidence pack | Outcomes of every scored draft, the counts of the record, and the pack for buyers. | Drafts = scored + pending. Every fate is present. The issued record is counted apart. No return is worked out by the surface. | BL-009 |
+| BL-011 | Mock: models | Model versions, their stages and stage events. | Every model version has a training cutoff. Every move to Shadow or Champion names a promoter. No validation figure is shown. | BL-006 |
+| BL-012 | Mock: gates, actors and rules | Actors, rule versions and the three gate requests, checked and not recorded. | A gate request without an active Actor in the right role is refused. An approval of a draft whose risk assessment failed is refused. A gate request changes no later read. | BL-009, BL-011 |
+| BL-013 | Mock: runs, alerts and the digest | The run log, the alert queue and the daily digest. | A late run and a missed run are shown as late and missed. An alert shows every event with its actor. No path deletes an alert. | BL-006 |
+| BL-014 | Surface review and the decisions it raises | The owner walks the mock and answers Q-31 to Q-38. | Each decision is answered or parked, and doc 10 is revised to match. | BL-006, BL-007, BL-008, BL-009, BL-010, BL-011, BL-012, BL-013 |
 
 ### P1 Data, point-in-time store, AI ingestion
 

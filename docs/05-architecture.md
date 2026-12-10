@@ -1,6 +1,6 @@
 # 05 · Architecture
 
-Status: Draft for review; revised for [ADR-0008](adr/0008-ai-central-mlops.md) · Last updated: 2026-12-07 · Depends on: [01](01-epistemics.md)–[04](04-scope.md) · Stack choices: [adr/](adr/)
+Status: Draft for review; revised for [ADR-0008](adr/0008-ai-central-mlops.md), [ADR-0017](adr/0017-api-surface-first.md) and [ADR-0018](adr/0018-fastapi-for-the-api-surface.md) · Last updated: 2026-12-09 · Depends on: [01](01-epistemics.md)–[04](04-scope.md) · Stack choices: [adr/](adr/)
 
 **Principle: AI proposes. Rules fixed in advance and named humans dispose (INV-027).**
 
@@ -76,7 +76,7 @@ Retraining runs on a schedule and produces a Registered version. Nothing moves t
 | C-11 | Evaluation harness | Separate code. Validates candidate models walk-forward. Scores every matured draft, net of costs, against its benchmark. Refuses unregistered trials and dates at or before a model's cutoff. | INV-001, 002, 012, 014, 024 | PRIM-006, 013, 014 |
 | C-12 | Run log and model registry | Records each run's inputs, versions, seed and raw LLM outputs. Holds model versions with cutoffs, artefact hashes and stages. | INV-014, 025 | PRIM-009, 010 |
 | C-13 | Monitor | AI watchers for data drift, model decay, ingestion quality and thesis breaks; an operations digest; integrity audits. Applies pre-registered kill criteria. Raises alerts. | INV-003, 004, 021, 024, 025, 027 | PRIM-019 (raises) |
-| C-14 | User surface | Read-only views built from the ledger and outcomes. | INV-026 | PRIM-012, 013 (read) |
+| C-14 | User surface | Read-only views built from the ledger and outcomes. Its contract is the API surface of [doc 10](10-api-surface.md), which is mocked first (§5). | INV-026 | PRIM-012, 013 (read) |
 | C-15 | Training pipeline | Fits candidate models on a recorded snapshot with a recorded seed. Registers the trial first. Stores the artefact by hash. | INV-010, 012, 014, 025 | PRIM-009, 010 |
 | C-16 | Promotion gate | A named human moves a model version between stages, on the harness's evidence. | INV-024, 027 | PRIM-009, 015 |
 | C-17 | Alert queue | Holds alerts until a named human disposes of them. Append-only. | INV-027 | PRIM-015, 019 |
@@ -281,3 +281,17 @@ Rules:
 - Only public documents and our own operational logs are sent to a model provider. v0 holds no personal data.
 - Licensed data is never committed or redistributed, and never used for training unless its licence is recorded as permitting it (RB-6).
 - Every access to the ledger and the registry is logged.
+
+## 5. The API surface, mocked first
+
+The owner changed the order of work: the surface is defined first and everything behind it is mocked ([ADR-0017](adr/0017-api-surface-first.md), Proposed). [Doc 10](10-api-surface.md) is its contract.
+
+| Point | Rule |
+|---|---|
+| What the mock is | A contract and made-up records. It reads no store, calls no model and records nothing. |
+| Where it runs | On this machine only: the launcher binds the loopback address, and the edge refuses any other caller. Nothing leaves the project (RB-1). |
+| What it runs on | FastAPI, Pydantic and uvicorn ([ADR-0018](adr/0018-fastapi-for-the-api-surface.md), Proposed). The OpenAPI document and the Swagger UI are generated from the schemas. An actuator reports health, readiness and request counts. |
+| Gates | A gate request is checked and not recorded. No gate of §1.4 opens. Only a gate command run by a named Actor records a decision (INV-027). |
+| The surface role | Unchanged in §4: the real surface reads the ledger and outcomes, and writes nothing. |
+
+**Open question.** The mock shows more than the surface role may read: instruments, prices, documents, models, runs and alerts. Whether the real surface may read them is the owner's decision (Q-35). So is whether a gate may be reached over HTTP before P5 (Q-34).

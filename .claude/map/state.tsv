@@ -1,11 +1,11 @@
 id	kind	state	label	attrs	links
-=adr	sum	Accepted=9 Proposed=7	-	-	proposed:ADR-0004,ADR-0005,ADR-0006,ADR-0009,ADR-0014,ADR-0015,ADR-0016
+=adr	sum	Accepted=10 Proposed=8	-	-	proposed:ADR-0004,ADR-0005,ADR-0006,ADR-0009,ADR-0014,ADR-0015,ADR-0017,ADR-0018
 =component	sum	Planned=18	-	-	-
 =epic	sum	Open=11	-	-	-
 =intake	sum	Converted=28 Rejected=3 New=1	-	-	new:IN-010
 =open-question	sum	Open=10 Answered=3 Partly answered=1	-	-	open:OQ-004,OQ-005,OQ-006,OQ-007,OQ-008,OQ-009,OQ-010,OQ-011,OQ-012,OQ-013,OQ-014
-=owner-decision	sum	Open=23 Done=4 Accepted=2 Partly done=1	-	-	open:Q-01,Q-02,Q-03,Q-04,Q-05,Q-06,Q-07,Q-08,Q-09,Q-11,Q-12,Q-15,Q-16,Q-20,Q-21,Q-22,Q-23,Q-24,Q-25,Q-26,Q-27,Q-28,Q-29,Q-30
-=story	sum	Draft=70	-	-	-
+=owner-decision	sum	Open=30 Done=5 Accepted=2 Partly done=1	-	-	open:Q-01,Q-02,Q-03,Q-04,Q-05,Q-06,Q-07,Q-08,Q-09,Q-11,Q-12,Q-15,Q-16,Q-20,Q-21,Q-22,Q-23,Q-24,Q-25,Q-26,Q-27,Q-28,Q-30,Q-31,Q-32,Q-33,Q-34,Q-35,Q-36,Q-37,Q-38
+=story	sum	Draft=79	-	-	-
 stage-1	stage	Enabled	Intake	-	-
 stage-2	stage	Not enabled	Backlog	-	-
 stage-3	stage	Not enabled	Sprint	-	-
@@ -20,15 +20,15 @@ G-2	gate	Not named	Approve a recommendation	role=Approver	cites:Q-07
 G-3	gate	Not named	Dispose of an alert	role=Disposer	cites:Q-07
 G-4	gate	Named	Change a rule	role=Owner	-
 EP-00	epic	Open	Delivery loop	phase=Delivery; order=1; stories=12	-
-EP-01	epic	Open	Foundations and decisions	phase=P0; order=2; stories=5	-
-EP-02	epic	Open	Engineering base and guardrails	phase=P1–P2; order=3; stories=3	-
-EP-03	epic	Open	Point-in-time data	phase=P1; order=4; stories=8	-
-EP-04	epic	Open	AI ingestion	phase=P1; order=5; stories=5	-
-EP-05	epic	Open	Ledger, rules and human gates	phase=P1–P3; order=6; stories=6	-
-EP-06	epic	Open	Independent evaluation	phase=P2; order=7; stories=7	-
-EP-07	epic	Open	Model ladder	phase=P3–P4; order=8; stories=6	-
-EP-08	epic	Open	Recommendations: ranking, risk and claims	phase=P3; order=9; stories=3	-
-EP-09	epic	Open	Forward paper operation and AI monitoring	phase=P4; order=10; stories=10	-
+EP-01	epic	Open	Foundations and decisions	phase=P0; order=2; stories=6	-
+EP-02	epic	Open	Surface contract and engineering base	phase=P0–P2; order=3; stories=4	-
+EP-03	epic	Open	Instruments and market data	phase=P0–P1; order=4; stories=8	-
+EP-04	epic	Open	Documents and extracted facts	phase=P0–P1; order=5; stories=6	-
+EP-05	epic	Open	Gates, actors and rules	phase=P0–P3; order=6; stories=6	-
+EP-06	epic	Open	Outcomes and the record	phase=P0–P4; order=7; stories=11	-
+EP-07	epic	Open	Models	phase=P0–P4; order=8; stories=7	-
+EP-08	epic	Open	Recommendations	phase=P0–P3; order=9; stories=5	-
+EP-09	epic	Open	Operations: runs, alerts and monitoring	phase=P0–P4; order=10; stories=9	-
 EP-10	epic	Open	User surfaces and evidence pack	phase=P5; order=11; stories=5	-
 DL-01	story	Draft	Intake in the users' voice	tier=Low; phase=Delivery	epic:EP-00 from:IN-019
 DL-02	story	Draft	Draft stories from user needs	tier=Low; phase=Delivery	epic:EP-00 needs:DL-01 from:IN-019,IN-030
@@ -47,6 +47,15 @@ ST-002	story	Draft	Close unverified claims	tier=High; phase=P0	epic:EP-01 from:I
 ST-003	story	Draft	Read data licence terms	tier=High; phase=P0	epic:EP-01 from:IN-026
 ST-004	story	Draft	Select history vendors by admission test	tier=High; phase=P0	epic:EP-01 needs:ST-003 from:IN-026
 ST-005	story	Draft	Set phase budgets and cost caps	tier=High; phase=P0	epic:EP-01 needs:ST-001 from:IN-027
+ST-006	story	Draft	API surface contract and mock skeleton	tier=High; phase=P0	epic:EP-02 from:IN-014,IN-028
+ST-007	story	Draft	Mock: instruments, prices and fundamentals	tier=Medium; phase=P0	epic:EP-03 needs:ST-006 from:IN-011,IN-026
+ST-008	story	Draft	Mock: documents and extracted facts	tier=Medium; phase=P0	epic:EP-04 needs:ST-006 from:IN-011,IN-012
+ST-009	story	Draft	Mock: recommendations	tier=Medium; phase=P0	epic:EP-08 needs:ST-007,ST-008 from:IN-001,IN-003,IN-004,IN-013
+ST-010	story	Draft	Mock: outcomes, the record and the evidence pack	tier=High; phase=P0	epic:EP-06 needs:ST-009 from:IN-002,IN-016,IN-024,IN-029
+ST-011	story	Draft	Mock: models	tier=Medium; phase=P0	epic:EP-07 needs:ST-006 from:IN-020,IN-023
+ST-012	story	Draft	Mock: gates, actors and rules	tier=High; phase=P0	epic:EP-05 needs:ST-009,ST-011 from:IN-005,IN-014,IN-023
+ST-013	story	Draft	Mock: runs, alerts and the digest	tier=Medium; phase=P0	epic:EP-09 needs:ST-006 from:IN-018,IN-021
+ST-014	story	Draft	Surface review and the decisions it raises	tier=High; phase=P0	epic:EP-01 needs:ST-006,ST-007,ST-008,ST-009,ST-010,ST-011,ST-012,ST-013 from:IN-028
 ST-101	story	Draft	Repository skeleton and CI	tier=High; phase=P1	epic:EP-02 needs:ST-001 from:IN-030,IN-031,IN-032
 ST-102	story	Draft	Observation and Source Document schema	tier=Medium; phase=P1	epic:EP-03 needs:ST-101 from:IN-026,IN-031
 ST-103	story	Draft	Issuer and Instrument ID map	tier=Medium; phase=P1	epic:EP-03 needs:ST-102 from:IN-011,IN-026
@@ -54,7 +63,7 @@ ST-104	story	Draft	as_of reads and leak test	tier=High; phase=P1	epic:EP-03 need
 ST-105	story	Draft	Run log and model registry	tier=High; phase=P1	epic:EP-02 needs:ST-101 from:IN-023,IN-031
 ST-106	story	Draft	Data admission tests	tier=High; phase=P1	epic:EP-03 needs:ST-102,ST-103 from:IN-026
 ST-107	story	Draft	Historical load	tier=Medium; phase=P1	epic:EP-03 needs:ST-004,ST-106 from:IN-020,IN-026
-ST-108	story	Draft	Collector: filings and disclosures	tier=Medium; phase=P1	epic:EP-03 needs:ST-003,ST-102 from:IN-011,IN-018
+ST-108	story	Draft	Collector: filings and disclosures	tier=Medium; phase=P1	epic:EP-04 needs:ST-003,ST-102 from:IN-011,IN-018
 ST-109	story	Draft	Collector: prices and corporate actions	tier=Medium; phase=P1	epic:EP-03 needs:ST-003,ST-103 from:IN-002,IN-018
 ST-110	story	Draft	Point-in-time universe builder	tier=Medium; phase=P1	epic:EP-03 needs:ST-103,ST-107 from:IN-022,IN-026
 ST-111	story	Draft	Gold sets	tier=Medium; phase=P1	epic:EP-04 needs:ST-108 from:IN-011,IN-012
@@ -62,8 +71,8 @@ ST-112	story	Draft	AI ingestion: transcribed facts	tier=Medium; phase=P1	epic:EP
 ST-113	story	Draft	AI ingestion: judgements	tier=Medium; phase=P1	epic:EP-04 needs:ST-105,ST-111 from:IN-012
 ST-114	story	Draft	AI ingestion: name matching	tier=Medium; phase=P1	epic:EP-04 needs:ST-103,ST-111 from:IN-011
 ST-115	story	Draft	Alert queue	tier=High; phase=P1	epic:EP-05 needs:ST-101 from:IN-015,IN-021
-ST-116	story	Draft	Data-quality watchers	tier=Medium; phase=P1	epic:EP-04 needs:ST-109,ST-115 from:IN-021,IN-026
-ST-201	story	Draft	Recommendation ledger	tier=High; phase=P2	epic:EP-05 needs:ST-102 from:IN-001,IN-016,IN-031
+ST-116	story	Draft	Data-quality watchers	tier=Medium; phase=P1	epic:EP-09 needs:ST-109,ST-115 from:IN-021,IN-026
+ST-201	story	Draft	Recommendation ledger	tier=High; phase=P2	epic:EP-08 needs:ST-102 from:IN-001,IN-016,IN-031
 ST-202	story	Draft	Rule registry	tier=High; phase=P2	epic:EP-05 needs:ST-101 from:IN-001,IN-002,IN-023
 ST-203	story	Draft	Shared returns library	tier=High; phase=P2	epic:EP-06 needs:ST-104,ST-202 from:IN-002,IN-031
 ST-204	story	Draft	Evaluation harness	tier=High; phase=P2	epic:EP-06 needs:ST-201,ST-203 from:IN-002,IN-022
@@ -85,14 +94,14 @@ ST-308	story	Draft	Attributions to claims	tier=Medium; phase=P3	epic:EP-08 needs
 ST-309	story	Draft	Promotion gate	tier=High; phase=P3	epic:EP-05 needs:ST-105,ST-208 from:IN-020,IN-023
 ST-310	story	Draft	Approval gate	tier=High; phase=P3	epic:EP-05 needs:ST-201,ST-308 from:IN-005,IN-014,IN-023,IN-024
 ST-401	story	Draft	Orchestrated daily operation	tier=Medium; phase=P4	epic:EP-09 needs:ST-205,ST-310 from:IN-018
-ST-402	story	Draft	Shadow scoring	tier=High; phase=P4	epic:EP-09 needs:ST-306,ST-401 from:IN-020,IN-022,IN-024
+ST-402	story	Draft	Shadow scoring	tier=High; phase=P4	epic:EP-06 needs:ST-306,ST-401 from:IN-020,IN-022,IN-024
 ST-403	story	Draft	Drift and decay watchers	tier=High; phase=P4	epic:EP-09 needs:ST-115,ST-401 from:IN-021
 ST-404	story	Draft	Thesis watch	tier=Medium; phase=P4	epic:EP-09 needs:ST-113,ST-401 from:IN-015
 ST-405	story	Draft	Operations digest	tier=Low; phase=P4	epic:EP-09 needs:ST-401 from:IN-018
 ST-406	story	Draft	Integrity monitor	tier=High; phase=P4	epic:EP-09 needs:ST-209,ST-210,ST-401 from:IN-021,IN-027,IN-031
 ST-407	story	Draft	Scheduled retraining	tier=High; phase=P4	epic:EP-07 needs:ST-303,ST-309 from:IN-020,IN-023
-ST-408	story	Draft	Approver-value report	tier=Low; phase=P4	epic:EP-09 needs:ST-402 from:IN-024
-ST-409	story	Draft	Paper record and calibration report	tier=High; phase=P4	epic:EP-09 needs:ST-402 from:IN-006,IN-016,IN-022,IN-025
+ST-408	story	Draft	Approver-value report	tier=Low; phase=P4	epic:EP-06 needs:ST-402 from:IN-024
+ST-409	story	Draft	Paper record and calibration report	tier=High; phase=P4	epic:EP-06 needs:ST-402 from:IN-006,IN-016,IN-022,IN-025
 ST-410	story	Draft	Quarterly evidence-link audit	tier=Low; phase=P4	epic:EP-09 needs:ST-401 from:IN-003,IN-031
 ST-411	story	Draft	Assumption review	tier=Medium; phase=P4	epic:EP-09 needs:ST-409 from:IN-025,IN-028
 ST-501	story	Draft	Posture decision and counsel review	tier=High; phase=P5	epic:EP-10 needs:ST-409 from:IN-005,IN-017
@@ -147,7 +156,9 @@ ADR-0012	adr	Accepted	Data schema and repository layout	-	-
 ADR-0013	adr	Accepted	Lock file, workspace layout and the one local command	-	cites:ADR-0011,ST-101
 ADR-0014	adr	Proposed	Pull request review and merge protection for main	-	-
 ADR-0015	adr	Proposed	The storyboard CSV files are the record	note=in force	cites:ADR-0010
-ADR-0016	adr	Proposed	Generated object maps: three graphs a session reads first	note=in force	cites:ADR-0010,Q-29
+ADR-0016	adr	Accepted	Generated object maps: three graphs a session reads first	note=in force	cites:ADR-0010,Q-29
+ADR-0017	adr	Proposed	The API surface comes first, on mock data	note=in force	cites:ADR-0012,ADR-0018,Q-31
+ADR-0018	adr	Proposed	FastAPI, Pydantic and uvicorn for the API surface	note=in force	cites:ADR-0017,Q-32
 C-01	component	Planned	Collectors	-	built-by:ST-107,ST-108,ST-109
 C-02	component	Planned	Point-in-time store	-	built-by:ST-102,ST-103,ST-104,ST-110
 C-03	component	Planned	AI ingestion	-	built-by:ST-111,ST-112,ST-113,ST-114
@@ -161,7 +172,7 @@ C-10	component	Planned	Recommendation ledger	-	built-by:ST-201
 C-11	component	Planned	Evaluation harness	-	built-by:ST-203,ST-204,ST-205,ST-207,ST-208
 C-12	component	Planned	Run log and model registry	-	built-by:ST-105
 C-13	component	Planned	Monitor	-	built-by:ST-116,ST-209,ST-210,ST-403,ST-404,ST-405,ST-406
-C-14	component	Planned	User surface	-	built-by:ST-409,ST-502,ST-503,ST-505
+C-14	component	Planned	User surface	-	built-by:ST-006,ST-007,ST-008,ST-009,ST-010,ST-011,ST-012,ST-013,ST-409,ST-502,ST-503,ST-505
 C-15	component	Planned	Training pipeline	-	built-by:ST-303,ST-304,ST-305,ST-407
 C-16	component	Planned	Promotion gate	-	built-by:ST-309
 C-17	component	Planned	Alert queue	-	built-by:ST-115
@@ -194,8 +205,16 @@ Q-25	owner-decision	Open	Set the way a model's training cutoff is fixed and the 
 Q-26	owner-decision	Open	Set the gold-set gates: the accuracy floor, the false-match…	-	-
 Q-27	owner-decision	Open	Choose the model for judgements with the eligible window in…	-	-
 Q-28	owner-decision	Open	Ask NSE and BSE in writing about training, derived data…	-	-
-Q-29	owner-decision	Open	Accept or amend ADR-0016: three generated object maps, a…	-	-
+Q-29	owner-decision	Done	Accept or amend ADR-0016: three generated object maps, a…	-	-
 Q-30	owner-decision	Open	Say whether CLAUDE.md rule 1, read /docs in order before…	-	-
+Q-31	owner-decision	Open	Accept or amend ADR-0017 and the API surface of doc 10: the…	-	-
+Q-32	owner-decision	Open	Choose the web framework and the validation library for the…	-	-
+Q-33	owner-decision	Open	Say how a named Actor proves who they are at a gate. The mock…	-	-
+Q-34	owner-decision	Open	Say whether a gate may be reached over HTTP before P5, or stays…	-	-
+Q-35	owner-decision	Open	Say what the surface may read: the ledger and outcomes only…	-	-
+Q-36	owner-decision	Open	Confirm that as_of is required on every read at the surface…	-	-
+Q-37	owner-decision	Open	Say who may read a draft that was not issued: blocked…	-	-
+Q-38	owner-decision	Open	Say whether the Swagger UI and ReDoc pages may load their…	-	-
 OQ-001	open-question	Answered	Market(s)?	-	-
 OQ-002	open-question	Answered	Primary user?	-	-
 OQ-003	open-question	Answered	Recommendation horizon?	-	-

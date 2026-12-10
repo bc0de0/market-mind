@@ -351,10 +351,11 @@ def check_links(docs, out: Findings, root: Path) -> None:
 
 
 # A section sign, with what stands before it: an ADR, a doc number, a file name, or nothing.
+# A doc number has two digits, 01 to 99, so "doc 10 §2" is read against doc 10.
 # A closing bracket or backtick may sit between the two, as in "[doc 08] §7" once the link
 # target is removed. A number that runs into a letter ("§ 80b-2") is a legal citation, not ours.
 SECTION_TOKEN_RE = re.compile(
-    r"(?:ADR-(?P<adr>\d{4})|(?<![\w.-])(?P<doc>0[1-9])|(?P<file>[\w.-]+\.md|open-questions))?"
+    r"(?:ADR-(?P<adr>\d{4})|(?<![\w.-])(?P<doc>0[1-9]|[1-9]\d)|(?P<file>[\w.-]+\.md|open-questions))?"
     r"(?P<gap>[\]`]*\s*)§\s*(?P<num>\d+(?:\.\d+)*)(?![\w])"
 )
 JOIN_RE = re.compile(r"^\s*(?:,|and|to|or)?\s*$")

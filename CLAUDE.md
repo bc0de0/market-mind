@@ -64,6 +64,7 @@ AI proposes. Rules fixed in advance and named humans dispose.
 | Data | Licensed point-in-time history plus forward collection; no pull until terms are read | 0006 |
 | Hosting | An always-on managed host; GitHub for code and CI | 0007 |
 | ML tooling | Standard libraries; our own trial and model registry is the record | 0009 |
+| API surface (mock) | FastAPI, Pydantic and uvicorn in `src/backend`; Swagger UI at `/docs`; an actuator | 0018 |
 
 ADR-0008 (AI at the centre, with human gates) is Accepted. Do not sign up for a vendor, pull data or spend on model calls until the matching stack ADR is Accepted.
 
@@ -72,7 +73,7 @@ ADR-0008 (AI at the centre, with human gates) is Accepted. Do not sign up for a 
 - Doc 09 is the rulebook for code, tests, SQL, docs, git and threat boundaries. Its rules carry IDs (`E-nn`), and each names the check that guards it.
 - `.claude/rules/` holds short summaries of doc 09. They load when a session touches a matching file; `git.md` and `security.md` load in every session. If a summary and the doc disagree, the doc is right.
 - The tools (test runner, linter, formatter, type checker, import checker, secret scan, commit hooks) are not named yet. Do not pick one; use the `tool-picker` skill.
-- There is no application code yet. Do not write any until the `dl-code` skill's preconditions hold.
+- The only application code is the mocked API surface in `src/backend` ([doc 10](docs/10-api-surface.md); ADR-0017 and ADR-0018), built on the owner's instruction. Write no other code until the `dl-code` skill's preconditions hold.
 
 ## Ground rules (from docs/09-engineering-conventions.md §1.1)
 

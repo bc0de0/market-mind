@@ -1,6 +1,6 @@
 # Open questions and self-review
 
-Last updated: 2026-12-08. Covers docs 01 to 09, ADR-0001 to 0016 and the [research note](research-qualitative-sources.md).
+Last updated: 2026-12-09. Covers docs 01 to 10, ADR-0001 to 0018 and the [research note](research-qualitative-sources.md).
 
 ## 1. Decisions the owner needs to make
 
@@ -34,8 +34,16 @@ Last updated: 2026-12-08. Covers docs 01 to 09, ADR-0001 to 0016 and the [resear
 | Q-26 | Set the gold-set gates: the accuracy floor, the false-match ceiling for name matching, the per-class minimum and the agreement threshold. Extends Q-05. | [research note](research-qualitative-sources.md) part 4.2, part 4.3 | Open |
 | Q-27 | Choose the model for judgements with the eligible window in view: the newest models state a Jun 2026 cutoff, Sonnet 5 a Jan 2026 one. Input to ADR-0005. | [research note](research-qualitative-sources.md) part 4.4 | Open |
 | Q-28 | Ask NSE and BSE in writing about training, derived data, transfer to a buyer, and the exact announcement time stamps. Extends OQ-011 and ST-003. | [research note](research-qualitative-sources.md) part 1.5 | Open |
-| Q-29 | Accept or amend ADR-0016: three generated object maps, a session that starts from them, and the prompt log outside `CLAUDE.md`. Four of its decisions are the owner's (prompt #35). The rest is a session's design. | ADR-0016 | Open |
+| Q-29 | Accept or amend ADR-0016: three generated object maps, a session that starts from them, and the prompt log outside `CLAUDE.md`. Four of its decisions are the owner's (prompt #35). The rest is a session's design. | ADR-0016 | **Done**: accepted 2026-12-09 (prompt #39). |
 | Q-30 | Say whether `CLAUDE.md` rule 1, read `/docs` in order before writing code, may narrow to the sections a story's map rows point at. The owner chose to wait until the maps have held for two sprints (prompt #35). | ADR-0016 D8 | Open |
+| Q-31 | Accept or amend ADR-0017 and the API surface of doc 10: the surface first, everything mocked, the mock in `src/` answering this machine only. It was built on the owner's instruction before acceptance (prompts #41 and #42), and moved onto FastAPI (prompt #46; Q-32). | ADR-0017; doc 10 | Open |
+| Q-32 | Choose the web framework and the validation library for the surface, through the tool picker and an ADR. Three of four contributor sketches used FastAPI. The owner merged the FastAPI scaffold of pull request #49 (prompt #45) and moved the mock onto it (prompt #46). ADR-0018 records that, with FastAPI, Pydantic and uvicorn. The tool registry needs their rows (High tier, proposed). | ADR-0018; doc 10, section 9; ADR-0017 D4 | Open: ADR-0018 is Proposed |
+| Q-33 | Say how a named Actor proves who they are at a gate. The mock reads a header that anyone can type. Extends Q-07. | Doc 10, section 4; doc 09 §13.2 | Open |
+| Q-34 | Say whether a gate may be reached over HTTP before P5, or stays a command (E-06; BL-309, BL-310, BL-503). The mock answers gate requests and records nothing. | Doc 10, section 4; doc 05 §5 | Open |
+| Q-35 | Say what the surface may read: the ledger and outcomes only (doc 05 §4; ADR-0012 D4), or also instruments, prices, documents, models, runs and alerts, as the mock shows. Showing a price or a document also needs a licence that permits display (BL-003). | Doc 10, section 3; doc 05 §5 | Open |
+| Q-36 | Confirm that `as_of` is required on every read at the surface, with no default (E-21). The other reading: the surface may fill in the time of the request. | Doc 10, section 1 | Open |
+| Q-37 | Say who may read a draft that was not issued: blocked, rejected, shadow or still waiting. The mock lists them to any caller. | Doc 10, section 2; doc 02 §3.1 | Open |
+| Q-38 | Say whether the Swagger UI and ReDoc pages may load their scripts and styles from a public CDN, as they do now, or must be served from the project. The CDN learns that a page was opened; the surface sends nothing itself. | Doc 10, sections 2.2 and 7; ADR-0018 | Open |
 
 Other open questions are listed in [01 §5](01-epistemics.md#5-open-questions).
 
@@ -71,6 +79,7 @@ Full texts were not read for any source. Search summaries of the source pages we
 | U-24 | The trust boundaries and the STRIDE table of doc 09 §13 | A session's reading of doc 05 §4, from general knowledge of the method. No source was read and nobody has reviewed it. | Owner review; a security review before P1 code crosses a boundary. |
 | U-25 | Qualitative-source findings marked S or N in the research note | No page of NSE or BSE was read. Several vendor terms were seen only as summaries. Most 2026 look-ahead studies are single preprints. | Read the exchange terms and each vendor's terms at the source (ST-003, Q-28). |
 | U-26 | ADR-0016: the token saving of the object maps | Estimated from file sizes, at about four characters to a token for prose and three for a map. No tokenizer was run and no session's use was measured. | Measure the start of two sessions, one before and one after. |
+| U-27 | The API surface of doc 10 and its mock | A session's design, from the owner's sketch and the docs. Nobody has reviewed it, and no user has seen it. Every record in the mock is made up. | The owner's review (BL-014; Q-31). |
 
 ## 3. Contradictions and tensions
 
@@ -99,6 +108,7 @@ Full texts were not read for any source. Search summaries of the source pages we
 | C-21 | A pull request must link an issue (E-108), yet issues are not the tracker (ADR-0010). | Held deliberately. The issue carries the link. The workbook stays the record (E-82). |
 | C-22 | `main` is protected by rule (E-106), yet every commit through prompt 14 was made directly on `main`. | Resolved for later changes. The history stays as it is. Every later change goes through a pull request, and the host has required one since 2026-12-07 (Q-17). |
 | C-23 | Convention over configuration (E-07) against values that must be registered, never fixed in code (E-73). | Held deliberately. A convention fixes how code is laid out and run. A threshold, limit or cap stays a rule version with a named author. |
+| C-24 | The mocked surface answers gate requests and reads stores that the docs keep from the real surface (E-06; doc 05 §4). | Held deliberately while it is a mock: it records nothing and its data is made up (ADR-0017 D2, D6). Open for the real surface (Q-34, Q-35, Q-37). |
 
 ## 4. Undefined or loose terms
 

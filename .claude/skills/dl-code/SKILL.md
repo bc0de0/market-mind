@@ -21,7 +21,7 @@ Check all of them before writing a line. State.md §2.1 shows the current answer
 | 4 | Every tool the story needs is Decided or In use in [tools.md](../tool-picker/tools.md) | No sign-up, data pull or spend before its ADR is Accepted |
 | 5 | Its dependencies (`Depends on`) are Done | A change built on unfinished work cannot be checked |
 
-Today preconditions 1 to 3 fail for every story. The project is in the documentation phase.
+Today no story is In sprint, so precondition 1 fails for every story. State.md §2.1 says which stack ADRs are still Proposed. The skeleton and CI exist (ST-101). The one body of code built without these preconditions is the mocked API surface in `src/backend`, on the owner's instruction (prompts #41, #42 and #46; ADR-0017, ADR-0018). State.md gap 30 records what it skipped.
 
 ## Steps
 

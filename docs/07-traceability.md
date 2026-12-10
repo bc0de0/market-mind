@@ -1,8 +1,8 @@
 # 07 · Traceability
 
-Status: Draft for review; revised for [ADR-0008](adr/0008-ai-central-mlops.md) · Last updated: 2026-12-08 · Depends on: [01](01-epistemics.md)–[06](06-project-plan.md)
+Status: Draft for review; revised for [ADR-0008](adr/0008-ai-central-mlops.md), [ADR-0017](adr/0017-api-surface-first.md) and [ADR-0018](adr/0018-fastapi-for-the-api-surface.md) · Last updated: 2026-12-09 · Depends on: [01](01-epistemics.md)–[06](06-project-plan.md)
 
-Sections 1 to 6 trace the product. Section 7 says how docs 08 and 09, which come after this one, trace back.
+Sections 1 to 6 trace the product. Section 7 says how docs 08 to 10, which come after this one, trace back.
 
 ```mermaid
 flowchart LR
@@ -65,7 +65,7 @@ Every primitive has a component.
 | C-02 PIT store | BL-102, 103, 104, 110 | | C-11 Harness | BL-203, 204, 205, 207, 208 |
 | C-03 AI ingestion | BL-111, 112, 113, 114 | | C-12 Run log, model registry | BL-105 |
 | C-04 Trial registry | BL-206 | | C-13 Monitor | BL-116, 209, 210, 403, 404, 405, 406 |
-| C-05 Feature and label builder | BL-301, 302 | | C-14 User surface | BL-409, 502, 503, 505 |
+| C-05 Feature and label builder | BL-301, 302 | | C-14 User surface | BL-006, 007, 008, 009, 010, 011, 012, 013, 409, 502, 503, 505 |
 | C-06 Scoring and ranking | BL-306 | | C-15 Training pipeline | BL-303, 304, 305, 407 |
 | C-07 Risk layer | BL-202, 307 | | C-16 Promotion gate | BL-309 |
 | C-08 Drafting | BL-308 | | C-17 Alert queue | BL-115 |
@@ -98,10 +98,10 @@ Every component has a backlog item.
 | G-2 Approve a recommendation | BL-310 |
 | G-3 Dispose of an alert | BL-115 |
 | G-4 Change a rule | BL-202, 206 |
-| RB-1, RB-2 No release | BL-211, 501 |
+| RB-1, RB-2 No release | BL-006, 211, 501 |
 | RB-3 No personalisation | BL-211 |
 | RB-4 No performance outside the ledger | BL-409, 505 |
-| RB-5 Disclosure on every surface | BL-505 |
+| RB-5 Disclosure on every surface | BL-006, 505 |
 | RB-6 No training without a recorded licence | BL-003, 303 |
 | H-1 to H-6 History requirements (ADR-0006) | BL-106, 107 |
 | H-7 Licence for training and transfer | BL-003, 004 |
@@ -118,12 +118,13 @@ Every component has a backlog item.
 | X-06 | BL-001, 002, 005, 101, 211, 411, 501 | Process items. They trace to no invariant. | Accepted; they enable the rest. |
 | X-07 | BL-401 Orchestrated operation | Traces to SC-5 only, not to a component. | Accepted; it is operation, not a part. |
 | X-08 | A-005, A-006, A-008 | Their refutation depends on buyers and time, not on a test. BL-411 only reviews them. | Raise with buyers early (OQ-012). |
-| X-09 | SC-7 and RB-5 | Nothing checks them until P5. | Accepted; there is no surface before then. |
+| X-09 | SC-7 and RB-5 | Nothing checks SC-7 until P5. RB-5 is checked on the mocked surface only (BL-006). | Accepted; there is no real surface before then. |
 | X-10 | Top-N cap, retraining cadence, calibration tolerance | Named in rules and criteria but not valued (OQ-014). | Owner sets them in BL-005 and the first risk policy. |
 | X-11 | Delivery-loop stories (DL-01 to DL-12) | They are in the storyboard only. They trace to ADR-0010, which is Accepted, and to no invariant, component or backlog item. | Done: ADR-0010 accepted 2026-12-07 (Q-13). |
 | X-12 | Rules of doc 09 | Each names the check that guards it. No check is built, so every rule rests on review. | Build the checks with BL-101. Then list rule against check here. |
 | X-13 | E-17, E-39, E-97 | Adopted engineering practice. They trace to no invariant or ADR. | Accepted; marked "–" in doc 09. |
 | X-14 | Doc 09 rules marked "Owner"; the trust boundaries TB-1 to TB-7 | The rules carry the owner's ground rules (ADR-0010 D12) and trace to no invariant. The boundaries are a session's reading of doc 05 §4 that nobody has reviewed. Two rules are enforced by the code host (E-106, E-109), switched on 2026-12-07 (Q-17). The other rules are held by review. | Owner confirms the branch model (Q-16). The boundaries are reviewed (U-24). The other checks come with BL-101. |
+| X-15 | BL-006 to BL-014, the mocked API surface | They trace to C-14 and to no invariant of their own. The mock reads stores the surface role may not read, answers gate requests over HTTP and lists drafts that were not issued. BL-014 is a decision item. | Mock only (ADR-0017). The owner decides Q-34, Q-35 and Q-37 in BL-014. |
 
 ## 7. Delivery and conventions
 
@@ -139,4 +140,6 @@ Docs 08 and 09 add no invariant, primitive or component. They trace as follows.
 | Intake records (`IN-nnn`) | The docs each record names as its basis. They are assumptions (A-001, A-008). |
 | Doc 09 rules E-01 to E-114 | The source in each rule's "From" column: an invariant, a boundary rule, an ADR, a doc section, or one of the owner's ground rules (doc 09 §1.1; ADR-0010 D12) |
 | Trust boundaries (`TB-n`) | The roles and the access diagram of doc 05 §4 (X-14) |
-| ADR-0016, the object maps | They add no invariant, primitive or component. The docs map reads its `trace` links from §1 to §5 of this doc; nothing writes this doc from a map. Kept fresh by the docs check (E-98). Pending Q-29. |
+| ADR-0016, the object maps | They add no invariant, primitive or component. The docs map reads its `trace` links from §1 to §5 of this doc; nothing writes this doc from a map. Kept fresh by the docs check (E-98). Accepted under Q-29. |
+| Doc 10, the API surface | ADR-0017, Proposed. The contract of C-14. It adds no invariant, primitive or component: it applies INV-010, INV-013, INV-021 and INV-027 at the surface. Its backlog items are BL-006 to BL-014 (X-15). |
+| ADR-0018, FastAPI for the surface | Proposed under Q-32. It adds no invariant, primitive or component. Its documentation pages and actuator (doc 10, section 2.2) belong to BL-006 and ST-006. |

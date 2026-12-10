@@ -1,0 +1,106 @@
+"""What the OpenAPI document and the Swagger UI say about the surface (doc 10).
+
+The served document at `/openapi.json` is generated from the routes and their
+schemas, so it cannot drift from what the surface answers. This module holds
+only the prose around it.
+"""
+
+from fastapi.routing import APIRoute
+
+TITLE = "market-mind API (mock)"
+SUMMARY = "Paper-only research recommendations, read as of a time. Every record is made up."
+DESCRIPTION = """
+The contract of the user surface (C-14), defined first on mock data so that it can
+drive the decisions that come after it (ADR-0017; `docs/10-api-surface.md`).
+
+**Everything here is made up.** No real company is named and no figure is real (E-64).
+v0 is paper only: nothing is traded and nothing leaves this machine (RB-1, RB-2).
+A recommendation is not advice for you; there is no profile (RB-3).
+
+### Reading as of a time
+
+Every read of a record takes `as_of`, an ISO 8601 time with a time zone, such as
+`2026-12-01T00:00:00Z`. There is no default (INV-010). Only what was knowable at that
+time is returned, so the same request always gives the same answer. The mock's records
+end on 2026-11-30.
+
+### The envelope
+
+Every answer is `{"data": ..., "meta": ...}`. `meta` carries `as_of`, `mock`,
+`surface_version` and the notice of how AI is used (RB-5). A list also carries `page`.
+A refusal is `{"error": {"code", "message", "field"}, "meta": ...}`; match on `code`.
+
+### Inputs
+
+An unknown or repeated query parameter, and an unknown body field, is refused. It is
+never ignored. Times are UTC. Amounts are exact decimal strings, never floats (E-23).
+IDs are internal and opaque; a ticker is never an ID (E-34).
+
+### Gates
+
+The three `POST` requests check a gate request and say what a gate command would record.
+**Nothing is recorded** (E-06; INV-027). `X-Actor-Id` names the actor and proves nothing
+yet (Q-33).
+
+### Operating the surface
+
+`/actuator` reports health, liveness, readiness, versions, routes and request counts.
+It reports no environment, setting or secret.
+"""
+
+TAGS = [
+    {"name": "System", "description": "That the surface is up, and every closed value set."},
+    {
+        "name": "Instruments",
+        "description": "Listed shares as they stood at the time asked, with prices and "
+        "reported figures. Dead and delisted names are included (INV-011).",
+    },
+    {
+        "name": "Documents",
+        "description": "Source documents, with their hash and two times, and what was read "
+        "from them. Their text is not served.",
+    },
+    {
+        "name": "Recommendations",
+        "description": "Drafts with the terms fixed when they were made: benchmark, horizon, "
+        "cost model, risk assessment, claims and evidence (INV-013, INV-023).",
+    },
+    {
+        "name": "Record",
+        "description": "Outcomes net of costs against the benchmark, the counts of the "
+        "record, and the evidence pack. A backtest is never shown as performance (RB-4).",
+    },
+    {
+        "name": "Registry",
+        "description": "Model versions and their stages, named actors and their roles, and "
+        "rule versions with their authors.",
+    },
+    {
+        "name": "Operations",
+        "description": "The run log, late and missed runs included, alerts, and the digest.",
+    },
+    {
+        "name": "Gates",
+        "description": "Gate requests G-1, G-2 and G-3, checked and never recorded.",
+    },
+    {
+        "name": "Actuator",
+        "description": "Health, liveness, readiness, info, routes and request counts of the "
+        "running surface. No `as_of`: it is about the process, not the records.",
+    },
+]
+
+SWAGGER_UI = {
+    "docExpansion": "none",
+    "filter": True,
+    "displayRequestDuration": True,
+    "tryItOutEnabled": True,
+    "defaultModelsExpandDepth": 0,
+}
+LICENSE = {"name": "MIT", "identifier": "MIT"}
+SERVERS = [{"url": "http://127.0.0.1:8000", "description": "This machine only (RB-1)"}]
+
+
+def operation_id(route: APIRoute) -> str:
+    """Use the route's function name as its operation ID, so clients get readable names."""
+    return route.name
