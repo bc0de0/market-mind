@@ -1,6 +1,6 @@
 # Sample API endpoint mapping
 
-Status: **Sample, for practice** (prompts #40, #54 and #62). Not the code of Market Mind and not a design decision · Last updated: 2026-12-09 · Depends on: [README](README.md)
+Status: **Sample, for practice** (prompts #40, #54, #62 and #70). Not the code of Market Mind and not a design decision · Last updated: 2026-12-10 · Depends on: [README](README.md)
 
 **Assumption.** Every endpoint, class and file below is invented for practice. See the [README](README.md). The practice code is in [src/](../../src/README.md), and its tests run the checks in section 4.
 
@@ -26,7 +26,7 @@ Both list responses carry `limit`, `offset` and `has_more`.
 | 3 | `POST /recommendations/{recommendation_id}/approval-events` | `ApprovalService` | `LedgerApprovalService` | `decide(recommendation_id, body, actor_id)` |
 | 4 | `GET /outcomes` | `OutcomeService` | `EvaluationOutcomeService` | `list_outcomes(query)` |
 
-For the two recommendation `GET`s and the `POST`, the dependency `authenticated_actor` in `api/auth.py` resolves the token to `actor_id` before the query or body is read or any record is touched. `GET /outcomes`, the public track record, needs no token.
+For the two recommendation `GET`s and the `POST`, the dependency `authenticated_actor` in `api/auth.py` resolves the token to `actor_id` before the query or body is read or any record is touched. A recommendation read also needs that actor to hold a role now, by the current registry record; otherwise 403 `reader_not_authorised`, before any recommendation is read. `GET /outcomes`, the public track record, needs no token.
 
 ## 3. Errors
 
@@ -35,10 +35,10 @@ Every error is an `ErrorDto`: `{"code": ..., "message": ...}`. The OpenAPI docum
 | Status | Codes |
 |---|---|
 | 401 | `authentication_required`, `invalid_token` (with `WWW-Authenticate: Bearer`) |
-| 403 | `approver_not_authorised` |
+| 403 | `approver_not_authorised`, `reader_not_authorised` |
 | 404 | `recommendation_not_found`; `not_found` for an unknown route |
 | 405 | `method_not_allowed` (with `Allow`) |
-| 409 | `not_live_draft`, `already_decided`, `risk_not_passed`, `evidence_missing` |
+| 409 | `not_live_draft`, `already_decided`, `risk_not_passed`, `evidence_missing`, `horizon_not_registered` (the horizon left the registered set before the approval), `refused_by_ledger` (the database refused the decision after the service's checks passed) |
 | 422 | `as_of_required`, `as_of_timezone_required`, `as_of_out_of_range`, `as_of_in_future`, `horizon_not_registered`, `limit_out_of_range`, `offset_out_of_range`, `invalid_track`, `invalid_decision`, `unknown_field`, `invalid_request` |
 | 500 | `internal_error`. The body holds no detail; the log does. |
 
@@ -59,10 +59,12 @@ The tests in `src/tests/` run all of these against a database seeded with the de
 | 9 | `POST` without a token, or with an unknown one | 401, for existing and unknown IDs alike | `test_auth.py` |
 | 10 | `POST` by a non-approver | 403, for existing and unknown IDs alike | `test_auth.py` |
 | 11 | `POST` approve by an active approver, live draft, risk passed | 201, status `issued`, one new row, nothing else changed | `test_approvals_api.py` |
-| 12 | A different decision on a decided draft; a shadow draft; a failed risk check; a claim without evidence | 409: `already_decided`, `not_live_draft`, `risk_not_passed`, `evidence_missing` | `test_approvals_api.py`, `test_ledger_rules.py` |
+| 12 | A different decision on a decided draft; a shadow draft; a failed risk check; a claim without evidence; a horizon no longer registered | 409: `already_decided`, `not_live_draft`, `risk_not_passed`, `evidence_missing`, `horizon_not_registered` | `test_approvals_api.py`, `test_ledger_rules.py` |
 | 13 | 8 identical approvals of one draft at the same instant | One 201, seven 200 with the same event, one row | `test_transactions.py` |
 | 14 | `GET /outcomes?as_of=<now>` | 200. Issued live recommendations only, paged, decimals as strings | `test_outcomes_api.py`, `test_paging.py` |
 | 15 | An unknown route; a wrong method | 404 `not_found`; 405 `method_not_allowed` | `test_validation.py` |
+| 16 | A recommendation read with the token of an actor who holds no role now | 403 `reader_not_authorised`, before anything is read | `test_auth.py`, `test_services.py` |
+| 17 | A decision the database refuses after the service's checks passed | 409 `refused_by_ledger` | `test_ledger_rules.py`, `test_services.py` |
 
 Example request for check 11. The token is a placeholder: never put a real one in a document.
 
