@@ -205,3 +205,11 @@ Interrupted by the owner before any work. Continued in #16.
 ### 2026-12-10 · #40
 
 > okay I have been given collaborator access to he main repo, so here is what I want to do, create a branch called atharv-dev and push the full repo code there including src just exclude the controller.java in it and then create a pr request
+
+### 2026-12-10 · #41
+
+> okay so I opened the above link and i got the title and description page how to create a pr from there
+
+### 2026-12-10 · #42
+
+> [The owner pasted a CI failure summary for job 148902366621 in bc0de0/market-mind: the pre-commit checks failed, with 99 Ruff lint errors (3 auto-fixable) and a Ruff format failure; pytest, Gitleaks and the docs check passed. It suggested running `ruff check --fix .`, `ruff format .` and `pre-commit run --all-files`, then committing and pushing again.]
