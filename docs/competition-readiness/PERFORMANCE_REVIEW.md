@@ -1,6 +1,6 @@
 # Performance review
 
-Status: **Practice review** (prompts #50 to #62). Of the practice API in `src/`, which is not part of Market Mind · Last updated: 2026-12-09 · Depends on: [REPOSITORY_AND_DATABASE_REVIEW.md](REPOSITORY_AND_DATABASE_REVIEW.md)
+Status: **Practice review** (prompts #50 to #70). Of the practice API in `src/`, which is not part of Market Mind · Last updated: 2026-12-10 · Depends on: [REPOSITORY_AND_DATABASE_REVIEW.md](REPOSITORY_AND_DATABASE_REVIEW.md)
 
 ## 1. Method
 
@@ -57,7 +57,7 @@ The plans keep two non-search steps, and both are expected:
 | The track record's join to the current version | `SEARCH r USING INDEX recommendation_versions`, plus `SEARCH s USING INDEX recommendation_corrections` |
 | The approver | `SEARCH ac USING INDEX actor_versions (actor_id=? AND recorded_at<?)` |
 
-The statement counts: 1 per page, 3 per detail; 4 to approve (the second review round added the claims and their evidence, for INV-023), 2 to reject. The track record's hindsight rule is one more index search per outcome. Neither round was re-timed.
+The statement counts: 2 per page, 4 per detail, 5 to approve, 2 to reject. The second review round added the claims and their evidence to an approval (INV-023). The third added a check that the reader is an active actor to each read of recommendations, and the horizon check to an approval (INV-013). The track record's hindsight rule is one more index search per outcome, and the third round's triggers run on writes only. None of these rounds was re-timed.
 
 ## 5. Not claimed, and what remains
 
