@@ -1,6 +1,6 @@
 # Open questions and self-review
 
-Last updated: 2026-12-09. Covers docs 01 to 10, ADR-0001 to 0018 and the [research note](research-qualitative-sources.md).
+Last updated: 2026-12-10. Covers docs 01 to 10, the [database design proposal](database-design.md), ADR-0001 to 0018 and the [research note](research-qualitative-sources.md).
 
 ## 1. Decisions the owner needs to make
 
@@ -44,6 +44,7 @@ Last updated: 2026-12-09. Covers docs 01 to 10, ADR-0001 to 0018 and the [resear
 | Q-36 | Confirm that `as_of` is required on every read at the surface, with no default (E-21). The other reading: the surface may fill in the time of the request. | Doc 10, section 1 | Open |
 | Q-37 | Say who may read a draft that was not issued: blocked, rejected, shadow or still waiting. The mock lists them to any caller. | Doc 10, section 2; doc 02 §3.1 | Open |
 | Q-38 | Say whether the Swagger UI and ReDoc pages may load their scripts and styles from a public CDN, as they do now, or must be served from the project. The CDN learns that a page was opened; the surface sends nothing itself. | Doc 10, sections 2.2 and 7; ADR-0018 | Open |
+| Q-39 | Accept or amend the integrated database design proposal, including MCP schema additions, account/access records, observation references, source provenance, run events and the one-to-one risk assessment. Any change to Accepted ADR-0012 needs a new ADR before migrations. | [Database design proposal](database-design.md); ADR-0012 | Open |
 
 Other open questions are listed in [01 §5](01-epistemics.md#5-open-questions).
 

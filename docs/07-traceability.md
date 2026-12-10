@@ -1,8 +1,8 @@
 # 07 · Traceability
 
-Status: Draft for review; revised for [ADR-0008](adr/0008-ai-central-mlops.md), [ADR-0017](adr/0017-api-surface-first.md) and [ADR-0018](adr/0018-fastapi-for-the-api-surface.md) · Last updated: 2026-12-09 · Depends on: [01](01-epistemics.md)–[06](06-project-plan.md)
+Status: Draft for review; revised for [ADR-0008](adr/0008-ai-central-mlops.md), [ADR-0017](adr/0017-api-surface-first.md), [ADR-0018](adr/0018-fastapi-for-the-api-surface.md) and the [database design proposal](database-design.md) · Last updated: 2026-12-10 · Depends on: [01](01-epistemics.md)–[06](06-project-plan.md)
 
-Sections 1 to 6 trace the product. Section 7 says how docs 08 to 10, which come after this one, trace back.
+Sections 1 to 6 trace the product. Section 7 says how docs 08 to 10 and the database design proposal, which come after this one, trace back.
 
 ```mermaid
 flowchart LR
@@ -143,3 +143,4 @@ Docs 08 and 09 add no invariant, primitive or component. They trace as follows.
 | ADR-0016, the object maps | They add no invariant, primitive or component. The docs map reads its `trace` links from §1 to §5 of this doc; nothing writes this doc from a map. Kept fresh by the docs check (E-98). Accepted under Q-29. |
 | Doc 10, the API surface | ADR-0017, Proposed. The contract of C-14. It adds no invariant, primitive or component: it applies INV-010, INV-013, INV-021 and INV-027 at the surface. Its backlog items are BL-006 to BL-014 (X-15). |
 | ADR-0018, FastAPI for the surface | Proposed under Q-32. It adds no invariant, primitive or component. Its documentation pages and actuator (doc 10, section 2.2) belong to BL-006 and ST-006. |
+| Database design proposal | Translates ADR-0012 and the supplied MCP schema note into a proposed ERD. It adds no invariant, primitive or component and does not change the Accepted ADR. Q-39 tracks the owner's decision. |

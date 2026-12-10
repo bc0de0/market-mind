@@ -99,6 +99,7 @@ flowchart LR
 | 10 | [API surface](docs/10-api-surface.md) | What a caller may ask and what comes back; mocked first | Proposed |
 | – | [Open questions](docs/open-questions.md) | Decisions needed, unverified claims, tensions | Living |
 | – | [Research note: qualitative sources](docs/research-qualitative-sources.md) | Which documents we read, when each became knowable, a draft of event categories, a gold-set plan (issue #32) | Proposed |
+| – | [Database design proposal](docs/database-design.md) | Integrated ERD, data decisions, anti-patterns and an example run trace | Proposed |
 
 ### Decision records
 

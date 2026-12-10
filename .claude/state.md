@@ -179,6 +179,8 @@ Docs 08 (delivery loop) and 09 (engineering conventions) are Accepted under ADR-
 
 The research note on qualitative sources (`docs/research-qualitative-sources.md`) is Proposed. It decides nothing. Its open decisions are Q-23 to Q-28. It came in by pull request #42 on 2026-12-08.
 
+The database design proposal (`docs/database-design.md`) is not an accepted schema decision. It proposes how to reconcile ADR-0012 with the supplied MCP schema note. Q-39 is open; no migration may rely on the proposal until the owner accepts the needed ADR.
+
 Owner decisions that hold a stage shut:
 
 | Decision | Holds |
@@ -190,6 +192,7 @@ Owner decisions that hold a stage shut:
 | Q-13 Accept or reject ADR-0010 (stories DL-05, DL-06): **done**, accepted 2026-12-07. The stories `DL-05` and `DL-06` are still Draft in the workbook and wait for the owner to confirm them. | Nothing |
 | Q-14 Name the test runner, linter, formatter, type checker, import checker, secret scan and commit-hook runner. **Done:** ADR-0011, accepted 2026-12-07. | Nothing. Stage 4 still waits for Q-06 and a Ready story. |
 | Q-15 May a real user's words be published | The first commit that would carry them |
+| Q-39 Accept or amend the integrated database design proposal | Database schema migrations that differ from ADR-0012 |
 
 An owner decision that holds nothing shut, but leaves a ground rule resting on a session's reading:
 
@@ -418,3 +421,4 @@ Append only. Newest last. One line per move, with who made it and the evidence.
 | 2026-12-09 | Pull request #53 (`feature/ST-006-api-surface-fastapi`) | Open → merged into `main` with a merge commit (`8280b73`), with CI failing. The owner said to skip CI and merge (prompt #49). CI failed only on mypy strict: three annotation errors, in `src/backend/controllers/actuator_controller.py` (the `DOWN` responses) and `tests/backend/test_envelope_and_inputs.py` (a list where the client wants a tuple). Every other check passed. #48 was merged with it, and issues #52 and #47 closed. No independent review is on record. | Session, at the owner's request (prompts #48 and #49) | CI run 48489241296; `bugfix/52-mypy-strict`, cut for the fix |
 | 2026-12-09 | The three mypy errors on `main` | Found by CI → fixed on `bugfix/52-mypy-strict`: the actuator's 503 responses table is typed as FastAPI expects, and the repeated-parameter test passes a tuple. Committed with `SKIP=mypy,pytest` (gap 32); 256 tests and lint pass locally. Pushed with a pull request into `main`, to merge on green CI. | Session, at the owner's request (prompt #50) | CI on the pull request |
 | 2026-12-09 | Harness: the tool registry, the statements that there is no application code, and the docs check's section references | `tools.md` gains FastAPI, uvicorn and the test client (Decided, owner's prompt #46; ADR-0018 Proposed). `CLAUDE.md`, `rules/python.md` and `dl-code` name the mocked API surface. `check_docs.py` reads doc numbers 01 to 99. Gaps 31 and 34 resolved; gap 35 narrowed. On `feature/55-harness-api-surface`, one commit per file, made with `SKIP=mypy,pytest` (gap 32). Pushed with a pull request for issue #55, to merge on green CI. | Session, at the owner's request (prompt #51). High tier: the owner approved the change itself. | Issue #55 and its pull request; planted faults in a copy |
+| 2026-12-10 | Q-39 | – → Open | Session, while drafting the database design proposal | `docs/database-design.md`; `docs/open-questions.md` |
