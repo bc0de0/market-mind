@@ -1,6 +1,6 @@
 # Sample service and repository mapping
 
-Status: **Sample, for practice** (prompts #40, #54, #55 and #62). Not the code of Market Mind and not a design decision · Last updated: 2026-12-09 · Depends on: [README](README.md), [ADR-0012](../adr/0012-data-schema-and-repository-layout.md)
+Status: **Sample, for practice** (prompts #40, #54, #55, #62 and #70). Not the code of Market Mind and not a design decision · Last updated: 2026-12-10 · Depends on: [README](README.md), [ADR-0012](../adr/0012-data-schema-and-repository-layout.md)
 
 **Assumption.** The services, repositories and queries are invented for practice. The schemas and tables are the planned ones of [ADR-0012 D3](../adr/0012-data-schema-and-repository-layout.md#d3--tables). The sample adds no table. The practice code in `src/` runs these queries on SQLite.
 
@@ -10,9 +10,9 @@ All files sit in `sample_ui_api/services/`. Each service gets its repositories a
 
 | Interface | Implementation | Method | Business logic | Uses |
 |---|---|---|---|---|
-| `RecommendationService` | `LedgerRecommendationService` | `list_recommendations(query)` | Refuses an `as_of` in the future and a horizon not registered by `as_of`. Asks for one row more than the page to set `has_more` | `RecommendationRepository`, `HorizonRepository`, `RecommendationMapper` |
-| `RecommendationService` | `LedgerRecommendationService` | `get_recommendation(recommendation_id, as_of)` | Reads the current recommendation, its claims with evidence and its risk check, all as of `as_of` | `RecommendationRepository`, `RecommendationMapper` |
-| `ApprovalService` | `LedgerApprovalService` | `decide(recommendation_id, body, actor_id)` | Refuses, in order: an actor who is not an active approver (before anything about the draft is read); an unknown draft; a shadow draft; a decided draft; an approval whose current risk check did not pass. Runs as one unit of work: the time is read, the checks run and the event is written with no other request in between. Logs every decision and every refusal | `RecommendationRepository`, `ActorRepository`, `ApprovalEventRepository`, `ApprovalMapper` |
+| `RecommendationService` | `LedgerRecommendationService` | `list_recommendations(query, actor_id)` | Refuses a reader who holds no role now, before anything is read; then an `as_of` in the future and a horizon not registered by `as_of`. Asks for one row more than the page to set `has_more` | `RecommendationRepository`, `HorizonRepository`, `ActorRepository`, `RecommendationMapper` |
+| `RecommendationService` | `LedgerRecommendationService` | `get_recommendation(recommendation_id, as_of, actor_id)` | Refuses a reader who holds no role now, before anything is read. Reads the current recommendation, its claims with evidence and its risk check, all as of `as_of` | `RecommendationRepository`, `ActorRepository`, `RecommendationMapper` |
+| `ApprovalService` | `LedgerApprovalService` | `decide(recommendation_id, body, actor_id)` | Refuses, in order: an actor who is not an active approver (before anything about the draft is read); an unknown draft; a shadow draft; a decided draft; an approval whose current risk check did not pass, whose claims lack evidence, or whose horizon is no longer registered. A decision the database refuses is answered 409, not 500. Runs as one unit of work: the time is read, the checks run and the event is written with no other request in between. Logs every decision and every refusal | `RecommendationRepository`, `ActorRepository`, `ApprovalEventRepository`, `HorizonRepository`, `ApprovalMapper` |
 | `OutcomeService` | `EvaluationOutcomeService` | `list_outcomes(query)` | Same `as_of` and horizon checks; one page of outcomes of issued live recommendations | `OutcomeRepository`, `HorizonRepository`, `OutcomeMapper` |
 
 `services/query_checks.py` holds what the read services share: `require_as_of_not_future`, `require_registered_horizon` and `split_page`.
@@ -43,7 +43,7 @@ All files sit in `sample_ui_api/repositories/`. Each interface is a `typing.Prot
 | | | `find_claims_with_evidence(recommendation_id, as_of)` | `ledger.claim`, `ledger.evidence_link` | Read |
 | | | `find_risk_assessment(recommendation_id, as_of)` | `ledger.risk_assessment` | Read |
 | `ApprovalEventRepository` | `SqliteApprovalEventRepository` | `atomic()`: the gate's unit of work; `insert(event)` | `ledger.approval_event` | Create |
-| `ActorRepository` | `SqliteActorRepository` | `find_active(actor_id, role, at)` | `registry.actor` | Read |
+| `ActorRepository` | `SqliteActorRepository` | `find_active(actor_id, role, at)`; `role` None means any role | `registry.actor` | Read |
 | `HorizonRepository` | `SqliteHorizonRepository` | `is_registered(horizon, as_of)` | `registry.horizon` | Read |
 | `OutcomeRepository` | `SqliteOutcomeRepository` | `find_for_issued_live(as_of, filters)` | `evaluation.outcome`, `ledger.recommendation`, `ledger.approval_event` | Read |
 
