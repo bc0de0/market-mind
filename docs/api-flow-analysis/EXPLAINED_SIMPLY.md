@@ -1,6 +1,6 @@
 # Sample UI API, explained simply
 
-Status: **Sample, for practice** (prompts #45, #54 and #62). Not the code of Market Mind and not a design decision · Last updated: 2026-12-09 · Depends on: [README](README.md)
+Status: **Sample, for practice** (prompts #45, #54, #62 and #70). Not the code of Market Mind and not a design decision · Last updated: 2026-12-10 · Depends on: [README](README.md)
 
 **Assumption.** This is a practice exercise: a written design of a small API, made to practise tracing an API from the request to the response, and a runnable practice version of it in [src/](../../src/README.md). Neither is part of Market Mind. The detailed files are listed [at the end](#where-the-details-are).
 
@@ -32,7 +32,7 @@ The API is the doorway an internal screen uses to ask the backend for data, or t
 | 3 | `POST /recommendations/{id}/approval-events` | "I approve or reject this draft", with a login token | Signing a form, after showing your ID card |
 | 4 | `GET /outcomes` | "How did the approved recommendations turn out?" | A report card |
 
-Three endpoints only read data. Only number 3 changes anything. Numbers 1 to 3 need a login token, because drafts are internal; number 4, the report card, is public.
+Three endpoints only read data. Only number 3 changes anything. Numbers 1 to 3 need a login token of someone who still has a role, because drafts are internal; number 4, the report card, is public.
 
 ## Four ideas behind the design
 
@@ -44,6 +44,10 @@ Three endpoints only read data. Only number 3 changes anything. Numbers 1 to 3 n
    - the draft is a live one
    - it has not already been decided
    - its current risk check passed (a failed one can still be rejected)
+   - every reason it gives has evidence behind it
+   - its time horizon is still one of the agreed ones
+
+   The database checks the same rules again, so a program that skips the API is refused too. Once a draft is decided, its reasons and evidence can no longer change, and the decision itself can never be turned around.
 
 ## How one request travels
 
