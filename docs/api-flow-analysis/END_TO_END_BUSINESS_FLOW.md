@@ -1,6 +1,6 @@
 # Sample end-to-end business flow
 
-Status: **Sample, for practice** (prompts #40, #54 and #62). Not the code of Market Mind and not a design decision · Last updated: 2026-12-09 · Depends on: [README](README.md), [API_ENDPOINT_MAPPING.md](API_ENDPOINT_MAPPING.md), [SERVICE_REPOSITORY_MAPPING.md](SERVICE_REPOSITORY_MAPPING.md), [DTO_ENTITY_MAPPING.md](DTO_ENTITY_MAPPING.md)
+Status: **Sample, for practice** (prompts #40, #54, #62 and #70). Not the code of Market Mind and not a design decision · Last updated: 2026-12-10 · Depends on: [README](README.md), [API_ENDPOINT_MAPPING.md](API_ENDPOINT_MAPPING.md), [SERVICE_REPOSITORY_MAPPING.md](SERVICE_REPOSITORY_MAPPING.md), [DTO_ENTITY_MAPPING.md](DTO_ENTITY_MAPPING.md)
 
 **Assumption.** Every functionality below is invented for practice. All paths are relative to [src/](../../src/README.md), where the practice code is.
 
@@ -45,9 +45,9 @@ Status: **Sample, for practice** (prompts #40, #54 and #62). Not the code of Mar
 
 - Response DTO: `RecommendationPageDto`
 - Response Fields: `items[]` (`id`, `ticker`, `direction`, `track`, `horizon`, `status`, `recorded_at`), `as_of`, `limit`, `offset`, `has_more`, `ai_disclosure`
-- HTTP Status: 200; 422 on a bad query
+- HTTP Status: 200; 401 without a valid token; 403 when its actor holds no role now; 422 on a bad query
 
-**COMPLETE EXECUTION FLOW:** `GET /recommendations` → request model checks `as_of`, `limit`, `offset`, `track` → `RecommendationController.list_recommendations` → `LedgerRecommendationService.list_recommendations` → `require_as_of_not_future`, `HorizonRepository.is_registered` → `RecommendationRepository.find_page` with `limit + 1` → one `SELECT` on `ledger` and `pit` → `split_page` → `RecommendationMapper.to_summary_dto` → `RecommendationPageDto`, 200.
+**COMPLETE EXECUTION FLOW:** `GET /recommendations` → `authenticated_actor`: token → actor, else 401 → request model checks `as_of`, `limit`, `offset`, `track` → `RecommendationController.list_recommendations` → `LedgerRecommendationService.list_recommendations` → `ActorRepository.find_active` (403 before anything is read) → `require_as_of_not_future`, `HorizonRepository.is_registered` → `RecommendationRepository.find_page` with `limit + 1` → one `SELECT` on `ledger` and `pit` → `split_page` → `RecommendationMapper.to_summary_dto` → `RecommendationPageDto`, 200.
 
 **BUSINESS PURPOSE:** Shows an internal reader one page of recommendations exactly as the ledger knew them at a chosen time, newest first, each with its status: draft, issued or rejected.
 
@@ -92,9 +92,9 @@ Status: **Sample, for practice** (prompts #40, #54 and #62). Not the code of Mar
 
 - Response DTO: `RecommendationDetailDto`
 - Response Fields: the summary fields, plus `benchmark_rule_version_id`, `cost_model_rule_version_id`, `risk` (`result`, `measured`, `computed_at`), `claims[]` (`sequence`, `text`, `kind`, `evidence[]`), `ai_disclosure`
-- HTTP Status: 200; 404 when not recorded by `as_of` or since corrected; 422 on a bad query
+- HTTP Status: 200; 401 without a valid token; 403 when its actor holds no role now; 404 when not recorded by `as_of`; 422 on a bad query
 
-**COMPLETE EXECUTION FLOW:** `GET /recommendations/{id}` → `RecommendationController.get_recommendation` → `LedgerRecommendationService.get_recommendation` → `require_as_of_not_future` → `find_by_id`, `find_claims_with_evidence`, `find_risk_assessment` → `ledger` and `pit` tables → `RecommendationMapper.to_detail_dto` → `RecommendationDetailDto`, 200.
+**COMPLETE EXECUTION FLOW:** `GET /recommendations/{id}` → `authenticated_actor` (401) → `RecommendationController.get_recommendation` → `LedgerRecommendationService.get_recommendation` → `ActorRepository.find_active` (403 before anything is read) → `require_as_of_not_future` → `find_by_id`, `find_claims_with_evidence`, `find_risk_assessment` → `ledger` and `pit` tables → `RecommendationMapper.to_detail_dto` → `RecommendationDetailDto`, 200.
 
 **BUSINESS PURPOSE:** Shows why a recommendation was made: each claim, the observations behind it, and the risk check it passed or failed. A reader can follow every claim to its evidence (INV-023), as the ledger stood at the chosen time.
 
@@ -141,7 +141,7 @@ Status: **Sample, for practice** (prompts #40, #54 and #62). Not the code of Mar
 - Response Fields: `approval_event_id`, `recommendation_id`, `status`, `approver_actor_id`, `decided_at`
 - HTTP Status: 201; 200 with the original event when the same approver repeats the decision; 401, 403, 404, 409 or 422 when a check fails
 
-**COMPLETE EXECUTION FLOW:** `POST /recommendations/{id}/approval-events` → `authenticated_actor`: token → actor, else 401 → request model checks the body → `RecommendationController.create_approval_event` → `LedgerApprovalService.decide` → `ActorRepository.find_active` (403 before anything about the draft is read) → `find_by_id` (404) → live (409) → already decided: the same decision by the same approver is answered 200 with the standing event, anything else 409 → `find_risk_assessment` and `find_claims_with_evidence` for an approval (409 `risk_not_passed`, `evidence_missing`) → `ApprovalMapper.to_entity` → `ApprovalEventRepository.insert` → `ledger.approval_event` → log line → `ApprovalMapper.to_response_dto` → `ApprovalResponseDto`, 201.
+**COMPLETE EXECUTION FLOW:** `POST /recommendations/{id}/approval-events` → `authenticated_actor`: token → actor, else 401 → request model checks the body → `RecommendationController.create_approval_event` → `LedgerApprovalService.decide` → `ActorRepository.find_active` (403 before anything about the draft is read) → `find_by_id` (404) → live (409) → already decided: the same decision by the same approver is answered 200 with the standing event, anything else 409 → `find_risk_assessment`, `find_claims_with_evidence` and `HorizonRepository.is_registered` for an approval (409 `risk_not_passed`, `evidence_missing`, `horizon_not_registered`) → `ApprovalMapper.to_entity` → `ApprovalEventRepository.insert` → `ledger.approval_event`, whose triggers refuse a decision that breaks a ledger rule (409 `refused_by_ledger`) → log line → `ApprovalMapper.to_response_dto` → `ApprovalResponseDto`, 201.
 
 **BUSINESS PURPOSE:** Lets a named approver, proven by a token, approve or reject a live draft. Nothing is issued without this step, a draft whose risk check failed can be rejected but not approved, and nothing in the ledger is changed: the decision is a new row.
 
