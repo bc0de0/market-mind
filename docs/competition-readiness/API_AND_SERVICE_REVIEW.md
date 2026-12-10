@@ -1,13 +1,13 @@
 # API and service review
 
-Status: **Practice review** (prompts #50 to #62). Of the practice API in `src/`, which is not part of Market Mind · Last updated: 2026-12-09 · Depends on: [CODE_QUALITY_ISSUES.md](CODE_QUALITY_ISSUES.md)
+Status: **Practice review** (prompts #50 to #70). Of the practice API in `src/`, which is not part of Market Mind · Last updated: 2026-12-10 · Depends on: [CODE_QUALITY_ISSUES.md](CODE_QUALITY_ISSUES.md)
 
 ## 1. API
 
 | Property | Before | After |
 |---|---|---|
 | Methods and paths | Resource paths; `POST` for the one write | Unchanged |
-| Authentication | None; the approver was a body field | Bearer token on the `POST` and, since the second review round, on the recommendation reads; 401 with `WWW-Authenticate`. The track record stays public |
+| Authentication | None; the approver was a body field | Bearer token on the `POST` and, since the second review round, on the recommendation reads; 401 with `WWW-Authenticate`. Since the third, a reader's actor must hold a role now (403 `reader_not_authorised`). The track record stays public |
 | ID probing | 404 for an unknown ID, 403 for a real one | 401, then 403, then 404: a caller who may not decide learns nothing |
 | Input | `as_of` optional; naive and future accepted; unknown fields ignored | `as_of` required, with a timezone, not in the future; unknown parameters and fields refused |
 | Errors | `ErrorDto` from the services; `{"detail"}` from routing | `ErrorDto` for every error, with a stable `code` |
