@@ -19,11 +19,13 @@ NOW = datetime(2026, 12, 9, 10, 0, tzinfo=UTC)
 WHEN = to_db_time(NOW)
 # Columns filled in: id, recommendation_id, result, supersedes_id
 RISK = "INSERT INTO ledger.risk_assessment VALUES (?, ?, 'risk-v1', '{}', ?, ?, ?, 'run-test', ?)"
-# Columns filled in: id, recommendation_id, net_excess_return, supersedes_id. A correction
-# keeps the evaluation version of the outcome it corrects: the demo's eval-1.0.
+# Columns filled in: id, recommendation_id, net_excess_return, recorded_at, supersedes_id.
+# A correction keeps the evaluation version and time of the outcome it corrects: the
+# demo's eval-1.0, evaluated on 12-01 at 18:00.
 OUTCOME = (
     "INSERT INTO evaluation.outcome "
-    "VALUES (?, ?, ?, '0.04', '0.0015', '0.018', ?, 'eval-1.0', ?, 'run-test', ?)"
+    "VALUES (?, ?, '2026-12-01T18:00:00.000000Z', '0.04', '0.0015', '0.018', ?, 'eval-1.0', ?, "
+    "'run-test', ?)"
 )
 
 
@@ -35,10 +37,10 @@ def add_risk(conn: sqlite3.Connection, risk_id: str, rec_id: str, supersedes: st
 def test_a_row_is_corrected_at_most_once(connection: sqlite3.Connection) -> None:
     # Two corrections of one outcome would both count in the track record.
     with connection:
-        connection.execute(OUTCOME, ("out-1b", "rec-1001", WHEN, "0.0205", WHEN, "out-1"))
+        connection.execute(OUTCOME, ("out-1b", "rec-1001", "0.0205", WHEN, "out-1"))
 
     with pytest.raises(sqlite3.IntegrityError, match="UNIQUE"), connection:
-        connection.execute(OUTCOME, ("out-1c", "rec-1001", WHEN, "0.0199", WHEN, "out-1"))
+        connection.execute(OUTCOME, ("out-1c", "rec-1001", "0.0199", WHEN, "out-1"))
 
 
 def test_a_correction_of_a_correction_is_allowed(connection: sqlite3.Connection) -> None:

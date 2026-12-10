@@ -25,6 +25,7 @@ from sample_ui_api.entities.ledger import ApprovalEventEntity
 from sample_ui_api.repositories.actor_repository import SqliteActorRepository
 from sample_ui_api.repositories.approval_event_repository import (
     DuplicateDecisionError,
+    LedgerRuleError,
     SqliteApprovalEventRepository,
 )
 
@@ -316,7 +317,7 @@ def test_a_decision_cannot_name_a_version_to_get_past_the_one_decision_index(
     events = SqliteApprovalEventRepository(Database(connection))
     now = instant("2026-12-09T10:00")
 
-    with pytest.raises(sqlite3.IntegrityError, match="stable ID"):
+    with pytest.raises(LedgerRuleError, match="stable ID"):
         events.insert(
             ApprovalEventEntity(
                 "apv-again", "rec-1001-v2", "reject", "act-approver-1", now, now, "run-x", None
@@ -470,15 +471,17 @@ def test_an_outcome_counts_once_however_often_its_recommendation_is_corrected(
     assert track_record(client, "2026-12-02T00:00:00Z") == ["0.0217"]
 
 
-def test_a_corrected_decision_still_reaches_a_corrected_recommendations_outcome(
+def test_a_corrected_recommendations_decision_cannot_be_reversed(
     client: TestClient, connection: sqlite3.Connection
 ) -> None:
-    # Both records corrected: the reject recorded on 11-15 takes the outcome off the record.
+    # Both records corrected: the recommendation's stays valid; a reversal is refused, so
+    # the outcome stays on the record.
     correct_rec_1001(connection, "rec-1001-v2", "rec-1001", "2026-11-10T00:00")
-    rejected = at("2026-11-15T00:00")
-    add(connection, DECISION, "apv-1b", "rec-1001", "reject", rejected, rejected, "apv-1")
+    decided, corrected = at("2026-11-02T12:00"), at("2026-11-15T00:00")
+    with pytest.raises(sqlite3.IntegrityError, match="reverse"):
+        add(connection, DECISION, "apv-1b", "rec-1001", "reject", decided, corrected, "apv-1")
 
-    assert track_record(client, NOW) == []
+    assert track_record(client, NOW) == ["0.0217"]
 
 
 def test_one_evaluation_scores_a_recommendation_once(connection: sqlite3.Connection) -> None:
@@ -499,8 +502,8 @@ def test_one_evaluation_scores_a_recommendation_once(connection: sqlite3.Connect
     [
         pytest.param(RECOMMENDATION, ("rec-new", "rec-other", "ins-acme", "outperform", "5d",
                                       SINCE, None), id="recommendation"),
-        pytest.param(CLAIM, ("clm-new", "clm-other", "rec-1002", 3, "x", SINCE, None),
-                     id="claim"),
+        pytest.param(CLAIM, ("clm-new", "clm-other", "rec-1002", 3, "x", at("2026-12-05T00:00"),
+                             None), id="claim"),
         pytest.param(ACTOR, ("act-new", "act-other", "New", SINCE, None, SINCE, None),
                      id="actor"),
         pytest.param(INSTRUMENT, ("ins-new", "ins-other", SINCE, None), id="instrument"),
@@ -557,35 +560,51 @@ EARLY = at("2025-12-31T00:00")
 
 
 @pytest.mark.parametrize(
-    ("statement", "values"),
+    ("setup", "statement", "values"),
     [
-        pytest.param(RECOMMENDATION, ("rec-1002-v2", "rec-1002", "ins-globex", "underperform",
-                                      "5d", at("2026-11-19T00:00"), "rec-1002"),
+        pytest.param([], RECOMMENDATION, ("rec-1002-v2", "rec-1002", "ins-globex",
+                     "underperform", "5d", at("2026-11-19T00:00"), "rec-1002"),
                      id="recommendation"),
-        pytest.param(CLAIM, ("clm-3-v2", "clm-3", "rec-1002", 1, "x", at("2026-11-19T00:00"),
-                             "clm-3"), id="claim"),
-        pytest.param(EVIDENCE, ("evl-4-v2", "clm-3", "obs-504", at("2026-11-19T00:00"),
-                                "evl-4"), id="evidence"),
-        pytest.param(RISK, ("rsk-1002-v2", "rec-1002", "fail", at("2026-11-19T00:00"),
-                            at("2026-11-19T00:00"), "rsk-1002"), id="risk check"),
-        pytest.param(DECISION, ("apv-1-v2", "rec-1001", "reject", at("2026-11-02T11:00"),
-                                at("2026-11-02T11:00"), "apv-1"), id="decision"),
-        pytest.param(OUTCOME, ("out-1-v2", "rec-1001", "0.0205", "eval-1.0",
-                               at("2026-12-01T17:00"), "out-1"), id="outcome"),
-        pytest.param(ACTOR, ("act-approver-1-v2", "act-approver-1", "x", SINCE, None, EARLY,
-                             "act-approver-1"), id="actor"),
-        pytest.param(HORIZON, ("hor-5d-v2", "5 days", EARLY, "hor-5d"), id="horizon"),
-        pytest.param(INSTRUMENT, ("ins-acme-v2", "ins-acme", at("2019-12-31T00:00"),
-                                  "ins-acme"), id="instrument"),
-        pytest.param(TICKER, ("tic-1-v2", "ins-acme", "ACME", at("2020-01-01T00:00"),
-                              at("2019-12-31T00:00"), "tic-1"), id="ticker"),
+        pytest.param([(CLAIM, ("clm-10", "clm-10", "rec-1002", 2, "x", at("2026-11-25T00:00"),
+                               None))],
+                     CLAIM, ("clm-10-v2", "clm-10", "rec-1002", 2, "x", at("2026-11-22T00:00"),
+                             "clm-10"), id="claim"),
+        pytest.param([(EVIDENCE, ("evl-10", "clm-3", "obs-510", at("2026-11-25T00:00"), None))],
+                     EVIDENCE, ("evl-10-v2", "clm-3", "obs-510", at("2026-11-22T00:00"),
+                                "evl-10"), id="evidence"),
+        pytest.param([(RISK, ("rsk-1002b", "rec-1002", "pass", at("2026-11-25T00:00"),
+                              at("2026-11-25T00:00"), "rsk-1002"))],
+                     RISK, ("rsk-1002c", "rec-1002", "pass", at("2026-11-22T00:00"),
+                            at("2026-11-22T00:00"), "rsk-1002b"), id="risk check"),
+        pytest.param([], DECISION, ("apv-1-v2", "rec-1001", "approve", at("2026-11-02T12:00"),
+                                    at("2026-11-02T11:00"), "apv-1"), id="decision"),
+        pytest.param([(OUTCOME, ("out-x", "rec-1001", "0.0300", "eval-1.1", at("2026-12-03T00:00"),
+                                 None))],
+                     OUTCOME, ("out-x-v2", "rec-1001", "0.0305", "eval-1.1",
+                               at("2026-12-02T00:00"), "out-x"), id="outcome"),
+        pytest.param([], ACTOR, ("act-approver-1-v2", "act-approver-1", "x", SINCE, None, EARLY,
+                                 "act-approver-1"), id="actor"),
+        pytest.param([], HORIZON, ("hor-5d-v2", "5 days", EARLY, "hor-5d"), id="horizon"),
+        pytest.param([], INSTRUMENT, ("ins-acme-v2", "ins-acme", at("2019-12-31T00:00"),
+                                      "ins-acme"), id="instrument"),
+        pytest.param([(TICKER, ("tic-9", "ins-acme", "ACMN", at("2020-06-01T00:00"),
+                                at("2020-06-01T00:00"), None))],
+                     TICKER, ("tic-9-v2", "ins-acme", "ACMN", at("2020-06-01T00:00"),
+                              at("2020-03-01T00:00"), "tic-9"), id="ticker"),
     ],
 )  # fmt: skip
 def test_a_correction_cannot_be_recorded_before_the_row_it_corrects(
-    connection: sqlite3.Connection, statement: str, values: tuple[object, ...]
+    connection: sqlite3.Connection,
+    setup: list[tuple[str, tuple[object, ...]]],
+    statement: str,
+    values: tuple[object, ...],
 ) -> None:
     # Otherwise, as of a time between the two, both the original and the correction's
-    # successors could be current at once.
+    # successors could be current at once. Each case is recorded after everything it refers
+    # to, so only this rule can refuse it.
+    for earlier_statement, earlier_values in setup:
+        add(connection, earlier_statement, *earlier_values)
+
     with pytest.raises(sqlite3.IntegrityError, match="earlier row"):
         add(connection, statement, *values)
 

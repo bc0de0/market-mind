@@ -15,6 +15,7 @@ from sample_ui_api.repositories.approval_event_repository import (
     DuplicateDecisionError,
     SqliteApprovalEventRepository,
 )
+from sample_ui_api.repositories.horizon_repository import SqliteHorizonRepository
 from sample_ui_api.repositories.recommendation_repository import SqliteRecommendationRepository
 from sample_ui_api.services.approval_service_impl import LedgerApprovalService
 from sample_ui_api.services.errors import RecommendationNotFoundError
@@ -99,6 +100,7 @@ def test_concurrent_approvals_record_exactly_one_decision(
         SqliteRecommendationRepository(database),
         SqliteActorRepository(database),
         SqliteApprovalEventRepository(database),
+        SqliteHorizonRepository(database),
         clock=lambda: NOW,
         new_id=new_id,
     )
@@ -142,6 +144,7 @@ def test_racing_approvals_of_a_corrected_draft_record_one_decision_on_its_stable
         SqliteRecommendationRepository(database),
         SqliteActorRepository(database),
         SqliteApprovalEventRepository(database),
+        SqliteHorizonRepository(database),
         clock=lambda: NOW,
         new_id=new_id,
     )

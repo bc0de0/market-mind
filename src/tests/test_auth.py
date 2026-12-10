@@ -175,3 +175,24 @@ def test_a_malformed_token_setting_never_shows_the_secret(monkeypatch: pytest.Mo
     assert secret not in str(caught.value)
     assert caught.value.__context__ is None
     assert caught.value.__cause__ is None
+
+
+@pytest.mark.parametrize(
+    "actor", ["act-approver-2", "act-ghost"], ids=["role ended", "unregistered"]
+)
+def test_a_token_of_an_actor_who_is_not_active_reads_nothing(
+    connection: sqlite3.Connection, actor: str
+) -> None:
+    # N2-07: drafts need an active actor, not only a valid token (PRIM-015).
+    token = secrets.token_urlsafe(32)
+    app = create_app(connection, tokens=TokenRegistry({actor: token}))
+    client = TestClient(app, headers={"Authorization": f"Bearer {token}"})
+
+    page = client.get("/api/v1/recommendations", params=AS_OF)
+    one = client.get("/api/v1/recommendations/rec-1003", params=AS_OF)
+
+    assert (page.status_code, page.json()["code"]) == (
+        HTTPStatus.FORBIDDEN,
+        "reader_not_authorised",
+    )
+    assert one.status_code == HTTPStatus.FORBIDDEN

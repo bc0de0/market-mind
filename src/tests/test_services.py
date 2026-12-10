@@ -25,7 +25,10 @@ from sample_ui_api.entities.ledger import (
     RiskAssessmentEntity,
 )
 from sample_ui_api.entities.registry import ActorEntity
-from sample_ui_api.repositories.approval_event_repository import DuplicateDecisionError
+from sample_ui_api.repositories.approval_event_repository import (
+    DuplicateDecisionError,
+    LedgerRuleError,
+)
 from sample_ui_api.repositories.outcome_repository import OutcomeFilter, OutcomeWithHorizon
 from sample_ui_api.repositories.recommendation_repository import (
     ClaimWithEvidence,
@@ -37,8 +40,11 @@ from sample_ui_api.services.errors import (
     AlreadyDecidedError,
     ApproverNotAuthorisedError,
     EvidenceMissingError,
+    HorizonNotRegisteredError,
     InvalidRequestError,
+    LedgerRefusedError,
     NotLiveDraftError,
+    ReaderNotAuthorisedError,
     RecommendationNotFoundError,
     RiskNotPassedError,
 )
@@ -105,11 +111,19 @@ class _Recommendations:
 
 
 class _Actors:
-    def find_active(self, actor_id: str, role: Role, at: datetime) -> ActorEntity | None:
+    def find_active(self, actor_id: str, role: Role | None, at: datetime) -> ActorEntity | None:
         if actor_id != APPROVER:
             return None
         return ActorEntity(
-            f"{actor_id}-v1", actor_id, "Approver One", role, NOW, None, NOW, "r", None
+            f"{actor_id}-v1",
+            actor_id,
+            "Approver One",
+            role or "approver",
+            NOW,
+            None,
+            NOW,
+            "r",
+            None,
         )
 
 
@@ -144,8 +158,11 @@ class _Events:
 
 
 class _Horizons:
+    def __init__(self, registered: frozenset[str] = frozenset({"5d", "20d"})) -> None:
+        self.registered = registered
+
     def is_registered(self, horizon: str, as_of: datetime) -> bool:
-        return horizon in {"5d", "20d"}
+        return horizon in self.registered
 
 
 def numbered_ids() -> Callable[[], str]:
@@ -155,7 +172,12 @@ def numbered_ids() -> Callable[[], str]:
 
 def gate(recommendations: _Recommendations, events: _Events | None = None) -> LedgerApprovalService:
     return LedgerApprovalService(
-        recommendations, _Actors(), events or _Events(), lambda: NOW, numbered_ids()
+        recommendations,
+        _Actors(),
+        events or _Events(),
+        _Horizons(),
+        clock=lambda: NOW,
+        new_id=numbered_ids(),
     )
 
 
@@ -248,7 +270,12 @@ def test_the_gate_reads_the_time_checks_and_writes_in_one_unit_of_work() -> None
         return NOW
 
     service = LedgerApprovalService(
-        recommendations, _Actors(), _Events(log=log), clock, numbered_ids()
+        recommendations,
+        _Actors(),
+        _Events(log=log),
+        _Horizons(),
+        clock=clock,
+        new_id=numbered_ids(),
     )
     service.decide("rec-1", APPROVE, APPROVER)
 
@@ -333,9 +360,9 @@ def test_every_refusal_is_logged_with_its_code(caplog: pytest.LogCaptureFixture)
 
 def test_a_page_asks_for_one_row_more_to_learn_if_another_follows() -> None:
     recommendations = _Recommendations([row(f"rec-{n}") for n in range(3)], [])
-    service = LedgerRecommendationService(recommendations, _Horizons(), lambda: NOW)
+    service = LedgerRecommendationService(recommendations, _Horizons(), _Actors(), lambda: NOW)
 
-    page = service.list_recommendations(RecommendationListQuery(as_of=NOW, limit=2))
+    page = service.list_recommendations(RecommendationListQuery(as_of=NOW, limit=2), APPROVER)
 
     assert recommendations.calls == ["find_page limit=3"]
     assert ([item.id for item in page.items], page.has_more) == (["rec-0", "rec-1"], True)
@@ -343,21 +370,65 @@ def test_a_page_asks_for_one_row_more_to_learn_if_another_follows() -> None:
 
 def test_the_last_page_says_nothing_follows() -> None:
     service = LedgerRecommendationService(
-        _Recommendations([row(f"rec-{n}") for n in range(3)], []), _Horizons(), lambda: NOW
-    )
+        _Recommendations([row(f"rec-{n}") for n in range(3)], []), _Horizons(), _Actors(),
+        lambda: NOW,
+    )  # fmt: skip
 
-    page = service.list_recommendations(RecommendationListQuery(as_of=NOW, limit=2, offset=2))
+    page = service.list_recommendations(
+        RecommendationListQuery(as_of=NOW, limit=2, offset=2), APPROVER
+    )
 
     assert ([item.id for item in page.items], page.has_more) == (["rec-2"], False)
 
 
 def test_reads_refuse_the_future_and_unregistered_horizons() -> None:
-    service = LedgerRecommendationService(_Recommendations([], []), _Horizons(), lambda: NOW)
+    service = LedgerRecommendationService(
+        _Recommendations([], []), _Horizons(), _Actors(), lambda: NOW
+    )
 
     with pytest.raises(InvalidRequestError, match="later than now"):
-        service.get_recommendation("rec-1", NOW + timedelta(seconds=1))
+        service.get_recommendation("rec-1", NOW + timedelta(seconds=1), APPROVER)
     with pytest.raises(InvalidRequestError, match="not registered"):
-        service.list_recommendations(RecommendationListQuery(as_of=NOW, horizon="7d"))
+        service.list_recommendations(RecommendationListQuery(as_of=NOW, horizon="7d"), APPROVER)
+
+
+def test_a_reader_who_is_not_an_active_actor_reads_nothing() -> None:
+    # N2-07: a valid token is not enough; its actor must hold a role now. Nothing is read.
+    recommendations = _Recommendations([row("rec-1")], [])
+    service = LedgerRecommendationService(recommendations, _Horizons(), _Actors(), lambda: NOW)
+
+    with pytest.raises(ReaderNotAuthorisedError):
+        service.list_recommendations(RecommendationListQuery(as_of=NOW), "act-ghost")
+    with pytest.raises(ReaderNotAuthorisedError):
+        service.get_recommendation("rec-1", NOW, "act-ghost")
+    assert recommendations.calls == []
+
+
+def test_an_approval_needs_a_horizon_still_registered() -> None:
+    # N2-09: a horizon taken out of the registered set after the draft was made.
+    recommendations = _Recommendations([row("rec-1")], [risk("rec-1", "pass")])
+    service = LedgerApprovalService(
+        recommendations, _Actors(), _Events(), _Horizons(frozenset({"20d"})), clock=lambda: NOW,
+        new_id=numbered_ids(),
+    )  # fmt: skip
+
+    with pytest.raises(HorizonNotRegisteredError):
+        service.decide("rec-1", APPROVE, APPROVER)
+    # Rejecting it is still allowed.
+    assert service.decide("rec-1", REJECT, APPROVER).decision.status == "rejected"
+
+
+class _RefusingEvents(_Events):
+    def insert(self, event: ApprovalEventEntity) -> None:
+        raise LedgerRuleError("a decision needs a live draft recorded before it")
+
+
+def test_a_refusal_by_the_ledger_is_a_409_not_a_500() -> None:
+    # N2-08: the data changed under the gate and the ledger refused the row.
+    recommendations = _Recommendations([row("rec-1")], [risk("rec-1", "pass")])
+
+    with pytest.raises(LedgerRefusedError, match="live draft"):
+        gate(recommendations, _RefusingEvents()).decide("rec-1", APPROVE, APPROVER)
 
 
 class _Outcomes:

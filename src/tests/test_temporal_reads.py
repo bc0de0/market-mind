@@ -8,6 +8,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from http import HTTPStatus
 
+import pytest
 from fastapi.testclient import TestClient
 
 from sample_ui_api.db.sqlite import to_db_time
@@ -119,16 +120,20 @@ def test_an_outcome_is_hidden_until_it_is_recorded(
     assert outcome_values(client, NOW) == ["0.0100", "0.0217"]
 
 
-def test_a_corrected_decision_changes_the_status_from_then_on(
+def test_a_decision_correction_restates_it_but_never_reverses_it(
     client: TestClient, connection: sqlite3.Connection
 ) -> None:
-    corrected = at("2026-11-03T00:00")
-    add(connection, DECISION, "apv-1b", "rec-1001", "reject", corrected, corrected, "apv-1")
+    # The owner's rule (prompt #70): a correction never reverses a decision. apv-1 approved
+    # rec-1001 on 11-02 at 12:00.
+    decided, corrected = at("2026-11-02T12:00"), at("2026-11-03T00:00")
+    with pytest.raises(sqlite3.IntegrityError, match="reverse"):
+        add(connection, DECISION, "apv-1b", "rec-1001", "reject", decided, corrected, "apv-1")
 
-    assert detail(client, "rec-1001", NOW)["status"] == "rejected"
-    assert detail(client, "rec-1001", "2026-11-02T13:00:00Z")["status"] == "issued"
-    # No longer issued, so it leaves the track record too (RB-4).
-    assert outcome_values(client, NOW) == []
+    add(connection, DECISION, "apv-1b", "rec-1001", "approve", decided, corrected, "apv-1")
+
+    assert detail(client, "rec-1001", NOW)["status"] == "issued"
+    assert detail(client, "rec-1001", "2026-11-02T11:00:00Z")["status"] == "draft"
+    assert outcome_values(client, NOW) == ["0.0217"]
 
 
 def test_evidence_recorded_later_is_hidden_from_earlier_reads(
@@ -239,16 +244,18 @@ def list_ids(client: TestClient, as_of: str) -> list[str]:
 def test_a_corrected_evidence_link_replaces_the_original(
     client: TestClient, connection: sqlite3.Connection
 ) -> None:
+    # A correction keeps the observation (doc 02: an evidence link is its claim and
+    # observation) and restates the span.
     corrected = at("2026-12-05T00:00")
-    add(connection, EVIDENCE_CORRECTION, "evl-4b", "clm-3", "obs-504b", corrected, "evl-4")
+    add(connection, EVIDENCE_CORRECTION, "evl-4b", "clm-3", "obs-504", corrected, "evl-4")
 
-    def observations(as_of: str) -> list[object]:
+    def spans(as_of: str) -> list[object]:
         evidence = claims_of(client, "rec-1002", as_of)[0]["evidence"]
         assert isinstance(evidence, list)
-        return [link["observation_id"] for link in evidence]
+        return [link["source_span"] for link in evidence]
 
-    assert observations(NOW) == ["obs-504b"]
-    assert observations("2026-11-25T00:00:00Z") == ["obs-504"]
+    assert spans(NOW) == ["corrected span"]
+    assert spans("2026-11-25T00:00:00Z") == ["Results call transcript, guidance section"]
 
 
 def test_a_corrected_ticker_shows_from_its_recording_on(
@@ -330,12 +337,13 @@ def test_a_horizon_registered_later_is_refused_for_earlier_reads(
     assert late.status_code == HTTPStatus.OK
 
 
-def test_a_shadow_outcome_never_counts_even_if_approved(
+def test_a_shadow_draft_cannot_be_approved_so_its_outcome_never_counts(
     client: TestClient, connection: sqlite3.Connection
 ) -> None:
-    # Only the track filter keeps it out: the approval clause alone would let it in.
+    # Doc 02 §3.1: a shadow draft is never decided, and the ledger itself refuses it.
     decided = at("2026-11-04T00:00")
-    add(connection, DECISION, "apv-shadow", "rec-1004", "approve", decided, decided, None)
+    with pytest.raises(sqlite3.IntegrityError, match="live draft"):
+        add(connection, DECISION, "apv-shadow", "rec-1004", "approve", decided, decided, None)
 
     assert outcome_values(client, NOW) == ["0.0217"]
 
