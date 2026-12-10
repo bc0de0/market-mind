@@ -1,6 +1,6 @@
 # Improvement changelog
 
-Status: **Practice review** (prompts #50 to #62). Of the practice API in `src/`, which is not part of Market Mind · Last updated: 2026-12-09 · Depends on: [CODE_QUALITY_ISSUES.md](CODE_QUALITY_ISSUES.md)
+Status: **Practice review** (prompts #50 to #70). Of the practice API in `src/`, which is not part of Market Mind · Last updated: 2026-12-10 · Depends on: [CODE_QUALITY_ISSUES.md](CODE_QUALITY_ISSUES.md)
 
 What changed, phase by phase, on branch `feature/competition-code-quality-improvements`, cut from `Master-Mind` at `6c12d86`. Nothing is committed yet; the owner decides.
 
@@ -94,11 +94,11 @@ A correction used to get a new ID, so the rows that named the old one were left 
 
 | Change | Files |
 |---|---|
-| The schema is built by numbered migrations, run in order and recorded in `PRAGMA user_version`; each is one transaction, checked for broken foreign keys in every schema before it commits. `db/schema.sql`, named in the rows above, is now `0001_initial.sql` | `db/sqlite.py`, `db/migrations/` |
+| The schema is built by numbered migrations, run in order and recorded in `PRAGMA user_version`; each is one transaction. This row first also promised a check for broken foreign keys before each commit; the runner no longer makes it (N2-14). What the runner checks now is in the third review round below. `db/schema.sql`, named in the rows above, is now `0001_initial.sql` | `db/sqlite.py`, `db/migrations/` |
 | Migration 0002: `recommendation_id`, `claim_id`, `actor_id` and `instrument_id` on the four tables other rows refer to. An original's stable ID is its own `id`, so no ID already handed out changed. The four tables are copied row by row, unchanged, into rebuilt tables; nothing is updated in place | `db/migrations/0002_stable_ids.sql` |
 | The upgrade refuses, and leaves untouched, a database whose rows it would have to rewrite: a row naming a corrected version, a correction recorded before what it corrects, a correction that moved a claim or changed an outcome's evaluation | `db/migrations/0002_stable_ids.sql` |
 | A correction must keep its row's stable ID, parent and doc 02 identity, and may not be recorded before the row it corrects, so exactly one version is current at any `as_of` | `db/migrations/0002_stable_ids.sql` |
-| A row names a record by stable ID, never a version: enforced by trigger within a schema, by the services across schemas | `db/migrations/0002_stable_ids.sql` |
+| A row names a record by stable ID, never a version: enforced by trigger within a schema, and across schemas by the connection guards of the second review round. This row first said the services did (N2-14) | `db/migrations/0002_stable_ids.sql` |
 | One original outcome per recommendation and evaluation version (doc 02); instrument corrections limited to one per row | `db/migrations/0002_stable_ids.sql` |
 | Reads find and join by stable ID: the recommendation, its decision, its claims' evidence, the approver; the track record joins only the current version | `repositories/` |
 | Entities carry the stable ID; the screens show it as `id` | `entities/`, `mappers/recommendation_mapper.py` |
@@ -122,7 +122,7 @@ One existing test asserted the old behaviour (`test_a_corrected_recommendation_r
 | Guards for references between schemas, as TEMP triggers added to every connection (SR05) | `db/connection_guards.sql`, `db/sqlite.py` |
 | Migration 0002 folded into 0001 before the first commit: no table is dropped; `create_schema` refuses an open transaction (SR08, SR16) | `db/migrations/`, `db/sqlite.py` |
 | The gate checks evidence; a retry of the standing decision by the same approver is answered with it (SR10, SR15) | `services/approval_service_impl.py`, `repositories/approval_event_repository.py`, `services/approval_service.py`, `services/errors.py` |
-| The track record keeps out decisions made after the outcome was evaluated (SR07) | `repositories/outcome_repository.py` |
+| The track record keeps out an approval recorded after the outcome was evaluated (SR07). An approval made after the horizon matured but before the evaluation still counts: see the third review round (N2-03) | `repositories/outcome_repository.py` |
 | Recommendation reads need a token; trust-boundary markers (SR09, SR24) | `api/recommendation_controller.py`, `api/auth.py` |
 | Tests: frozen terms, ledger rules, guards, hindsight, read access, replay, migrations | `tests/test_stable_ids.py`, `tests/test_ledger_rules.py`, `tests/test_migrations.py`, `tests/test_auth.py`, `tests/test_services.py`, `tests/test_openapi.py`, `tests/conftest.py` |
 
@@ -133,3 +133,31 @@ One existing test asserted the old behaviour (`test_a_corrected_recommendation_r
 | Approving a draft with no claims, or a claim without evidence | 201 | 409 `evidence_missing` |
 | A correction that changes a recommendation's terms | Stored | Refused |
 | An outcome of a recommendation approved after its evaluation | Counted | Left out of the track record |
+
+## Third review round · Fixes of the third independent review (approved by the owner in prompt #70)
+
+The review is kept in [FINAL_INDEPENDENT_REVIEW.md](FINAL_INDEPENDENT_REVIEW.md). The owner kept writes made directly to the database in scope, ruled that a correction never reverses a decision, and asked that late approvals follow the documented rules. No doc sets a rule for a late approval, so none was invented: it is open question Q-31.
+
+| Change | Files |
+|---|---|
+| Migration 0002 adds the rules below, as triggers only; 0001 is unchanged. A migration that removes a table, an index or a trigger is refused whole, and so is a database newer than the code (N2-10) | `db/migrations/0002_integrity_rules.sql`, `db/sqlite.py` |
+| Once a recommendation is decided, no claim or evidence link is added or corrected (N2-01) | `db/migrations/0002_integrity_rules.sql` |
+| A decision needs a live draft recorded before it and is recorded when it is made (`at` equals `recorded_at`). A correction keeps the decision and its time; it may restate who recorded it (N2-02) | `db/migrations/0002_integrity_rules.sql` |
+| Reads and the track record use the original decision, which no correction can change. An outcome counts only if that decision is an approval recorded no later than the evaluation (N2-03, N2-04) | `repositories/recommendation_repository.py`, `repositories/outcome_repository.py` |
+| Every stored time is UTC in one format; no row is recorded in the future; an event is not recorded before it happens; a row is not recorded before the record it belongs to; an outcome's correction keeps its evaluation time (N2-03, N2-04, N2-05, N2-12) | `db/migrations/0002_integrity_rules.sql`, `db/connection_guards.sql` |
+| A risk check's correction keeps its risk policy version, and an evidence link's its observation: their doc 02 identity (N2-13) | `db/migrations/0002_integrity_rules.sql` |
+| Recommendation reads need a token whose actor holds a role now (N2-07) | `services/recommendation_service_impl.py`, `services/recommendation_service.py`, `repositories/actor_repository.py`, `api/recommendation_controller.py` |
+| A decision the database refuses after the service's checks passed is 409 `refused_by_ledger`, not 500 (N2-08) | `repositories/approval_event_repository.py`, `services/approval_service_impl.py`, `services/errors.py`, `api/error_handlers.py` |
+| An approval needs its horizon still registered, at the gate and in a connection guard (N2-09) | `services/approval_service_impl.py`, `db/connection_guards.sql`, `main.py` |
+| `create_app` adds the guards to any connection it is given (N2-11) | `main.py`, `db/sqlite.py` |
+| The track record's `track = 'live'` filter was removed as redundant: only a live draft can be approved, and a correction cannot change its track | `repositories/outcome_repository.py` |
+| Tests: each rule above, each of the review's surviving mutations, every time column of every table (N2-06) | `tests/test_ledger_rules.py`, `tests/test_stable_ids.py`, `tests/test_temporal_reads.py`, `tests/test_migrations.py`, `tests/test_auth.py`, `tests/test_services.py`, `tests/test_query_budget.py`, `tests/test_transactions.py`, `tests/test_integrity.py`, `tests/conftest.py` |
+| Docs corrected (N2-14) | `docs/competition-readiness/`, `docs/api-flow-analysis/`, `src/README.md`, `src/.env.example` |
+
+| Contract change | Before | After |
+|---|---|---|
+| Reading recommendations with the token of an actor who holds no role now | 200 | 403 `reader_not_authorised` |
+| Approving on a horizon taken out of the registered set | 201 | 409 `horizon_not_registered` |
+| A decision the database refuses after the service's checks passed | 500 | 409 `refused_by_ledger` |
+| The track record as of a past time | Could change after later writes | Does not change, unless a writer back-dates a row |
+| A correction that changes a decision, written to the database directly | Accepted from approve to reject | Refused either way |
