@@ -7,10 +7,13 @@ The registered horizons are not here. They are a registered set with a named
 author (E-73), so the surface reads them from the records.
 """
 
+from importlib import metadata
 from typing import Literal, get_args
 
 API_NAME = "market-mind-api"
-SURFACE_VERSION = "0.2.0"
+# One version for the repository, kept in the project files (ADR-0019 D2). It is read
+# from the installed package, so it is never typed a second time.
+SURFACE_VERSION = metadata.version(API_NAME)
 
 # RB-5: every surface says that AI is used and how, and what is not claimed.
 NOTICE = (
