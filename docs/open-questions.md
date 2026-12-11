@@ -1,6 +1,6 @@
 # Open questions and self-review
 
-Last updated: 2026-12-09. Covers docs 01 to 10, ADR-0001 to 0018 and the [research note](research-qualitative-sources.md).
+Last updated: 2026-12-11. Covers docs 01 to 10, ADR-0001 to 0019 and the [research note](research-qualitative-sources.md).
 
 ## 1. Decisions the owner needs to make
 
@@ -44,6 +44,7 @@ Last updated: 2026-12-09. Covers docs 01 to 10, ADR-0001 to 0018 and the [resear
 | Q-36 | Confirm that `as_of` is required on every read at the surface, with no default (E-21). The other reading: the surface may fill in the time of the request. | Doc 10, section 1 | Open |
 | Q-37 | Say who may read a draft that was not issued: blocked, rejected, shadow or still waiting. The mock lists them to any caller. | Doc 10, section 2; doc 02 §3.1 | Open |
 | Q-38 | Say whether the Swagger UI and ReDoc pages may load their scripts and styles from a public CDN, as they do now, or must be served from the project. The CDN learns that a page was opened; the surface sends nothing itself. | Doc 10, sections 2.2 and 7; ADR-0018 | Open |
+| Q-39 | Accept or amend ADR-0019: one Semantic Versioning number for the repository, held below `1.0.0`; MINOR moves on a release, PATCH on a fix; a tag `vX.Y.Z` on each merge into `main`; and the commit SHA as the code version of a run (ST-105). The project files and the surface say `0.2.0` from this change. | ADR-0019 | Open |
 
 Other open questions are listed in [01 §5](01-epistemics.md#5-open-questions).
 
