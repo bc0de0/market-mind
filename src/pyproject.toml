@@ -1,6 +1,6 @@
 [project]
 name = "market-mind-api"
-version = "0.0.0"
+version = "0.2.0"
 description = "The mocked API surface of doc 10 on FastAPI (ADR-0018; see src/README.md)."
 requires-python = ">=3.12"
 dependencies = ["fastapi", "pydantic", "starlette", "uvicorn"]
