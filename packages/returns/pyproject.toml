@@ -1,6 +1,6 @@
 [project]
 name = "mm-returns"
-version = "0.0.0"
+version = "0.2.0"
 description = "The shared returns library: the one place returns and labels are computed."
 requires-python = ">=3.12"
 dependencies = []
