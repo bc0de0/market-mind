@@ -50,11 +50,11 @@ flowchart LR
 
 | Exists today | Not yet |
 |---|---|
-| Founding docs 01 to 10 and seventeen decision records | Application code behind the mocked surface |
+| Founding docs 01 to 10 and nineteen decision records | Application code behind the mocked surface |
 | A storyboard of user needs, epics and stories | Any data pull, vendor sign-up or model spend |
 | A harness of rules and skills for AI coding sessions | Any release outside the project |
 
-Ten decision records are accepted and seven are proposals; the table below gives each status. The decisions waiting for the owner are listed in [open questions](docs/open-questions.md).
+Ten decision records are accepted and nine are proposals; the table below gives each status. The decisions waiting for the owner are listed in [open questions](docs/open-questions.md).
 
 ## Core ideas
 
@@ -122,6 +122,7 @@ flowchart LR
 | [0016](docs/adr/0016-generated-object-maps.md) | Three generated object maps that a session reads first; the prompt log leaves CLAUDE.md; amends ADR-0010 D8 | Accepted |
 | [0017](docs/adr/0017-api-surface-first.md) | The API surface comes first, on mock data; adds `src/` to the layout of ADR-0012 | Proposed |
 | [0018](docs/adr/0018-fastapi-for-the-api-surface.md) | FastAPI, Pydantic and uvicorn for the API surface; Swagger documentation and an actuator | Proposed |
+| [0019](docs/adr/0019-versioning.md) | Semantic Versioning 0.x for releases; the commit SHA as the code version of a run | Proposed |
 
 ## How we work
 
