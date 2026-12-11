@@ -27,7 +27,8 @@ ADR-0015	adr	docs/adr/0015-storyboard-csv-is-the-record.md	The storyboard CSV fi
 ADR-0016	adr	docs/adr/0016-generated-object-maps.md	Generated object maps: three graphs a session reads first	cites:01,05,07,09,ADR-0010,ADR-0014,ADR-0015
 ADR-0017	adr	docs/adr/0017-api-surface-first.md	The API surface comes first, on mock data	cites:01,02,04,05,06,07,09,10,ADR-0012,ADR-0018
 ADR-0018	adr	docs/adr/0018-fastapi-for-the-api-surface.md	FastAPI, Pydantic and uvicorn for the API surface	cites:10,ADR-0013,ADR-0017
-open-questions	doc	docs/open-questions.md	Open questions and self-review	cites:01,02,03,04,05,06,07,08,09,ADR-0001,ADR-0002,ADR-0003,ADR-0004,ADR-0005,ADR-0006,ADR-0007,ADR-0008,ADR-0009,ADR-0010,ADR-0011,ADR-0012,ADR-0013,ADR-0014,ADR-0015,ADR-0016,ADR-0017,ADR-0018,research-qualitative-sources defines:C=24,Q=38,T=16,U=27
+ADR-0019	adr	docs/adr/0019-versioning.md	Versioning: Semantic Versioning 0.x for releases, the commit…	cites:09,ADR-0012
+open-questions	doc	docs/open-questions.md	Open questions and self-review	cites:01,02,03,04,05,06,07,08,09,ADR-0001,ADR-0002,ADR-0003,ADR-0004,ADR-0005,ADR-0006,ADR-0007,ADR-0008,ADR-0009,ADR-0010,ADR-0011,ADR-0012,ADR-0013,ADR-0014,ADR-0015,ADR-0016,ADR-0017,ADR-0018,ADR-0019,research-qualitative-sources defines:C=24,Q=39,T=16,U=27
 research-qualitative-sources	doc	docs/research-qualitative-sources.md	Research note: qualitative sources, timestamps, event…	cites:01,02,05,08,ADR-0005,ADR-0006,ADR-0008,ADR-0012,open-questions
 A-001	assumption	01§4	Benchmark-relative return over a fixed horizon is a useful…	-
 A-002	assumption	01§4	Point-in-time history with dead names is obtainable for both…	cites:ADR-0006,F-035
@@ -411,6 +412,7 @@ Q-35	owner-decision	open-questions§1	Say what the surface may read: the ledger 
 Q-36	owner-decision	open-questions§1	Confirm that as_of is required on every read at the surface…	cites:E-21
 Q-37	owner-decision	open-questions§1	Say who may read a draft that was not issued: blocked…	-
 Q-38	owner-decision	open-questions§1	Say whether the Swagger UI and ReDoc pages may load their…	cites:ADR-0018
+Q-39	owner-decision	open-questions§1	Accept or amend ADR-0019: one Semantic Versioning number for…	cites:ADR-0019,ST-105
 R-01	risk	06§3	No model clears SC-5 or SC-9	cites:F-002,F-005,SC-5,SC-9
 R-02	risk	06§3	No history source passes admission, especially for India	cites:BL-004,F-034,F-036
 R-03	risk	06§3	A licence bars training, derived data or transfer	cites:BL-003,F-035,RB-6
