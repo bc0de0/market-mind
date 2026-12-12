@@ -2,7 +2,7 @@
 
 An ML-Ops stock recommendation system for listed equities in India and the US, built documentation first. AI does the reading, scoring and watching. Rules fixed in advance and named humans make every decision.
 
-This site is a generated, searchable copy of the files under `docs/` ([ADR-0022](adr/0022-mkdocs-documentation-site.md), Proposed). Use the navigation on the left, or the search box above, to find a document, an ADR or a decision.
+This site is a generated, searchable copy of the files under `docs/` ([ADR-0023](adr/0023-mkdocs-documentation-site.md), Proposed). Use the navigation on the left, or the search box above, to find a document, an ADR or a decision.
 
 Three files are not part of this site and stay on GitHub:
 

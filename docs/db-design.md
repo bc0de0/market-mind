@@ -1393,7 +1393,7 @@ The MCP has these, but they are not tables here: `pit.document`, `pit.document_f
 
 ## 12. Open questions for the owner
 
-**Open question (recommended default):** track all of these as one new entry in [open questions](open-questions.md), with the next free number (Q-41 today). ADR-0012 stays the current decision until a new ADR that amends it is accepted.
+**Open question (recommended default):** track all of these as one new entry in [open questions](open-questions.md), with the next free number (Q-43 today). ADR-0012 stays the current decision until a new ADR that amends it is accepted.
 
 | # | Decision | Recommended default | Conflict |
 |---|---|---|---|

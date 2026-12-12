@@ -43,7 +43,7 @@ markdown_extensions:
 # ../src/README.md and the like) looks broken to it. check_docs.py already resolves every
 # relative link in the repository, against the whole tree, so link checking stays its job.
 # Nav validation stays on: with --strict it is what catches a nav entry whose file is
-# missing, the drift ADR-0022 D2 warns about (ADR-0022 D9).
+# missing, the drift ADR-0023 D2 warns about (ADR-0023 D9).
 validation:
   nav:
     not_found: warn
@@ -92,4 +92,5 @@ nav:
       - 0019 CI categories and supply chain: adr/0019-ci-categories-and-supply-chain.md
       - 0020 Backend hardening and coverage: adr/0020-backend-hardening-and-coverage.md
       - 0021 Versioning: adr/0021-versioning.md
-      - 0022 MkDocs documentation site: adr/0022-mkdocs-documentation-site.md
+      - 0022 Recommender crew and knowledge graph: adr/0022-recommender-crew-and-knowledge-graph.md
+      - 0023 MkDocs documentation site: adr/0023-mkdocs-documentation-site.md

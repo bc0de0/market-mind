@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:market-mind:recommender:read:l1-transcriber-out:v1",
+  "title": "L-1 Transcriber output",
+  "description": "Strict output. Every string except a kind guess is copied verbatim from the paragraph it names; code checks each (check: verbatim). Open-ended in content: any name, relation phrase, role phrase or attribute a section holds can be listed, with no fixed list of kinds of relation. No field holds a person's name (doc 05 §4); people enter only as role phrases.",
+  "type": "object",
+  "properties": {
+    "fields": {
+      "description": "One entry per field asked for.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "A field from the list given. Code checks it."
+          },
+          "status": {
+            "enum": [
+              "found",
+              "not_found"
+            ]
+          },
+          "paragraph": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "field",
+          "status",
+          "paragraph",
+          "quote"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "mentions": {
+      "description": "Things the section names: companies, products, plants, places, regulators.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "paragraph": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "description": "A thing's name as written. Never a person's name."
+          },
+          "descriptor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "The source's own description, verbatim, such as a Taiwanese contract manufacturer."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind_guess": {
+            "enum": [
+              "issuer",
+              "instrument",
+              "document",
+              "product",
+              "place",
+              "organisation",
+              "role",
+              "other"
+            ]
+          }
+        },
+        "required": [
+          "paragraph",
+          "name",
+          "descriptor",
+          "kind_guess"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "relations": {
+      "description": "Relations a sentence states between two named things (knowledge-graph.md §5.1, stated).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "paragraph": {
+            "type": "string"
+          },
+          "sentence": {
+            "type": "string",
+            "description": "The whole sentence, verbatim."
+          },
+          "from_name": {
+            "type": "string",
+            "description": "The name that comes before the phrase."
+          },
+          "phrase": {
+            "type": "string",
+            "description": "The relation in the source's words, verbatim, such as supplies display panels to."
+          },
+          "to_name": {
+            "type": "string",
+            "description": "The name that comes after the phrase."
+          }
+        },
+        "required": [
+          "paragraph",
+          "sentence",
+          "from_name",
+          "phrase",
+          "to_name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "roles": {
+      "description": "Roles at an issuer that the section speaks of. They become role nodes (prompt #122).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "paragraph": {
+            "type": "string"
+          },
+          "role_phrase": {
+            "type": "string",
+            "description": "The role as written, such as chief executive officer. Never the person's name."
+          },
+          "of_name": {
+            "type": "string",
+            "description": "The issuer the role belongs to, as written."
+          }
+        },
+        "required": [
+          "paragraph",
+          "role_phrase",
+          "of_name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "attributes": {
+      "description": "Facts and figures about a named thing, open-ended.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "paragraph": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phrase": {
+            "type": "string",
+            "description": "What the source calls the attribute, verbatim, such as headquartered in."
+          },
+          "quote": {
+            "type": "string",
+            "description": "Its value as written. Code parses any number from it (INV-020)."
+          }
+        },
+        "required": [
+          "paragraph",
+          "name",
+          "phrase",
+          "quote"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "fields",
+    "mentions",
+    "relations",
+    "roles",
+    "attributes"
+  ],
+  "additionalProperties": false
+}

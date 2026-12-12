@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:market-mind:recommender:read:second-reading:v1",
+  "title": "Second reading",
+  "description": "How code combined a primary and a second reader on one item, by a rule registered before any output was seen. Not a re-roll (INV-012). A disputed item stays out of signals and goes to the gold-set queue.",
+  "type": "object",
+  "properties": {
+    "step": {
+      "enum": [
+        "l1_transcriber",
+        "l2_judge",
+        "l3_matcher"
+      ]
+    },
+    "item": {
+      "type": "string",
+      "description": "What was read: a document section, or a mention."
+    },
+    "primary_call": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/record_id"
+    },
+    "second_call": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/record_id"
+    },
+    "combine_rule": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/rule_ref"
+    },
+    "result": {
+      "enum": [
+        "agree",
+        "disputed",
+        "not_eligible"
+      ],
+      "description": "not_eligible: a judgement on a document at or before either model's cutoff."
+    },
+    "differences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "primary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "second": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "path",
+          "primary",
+          "second"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "decided_at": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/utc"
+    },
+    "run_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/run_id"
+    }
+  },
+  "required": [
+    "step",
+    "item",
+    "primary_call",
+    "second_call",
+    "combine_rule",
+    "result",
+    "differences",
+    "decided_at",
+    "run_id"
+  ],
+  "additionalProperties": false
+}

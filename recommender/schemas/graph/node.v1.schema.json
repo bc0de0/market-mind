@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:market-mind:recommender:graph:node:v1",
+  "title": "Graph node",
+  "description": "One thing that sources name (knowledge-graph.md §3, §4). Written once; what is learned later is a reading. Its status (provisional, established, dormant, merged) is worked out as of a date and never stored. Content is open.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/record_id"
+    },
+    "knowable_at": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/utc"
+    },
+    "recorded_at": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/utc"
+    },
+    "made_by": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/made_by"
+    },
+    "run_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/run_id"
+    },
+    "status": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/status"
+    },
+    "supersedes": {
+      "anyOf": [
+        {
+          "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/record_id"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "block": {
+      "const": "node"
+    },
+    "content": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Open content. Only name and kind_guess are required.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name it was first given, copied from its first receipt."
+        },
+        "kind_guess": {
+          "enum": [
+            "issuer",
+            "instrument",
+            "document",
+            "product",
+            "place",
+            "organisation",
+            "role",
+            "other"
+          ]
+        },
+        "descriptor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id_map_key": {
+          "anyOf": [
+            {
+              "type": "string",
+              "description": "An Issuer (PRIM-003) or Instrument (PRIM-004) key, if matched. Such a node is established at birth."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "role": {
+          "anyOf": [
+            {
+              "description": "For a role node: an issuer and a role from the registered list. No person's name (doc 05 §4).",
+              "type": "object",
+              "properties": {
+                "issuer_node": {
+                  "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/record_id"
+                },
+                "role_rule": {
+                  "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/rule_ref"
+                },
+                "role": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "issuer_node",
+                "role_rule",
+                "role"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "kind_guess"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "block",
+    "knowable_at",
+    "recorded_at",
+    "made_by",
+    "run_id",
+    "status",
+    "supersedes",
+    "content"
+  ],
+  "additionalProperties": false
+}

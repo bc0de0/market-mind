@@ -1,4 +1,4 @@
-# Publish the documentation site to GitHub Pages (ADR-0022 D7 to D11).
+# Publish the documentation site to GitHub Pages (ADR-0023 D7 to D11).
 # It publishes from `main` only: a merge into `main` is a release (E-105), so the
 # published site is the released docs, never work in progress on `dev`.
 # It deploys an artifact. It creates no branch and force-pushes nothing (E-101, E-102).
@@ -39,7 +39,7 @@ jobs:
         run: uv sync --locked --group docs
       # --strict fails the build on a nav entry whose file is missing. The link
       # warnings that would otherwise fire are scoped off in mkdocs.yml, because
-      # check_docs.py owns link checking across the whole repository (ADR-0022 D9).
+      # check_docs.py owns link checking across the whole repository (ADR-0023 D9).
       - name: Build the site
         run: uv run --group docs mkdocs build --strict
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0

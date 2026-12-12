@@ -1,0 +1,27 @@
+{
+  "id": "e-000977",
+  "block": "edge",
+  "knowable_at": "2026-07-01T00:00:00Z",
+  "recorded_at": "2026-07-01T03:05:00Z",
+  "made_by": {
+    "kind": "rule",
+    "ref": "graph.discover:v1"
+  },
+  "run_id": "run-2026-07-01-graph-discover",
+  "status": "accepted",
+  "supersedes": null,
+  "from_node": "n-0007",
+  "to_node": "n-0042",
+  "method": "prices_move_together",
+  "directed": false,
+  "content": {
+    "window": {
+      "length": 120,
+      "unit": "trading_days"
+    },
+    "measure": "market_net_correlation",
+    "value": 0.63,
+    "threshold": 0.6,
+    "crossing": "enter"
+  }
+}

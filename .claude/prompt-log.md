@@ -552,6 +552,101 @@ Interrupted by the owner before any work. Continued in #16.
 
 > installl gh and raise it yourself
 
-### 2026-12-12 · #112
+### 2026-12-11 · #112
+
+> We are starting to reason about the recommender system - to begin with check the MCP collectors, data sources and historical data that we are gathering ensure we are in sync with dev branch and suggest a appropriate system of structured inputs and structured outputs using a crew of LLMs, at the same time research best models from huggingface and openrouter that an do our job for us produce the results for review in recommender.md for now in root
+
+### 2026-12-11 · #113
+
+> give 3 types of mental models for the recommender system - one what exists the tiered multi agentic workflow, second a RAG based model and 3 a graph based system and which is better redo the recommender again. Then make the local current and updated with dev and then push and merge to dev on remote
+
+### 2026-12-12 · #114
+
+> show the merits and demerits of the following line of thought: we create a chief of staff that uses a crew of agents to search and triage data from sources inside the tool registery or mcp and externally too with a web search and build a point in time knowledge graph in a self learning loop
+
+### 2026-12-12 · #115
+
+> yes add it to recommender.md, then push and merge to dev
+
+### 2026-12-12 · #116
+
+> go with the reshaped form, draft the ADR, rewrite the recommender.md with the crew + knowledge graph architecture with finer details, choice of models from openrouter and push and commit to dev
+
+### 2026-12-12 · #117
+
+> propose the data structures or primitives for our knowledge graph along with the architectural plan for a point in time expandable graph - our idea is we need equal part weightage to sentiment, historical data and outcomes and recent news and financial reportings
+
+### 2026-12-12 · #118
+
+> add this proposal to the recommender.md also
+
+### 2026-12-12 · #119
+
+> I have added a openrouter management key to .env, also add the models we are selecting to the env file and example env as well. We will evaluate the models we want to use after that
+
+### 2026-12-12 · #120
+
+> the architecture of the knowledge graph is wrong - the primitives are based on 3 factors - sentiment, historical data and news and reportings only - also the graph must be a self expanding graph without a fixed node schema and also we need a loose self discovery of the edges and relationships now give me the idea in easy to understand terms first before modifying tthe recommender
+
+### 2026-12-12 · #121
+
+> now change the recommender.md giving a broad outline and create another doc in root called knowledge-graph.md with this new design then push to dev
+
+### 2026-12-12 · #122
+
+> to answer the 3 questions - #1 yes #2 yes outcomes are part of historical data for elasped time never for forcasted or future dates #3 people are sentiment - good people give good vibes
+
+### 2026-12-12 · #123
+
+> ```
+> # Production steps: Haiku first; Sonnet only after it wins a gold-set trial
+> LLM_MATCHER_MODEL=anthropic/claude-haiku-5.5
+> LLM_MATCHER_ENDPOINT=google-vertex/global
+> LLM_MATCHER_SECOND_MODEL=openai/gpt-6-luna
+> LLM_MATCHER_SECOND_ENDPOINT=openai
+> LLM_MATCHER_SECOND_SAMPLE=0.10
+>
+> LLM_TRANSCRIBER_MODEL=anthropic/claude-haiku-5.5
+> LLM_TRANSCRIBER_ENDPOINT=google-vertex/global
+> LLM_TRANSCRIBER_MAX_INPUT_TOKENS=100000
+> LLM_TRANSCRIBER_SECOND_MODEL=openai/gpt-6-luna
+> LLM_TRANSCRIBER_SECOND_ENDPOINT=openai
+> LLM_TRANSCRIBER_SECOND_SAMPLE=0.10
+>
+> LLM_JUDGE_MODEL=anthropic/claude-haiku-5.5
+> LLM_JUDGE_ENDPOINT=google-vertex/global
+> LLM_JUDGE_SECOND_MODEL=openai/gpt-6-luna
+> LLM_JUDGE_SECOND_ENDPOINT=openai
+> LLM_JUDGE_SECOND_SAMPLE=0.10
+>
+> LLM_THESIS_MODEL=anthropic/claude-haiku-5.5
+> LLM_THESIS_ENDPOINT=google-vertex/global
+> LLM_DIGEST_MODEL=anthropic/claude-haiku-5.5
+> LLM_DIGEST_ENDPOINT=google-vertex/global
+>
+> # Challengers: gold set only, never in production
+> LLM_MATCHER_CHALLENGER_MODEL=anthropic/claude-sonnet-5.5
+> LLM_TRANSCRIBER_CHALLENGER_MODEL=anthropic/claude-sonnet-5.5
+> LLM_JUDGE_CHALLENGER_MODEL=anthropic/claude-sonnet-5.5
+>
+> # Removed: TRIAGE (code routes), TRANSCRIBER_LONG/Opus (code cuts sections),
+> # WORDING (code templates), JUDGE_HISTORY_* (deferred), COVERAGE (see note)
+> ```
+>
+> use this models for budget friendliness instead in env if you find cheaper models change it to the cheaper version without compromising quality
+
+### 2026-12-12 · #124
+
+> design the schema as per the recommender,md now for each step of the recommender pipeline where needed, keep the schema open ended where needed create it in /recommender/schemas
+
+### 2026-12-12 · #125
+
+> yes push to dev, skip the hooks
+
+### 2026-12-12 · #126
+
+> can we use open knowledge format for defining the schemas in the recommender? no code
+
+### 2026-12-12 · #127
 
 > implement mkdocs for this project

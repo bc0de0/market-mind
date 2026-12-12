@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:market-mind:recommender:watch:l5-thesis-watcher-out:v1",
+  "title": "L-5 Thesis watcher output",
+  "description": "Strict output. Per claim: contradicts, supports or unrelated, with a verbatim quote from a passage it was given. A contradiction raises an alert of kind thesis_contradiction for a named person (G-3).",
+  "type": "object",
+  "properties": {
+    "verdicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "claim_id": {
+            "type": "string"
+          },
+          "verdict": {
+            "enum": [
+              "contradicts",
+              "supports",
+              "unrelated"
+            ]
+          },
+          "passage_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "claim_id",
+          "verdict",
+          "passage_id",
+          "quote"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "verdicts"
+  ],
+  "additionalProperties": false
+}

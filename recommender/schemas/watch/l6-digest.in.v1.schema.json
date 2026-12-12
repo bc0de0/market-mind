@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:market-mind:recommender:watch:l6-digest-in:v1",
+  "title": "L-6 Digest input packet",
+  "description": "Built by code from the run log and audit. Open-ended tables. Every number the digest may cite is a placeholder that code fills.",
+  "type": "object",
+  "properties": {
+    "run_date": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/date"
+    },
+    "tables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "table_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "string",
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "required": [
+          "table_id",
+          "title",
+          "columns",
+          "rows"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "placeholders": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "table_id": {
+            "type": "string"
+          },
+          "row": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "column": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "table_id",
+          "row",
+          "column"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "run_date",
+    "tables",
+    "placeholders"
+  ],
+  "additionalProperties": false
+}

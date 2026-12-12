@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:market-mind:recommender:graph:edge:v1",
+  "title": "Graph edge",
+  "description": "A relation between two nodes, found by one of four methods (knowledge-graph.md §5). A computed edge is written only at a threshold crossing. Strength is never stored: it is worked out from the receipts admitted at t. Content is open.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/record_id"
+    },
+    "knowable_at": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/utc"
+    },
+    "recorded_at": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/utc"
+    },
+    "made_by": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/made_by"
+    },
+    "run_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/run_id"
+    },
+    "status": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/status"
+    },
+    "supersedes": {
+      "anyOf": [
+        {
+          "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/record_id"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "block": {
+      "const": "edge"
+    },
+    "from_node": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/record_id"
+    },
+    "to_node": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/record_id"
+    },
+    "method": {
+      "enum": [
+        "stated",
+        "named_together",
+        "prices_move_together",
+        "tone_moves_together"
+      ],
+      "description": "A new method is a new schema version and a rule change (G-4). The lens follows from the method (knowledge-graph.md §2)."
+    },
+    "directed": {
+      "type": "boolean"
+    },
+    "content": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Open content. A stated edge carries its phrase; a computed edge carries its window, measure, value and crossing.",
+      "properties": {
+        "phrase": {
+          "anyOf": [
+            {
+              "type": "string",
+              "description": "The source's words, verbatim. Grouped by code at read time, by the relation-group rule in force."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "window": {
+          "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/window"
+        },
+        "measure": {
+          "type": "string"
+        },
+        "value": {
+          "type": "number"
+        },
+        "threshold": {
+          "type": "number"
+        },
+        "crossing": {
+          "enum": [
+            "enter",
+            "leave"
+          ]
+        },
+        "parsed": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "Values code parsed from the quote, each with the quote it came from."
+        }
+      }
+    }
+  },
+  "required": [
+    "id",
+    "block",
+    "knowable_at",
+    "recorded_at",
+    "made_by",
+    "run_id",
+    "status",
+    "supersedes",
+    "from_node",
+    "to_node",
+    "method",
+    "directed",
+    "content"
+  ],
+  "additionalProperties": false
+}

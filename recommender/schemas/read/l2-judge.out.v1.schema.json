@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:market-mind:recommender:read:l2-judge-out:v1",
+  "title": "L-2 Judge output",
+  "description": "Strict output. Categorical only (INV-020). The 22 categories, tone and materiality are the draft of the research note §3, under Q-24. A judgement on a document at or before the model's cutoff is flagged by code and kept out of training and evaluation (INV-014, E-43).",
+  "type": "object",
+  "properties": {
+    "events": {
+      "description": "One entry per event. A document can hold several.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string",
+            "description": "A subject key from the packet."
+          },
+          "category": {
+            "enum": [
+              "periodic_results",
+              "guidance_change",
+              "management_change",
+              "auditor_change",
+              "restatement_or_impairment",
+              "capital_action",
+              "default_or_distress",
+              "merger_acquisition_or_disposal",
+              "restructuring_or_closure",
+              "contract_or_award",
+              "related_party_transaction",
+              "regulatory_action",
+              "litigation",
+              "credit_rating_action",
+              "pledge_or_encumbrance",
+              "holder_or_insider_transaction",
+              "listing_or_control_change",
+              "incident_or_disruption",
+              "product_or_approval_event",
+              "scheduled_event_notice",
+              "routine_compliance",
+              "other_material"
+            ]
+          },
+          "tone": {
+            "enum": [
+              "positive",
+              "negative",
+              "neutral",
+              "mixed"
+            ]
+          },
+          "materiality": {
+            "enum": [
+              "routine",
+              "notable",
+              "major"
+            ]
+          },
+          "paragraph": {
+            "type": "string"
+          },
+          "quote": {
+            "type": "string",
+            "description": "Verbatim from the masked paragraph."
+          }
+        },
+        "required": [
+          "subject",
+          "category",
+          "tone",
+          "materiality",
+          "paragraph",
+          "quote"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "tones": {
+      "description": "Tone about a subject that is not an event, such as praise of a chief executive. Sentiment lens (prompt #122).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string"
+          },
+          "tone": {
+            "enum": [
+              "positive",
+              "negative",
+              "neutral",
+              "mixed"
+            ]
+          },
+          "paragraph": {
+            "type": "string"
+          },
+          "quote": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "subject",
+          "tone",
+          "paragraph",
+          "quote"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "events",
+    "tones"
+  ],
+  "additionalProperties": false
+}

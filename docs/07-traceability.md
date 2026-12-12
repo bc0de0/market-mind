@@ -1,6 +1,6 @@
 # 07 · Traceability
 
-Status: Draft for review; revised for [ADR-0008](adr/0008-ai-central-mlops.md), [ADR-0017](adr/0017-api-surface-first.md) [ADR-0018](adr/0018-fastapi-for-the-api-surface.md) and [ADR-0020](adr/0020-backend-hardening-and-coverage.md) · Last updated: 2026-12-11 · Depends on: [01](01-epistemics.md)–[06](06-project-plan.md)
+Status: Draft for review; revised for [ADR-0008](adr/0008-ai-central-mlops.md), [ADR-0017](adr/0017-api-surface-first.md) [ADR-0018](adr/0018-fastapi-for-the-api-surface.md) and [ADR-0020](adr/0020-backend-hardening-and-coverage.md); traces [ADR-0022](adr/0022-recommender-crew-and-knowledge-graph.md) · Last updated: 2026-12-12 · Depends on: [01](01-epistemics.md)–[06](06-project-plan.md)
 
 Sections 1 to 6 trace the product. Section 7 says how docs 08 to 10, which come after this one, trace back.
 
@@ -146,3 +146,4 @@ Docs 08 and 09 add no invariant, primitive or component. They trace as follows.
 | ADR-0019, CI categories | Proposed under Q-39. It adds no invariant. Its migration tests check E-05, E-30 and E-32 before BL-102 writes a migration; its supply chain checks hold E-81 (INV-025). |
 | ADR-0020, hardening the surface and a coverage floor | Proposed. It adds no invariant, primitive or component. It hardens C-14's mock under TB-6 and adds a coverage floor to the unit hook of ADR-0019. Its backlog item is BL-015, its story ST-015. |
 | ADR-0021, versioning | Proposed under Q-40. It adds no invariant, primitive or component. Its D7 gives ST-105 (C-12) the meaning of a run's code version, for INV-025. |
+| ADR-0022, the recommender's crew and knowledge graph | Proposed under Q-41, with Q-42 for the web search API. It adds no invariant or primitive: a graph edge, reading or merge is an Observation (PRIM-001), a graph node is the subject of Observations, a graph signal is a Signal (PRIM-008), a lens is a group of Signals and the composite is a Model Version (PRIM-009). Its web collector sits in C-01 behind TB-1, and its gap alerts go to C-17. It adds no LLM step: routing, wording and coverage stay code (prompt #123). On acceptance, doc 05 gains a home for the graph, and ADR-0005 D2 changes. |

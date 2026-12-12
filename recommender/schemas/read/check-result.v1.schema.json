@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:market-mind:recommender:read:check-result:v1",
+  "title": "Check result",
+  "description": "One check code ran on one LLM output or record (recommender.md §4; knowledge-graph.md §12). A refused check writes nothing to the graph.",
+  "type": "object",
+  "properties": {
+    "subject": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "call",
+            "record"
+          ]
+        },
+        "id": {
+          "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/record_id"
+        }
+      },
+      "required": [
+        "kind",
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "check": {
+      "enum": [
+        "schema",
+        "verbatim",
+        "choice",
+        "numerals",
+        "cutoff",
+        "served_by",
+        "retrieval",
+        "receipt",
+        "not_early",
+        "computed_edge",
+        "outcome_matured",
+        "no_names",
+        "evidence",
+        "live_read"
+      ]
+    },
+    "passed": {
+      "type": "boolean"
+    },
+    "detail": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "check_version": {
+      "type": "string"
+    },
+    "checked_at": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/utc"
+    }
+  },
+  "required": [
+    "subject",
+    "check",
+    "passed",
+    "detail",
+    "check_version",
+    "checked_at"
+  ],
+  "additionalProperties": false
+}

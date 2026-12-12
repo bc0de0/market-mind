@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:market-mind:recommender:decide:attribution:v1",
+  "title": "Attribution",
+  "description": "What code hands to the claim templates (C-08). Code computes every value; a template words it (prompt #123), so no model writes a claim. Each item becomes one Claim (PRIM-016) in RecommendationDetail (src/backend/models/schemas_ledger.py), which this design fills and does not change.",
+  "type": "object",
+  "properties": {
+    "draft_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/record_id"
+    },
+    "instrument_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/instrument_id"
+    },
+    "as_of": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/utc"
+    },
+    "composite_ref": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/record_id"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "position": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "lens": {
+            "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/lens"
+          },
+          "signal": {
+            "anyOf": [
+              {
+                "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/rule_ref"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "template": {
+            "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/rule_ref"
+          },
+          "kind": {
+            "enum": [
+              "fact",
+              "computed",
+              "judgement"
+            ],
+            "description": "ClaimKind in the API surface."
+          },
+          "values": {
+            "type": "object",
+            "description": "Open: one entry per placeholder the template names.",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                },
+                "unit": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observation_id": {
+                  "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/record_id"
+                }
+              },
+              "required": [
+                "value",
+                "unit",
+                "observation_id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "evidence": {
+            "description": "EvidenceLink (PRIM-011). Every claim links to observations (INV-023).",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "observation_id": {
+                  "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/record_id"
+                },
+                "relation": {
+                  "enum": [
+                    "supports",
+                    "counts_against"
+                  ]
+                },
+                "source_document_id": {
+                  "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/sha256"
+                },
+                "source_span": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "observation_id",
+                "relation",
+                "source_document_id",
+                "source_span"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "position",
+          "lens",
+          "signal",
+          "template",
+          "kind",
+          "values",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "run_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/run_id"
+    }
+  },
+  "required": [
+    "draft_id",
+    "instrument_id",
+    "as_of",
+    "composite_ref",
+    "items",
+    "run_id"
+  ],
+  "additionalProperties": false
+}

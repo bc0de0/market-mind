@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:market-mind:recommender:rules:route-rule:v1",
+  "title": "Route rule",
+  "description": "Where code sends a document, by its source and form (prompt #123). Open-ended: when holds whatever conditions the rule tests.",
+  "type": "object",
+  "properties": {
+    "rule_version_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/rule_ref"
+    },
+    "rule_id": {
+      "type": "string"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "active",
+        "retired"
+      ]
+    },
+    "author_actor_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/actor_id"
+    },
+    "approved_by": {
+      "anyOf": [
+        {
+          "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/actor_id",
+          "description": "The owner, at G-4, for a rule that feeds a signal or a threshold."
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "approved_at": {
+      "anyOf": [
+        {
+          "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/utc"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "when": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Open: such as source, form, SEC item or feed."
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "l1_transcriber",
+          "l2_judge",
+          "l3_matcher"
+        ]
+      }
+    },
+    "field_list": {
+      "anyOf": [
+        {
+          "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/rule_ref"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "max_input_tokens": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "rule_version_id",
+    "rule_id",
+    "version",
+    "status",
+    "author_actor_id",
+    "approved_by",
+    "approved_at",
+    "when",
+    "steps",
+    "field_list",
+    "max_input_tokens"
+  ],
+  "additionalProperties": false
+}

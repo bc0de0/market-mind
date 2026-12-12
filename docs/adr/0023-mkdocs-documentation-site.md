@@ -1,6 +1,6 @@
-# ADR-0022 · Documentation site: MkDocs with the Material theme, published to GitHub Pages
+# ADR-0023 · Documentation site: MkDocs with the Material theme, published to GitHub Pages
 
-Status: **Proposed** · Date: 2026-12-12. Built on the owner's instruction (prompts #112 and #113). The owner accepts or amends it under Q-42.
+Status: **Proposed** · Date: 2026-12-12. Built on the owner's instruction (prompt #127, and a later instruction in the same session to add the publishing workflow, which is not yet in the log). The owner accepts or amends it under Q-44. First drafted as ADR-0022 on the `database_design` branch; renumbered on merge because `dev` holds an ADR-0022, as ADR-0020 and ADR-0021 were renumbered before it.
 
 It decides two things together: the tool that turns `docs/` into a site (D1 to D6), and how that site reaches a reader (D7 to D11).
 

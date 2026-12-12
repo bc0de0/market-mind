@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:market-mind:recommender:rules:web-template:v1",
+  "title": "Web query template",
+  "description": "A fixed query template for the web collector (ADR-0022 D6). Slots take only public identifiers from the ID map. No backfill: a result is knowable from its fetch.",
+  "type": "object",
+  "properties": {
+    "rule_version_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/rule_ref"
+    },
+    "rule_id": {
+      "type": "string"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "active",
+        "retired"
+      ]
+    },
+    "author_actor_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/actor_id"
+    },
+    "approved_by": {
+      "anyOf": [
+        {
+          "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/actor_id",
+          "description": "The owner, at G-4, for a rule that feeds a signal or a threshold."
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "approved_at": {
+      "anyOf": [
+        {
+          "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/utc"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "query": {
+      "type": "string",
+      "description": "Text with slots in braces, such as {legal_name} supply agreement."
+    },
+    "slots": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "legal_name",
+          "ticker",
+          "isin",
+          "filing_form"
+        ]
+      }
+    },
+    "allowed_domains": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "max_queries_per_day": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "terms_ref": {
+      "type": "string",
+      "description": "The admission record with the site's terms read (ADR-0006)."
+    }
+  },
+  "required": [
+    "rule_version_id",
+    "rule_id",
+    "version",
+    "status",
+    "author_actor_id",
+    "approved_by",
+    "approved_at",
+    "query",
+    "slots",
+    "allowed_domains",
+    "max_queries_per_day",
+    "terms_ref"
+  ],
+  "additionalProperties": false
+}

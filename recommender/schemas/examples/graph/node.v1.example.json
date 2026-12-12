@@ -1,0 +1,20 @@
+{
+  "id": "n-9101",
+  "block": "node",
+  "knowable_at": "2026-03-05T09:12:00Z",
+  "recorded_at": "2026-03-05T10:00:00Z",
+  "made_by": {
+    "kind": "rule",
+    "ref": "graph.record:v1"
+  },
+  "run_id": "run-2026-03-05-graph-record",
+  "status": "accepted",
+  "supersedes": null,
+  "content": {
+    "name": "the Hsinchu panel plant",
+    "kind_guess": "place",
+    "descriptor": "Acme's sole source of glass substrates",
+    "id_map_key": null,
+    "role": null
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:market-mind:recommender:read:l2-judge-in:v1",
+  "title": "L-2 Judge input packet",
+  "description": "Built by code (TB-2). Paragraphs with the issuer and its people masked, so the model judges the text, not what it remembers. Subjects are the masks the paragraphs use: the issuer and its role nodes.",
+  "type": "object",
+  "properties": {
+    "document_hash": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/sha256"
+    },
+    "document_knowable_at": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/utc"
+    },
+    "paragraphs": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/labelled_paragraph"
+      }
+    },
+    "subjects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "mask": {
+            "type": "string",
+            "description": "The token in the text, such as [ISSUER] or [ROLE_1]."
+          },
+          "kind": {
+            "enum": [
+              "issuer",
+              "role"
+            ]
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "mask",
+          "kind",
+          "role"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "category_set": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/rule_ref"
+    }
+  },
+  "required": [
+    "document_hash",
+    "document_knowable_at",
+    "paragraphs",
+    "subjects",
+    "category_set"
+  ],
+  "additionalProperties": false
+}

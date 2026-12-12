@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:market-mind:recommender:watch:l6-digest-out:v1",
+  "title": "L-6 Digest output",
+  "description": "Strict output. Headed bullets for people. A number appears only as a placeholder such as {{runs_failed}}; code refuses any digit outside one (check: numerals) and fills each from its table.",
+  "type": "object",
+  "properties": {
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "heading": {
+            "enum": [
+              "runs",
+              "failures",
+              "spend",
+              "alerts",
+              "coverage",
+              "graph_growth",
+              "other"
+            ]
+          },
+          "bullets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "heading",
+          "bullets"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "sections"
+  ],
+  "additionalProperties": false
+}

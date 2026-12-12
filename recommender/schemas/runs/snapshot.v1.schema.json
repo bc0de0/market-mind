@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:market-mind:recommender:runs:snapshot:v1",
+  "title": "Snapshot",
+  "description": "The records a run read, so it can be replayed (INV-025): as_of, the mode, and a hash of the record IDs, with the rules and models in force.",
+  "type": "object",
+  "properties": {
+    "snapshot_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/record_id"
+    },
+    "run_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/run_id"
+    },
+    "as_of": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/utc"
+    },
+    "mode": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/mode"
+    },
+    "record_ids_hash": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/sha256"
+    },
+    "record_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/rule_ref"
+      }
+    },
+    "model_versions": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/model_version_id"
+      }
+    }
+  },
+  "required": [
+    "snapshot_id",
+    "run_id",
+    "as_of",
+    "mode",
+    "record_ids_hash",
+    "record_count",
+    "rules",
+    "model_versions"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:market-mind:recommender:common:defs:v1",
+  "title": "Shared definitions",
+  "description": "Types that the recommender's records share. Code validates them; no model sees this file.",
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "A content hash. The identity of a Source Document (PRIM-002) and of any stored bytes."
+    },
+    "utc": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$",
+      "description": "A UTC time stamp, ISO 8601, ending in Z."
+    },
+    "date": {
+      "type": "string",
+      "format": "date"
+    },
+    "record_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "An ID that code assigns. A model never writes one."
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The Run (PRIM-010) that wrote the record."
+    },
+    "actor_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A named person (PRIM-015)."
+    },
+    "model_version_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A Model Version row (PRIM-009) in the model registry (C-12)."
+    },
+    "instrument_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "An Instrument (PRIM-004) key from the ID map (H-4)."
+    },
+    "lens": {
+      "enum": [
+        "sentiment",
+        "historical_data",
+        "news_and_reportings"
+      ],
+      "description": "The three lenses of equal weight (prompts #117, #120; ADR-0022 D13)."
+    },
+    "mode": {
+      "enum": [
+        "live",
+        "research"
+      ],
+      "description": "live: knowable_at <= t and recorded_at <= t. research: knowable_at <= t only; never performance (RB-4)."
+    },
+    "status": {
+      "enum": [
+        "accepted",
+        "disputed"
+      ],
+      "description": "A disputed record is kept and never used by a signal."
+    },
+    "rule_ref": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A rule_version_id in the rule registry, as in RuleVersion and Terms of the API surface. Changing an active rule is G-4."
+    },
+    "made_by": {
+      "description": "Who made a record: a parser version, an LLM call_id, a rule version, or a person's actor ID.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "parser",
+            "llm_call",
+            "rule",
+            "person"
+          ]
+        },
+        "ref": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "ref"
+      ],
+      "additionalProperties": false
+    },
+    "paragraph": {
+      "type": "string",
+      "pattern": "^p[0-9]+$",
+      "description": "A paragraph label that code assigns, so a quote can be found without the model writing offsets."
+    },
+    "money_usd": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+$",
+      "description": "A decimal amount in US dollars, as text, so no float rounds it."
+    },
+    "window": {
+      "type": "object",
+      "properties": {
+        "length": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "unit": {
+          "enum": [
+            "trading_days",
+            "calendar_days",
+            "weeks",
+            "months"
+          ]
+        }
+      },
+      "required": [
+        "length",
+        "unit"
+      ],
+      "additionalProperties": false
+    },
+    "labelled_paragraph": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/paragraph"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "text"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

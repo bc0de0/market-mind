@@ -1,0 +1,29 @@
+{
+  "mention": {
+    "name": "Northwind Retail",
+    "sentence": "Acme supplies display panels to Northwind Retail.",
+    "paragraph": "p7",
+    "document_hash": "sha256:52243a963dad9d0f0699391edd6814c2b6d6c9f280d4c8f175f376d346db506e"
+  },
+  "as_of": "2026-02-20T21:30:00Z",
+  "candidates": [
+    {
+      "key": "issuer:i-0042",
+      "names": [
+        "Northwind Retail Inc."
+      ],
+      "kind": "issuer",
+      "descriptor": null,
+      "source": "id_map"
+    },
+    {
+      "key": "node:n-9001",
+      "names": [
+        "Northwind Logistics"
+      ],
+      "kind": "organisation",
+      "descriptor": "a freight company",
+      "source": "graph"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "m-301",
+  "block": "merge",
+  "knowable_at": "2026-02-22T00:00:00Z",
+  "recorded_at": "2026-02-22T09:40:00Z",
+  "made_by": {
+    "kind": "person",
+    "ref": "actor-owner"
+  },
+  "run_id": "run-2026-02-22-graph-merge",
+  "status": "accepted",
+  "supersedes": null,
+  "kept_node": "n-0007",
+  "joined_node": "n-9044",
+  "undoes": null,
+  "basis": "person",
+  "rule": null,
+  "actor": "actor-owner",
+  "cites": [
+    "r-55001"
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:market-mind:recommender:rules:signal-definition:v1",
+  "title": "Signal definition",
+  "description": "How a registered signal is computed from the graph as of t (knowledge-graph.md §9). Each is a registered trial (INV-012), activated at G-4. Degree, centrality and counts of links are not signals (INV-011). Open-ended: parameters.",
+  "type": "object",
+  "properties": {
+    "rule_version_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/rule_ref"
+    },
+    "rule_id": {
+      "type": "string"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "active",
+        "retired"
+      ]
+    },
+    "author_actor_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/actor_id"
+    },
+    "approved_by": {
+      "anyOf": [
+        {
+          "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/actor_id",
+          "description": "The owner, at G-4, for a rule that feeds a signal or a threshold."
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "approved_at": {
+      "anyOf": [
+        {
+          "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/utc"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "lens": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/lens"
+    },
+    "hypothesis_id": {
+      "type": "string",
+      "description": "The registered Hypothesis (PRIM-007)."
+    },
+    "reads": {
+      "type": "object",
+      "properties": {
+        "relation_groups": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "measure_groups": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "methods": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "stated",
+              "named_together",
+              "prices_move_together",
+              "tone_moves_together"
+            ]
+          }
+        }
+      },
+      "required": [
+        "relation_groups",
+        "measure_groups",
+        "methods"
+      ],
+      "additionalProperties": false
+    },
+    "hops": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+    },
+    "window": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/window"
+    },
+    "direction": {
+      "enum": [
+        "higher_ranks_higher",
+        "lower_ranks_higher"
+      ]
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "code_version": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "rule_version_id",
+    "rule_id",
+    "version",
+    "status",
+    "author_actor_id",
+    "approved_by",
+    "approved_at",
+    "lens",
+    "hypothesis_id",
+    "reads",
+    "hops",
+    "window",
+    "direction",
+    "parameters",
+    "code_version"
+  ],
+  "additionalProperties": false
+}

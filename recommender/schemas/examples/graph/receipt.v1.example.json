@@ -1,0 +1,24 @@
+{
+  "id": "r-55001",
+  "block": "receipt",
+  "knowable_at": "2026-02-20T21:30:00Z",
+  "recorded_at": "2026-02-21T02:10:00Z",
+  "made_by": {
+    "kind": "rule",
+    "ref": "graph.record:v1"
+  },
+  "run_id": "run-2026-02-21-graph-record",
+  "status": "accepted",
+  "supersedes": null,
+  "supports": "e-000123",
+  "supports_block": "edge",
+  "kind": "span",
+  "document_hash": "sha256:52243a963dad9d0f0699391edd6814c2b6d6c9f280d4c8f175f376d346db506e",
+  "paragraph": "p7",
+  "start": 5,
+  "end": 31,
+  "quote_hash": "sha256:79bdee6918b44e4e16fbf0ba10eb973180bac46d0b3e86f3035fcf3575c4c2cc",
+  "origin": "sec.gov/cik/0000000007",
+  "copy_key": "sha256:6f307921dfa0bb46746a5b8588588eb2c22a880878a392f990d1a02ef0b21b8c",
+  "inputs": []
+}

@@ -1,0 +1,20 @@
+{
+  "events": [
+    {
+      "subject": "s2",
+      "category": "management_change",
+      "tone": "negative",
+      "materiality": "notable",
+      "paragraph": "p3",
+      "quote": "[ROLE_1] resigned with effect from 31 March."
+    }
+  ],
+  "tones": [
+    {
+      "subject": "s1",
+      "tone": "positive",
+      "paragraph": "p5",
+      "quote": "Analysts praised [ISSUER]'s handling of the recall."
+    }
+  ]
+}

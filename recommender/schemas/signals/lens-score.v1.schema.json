@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:market-mind:recommender:signals:lens-score:v1",
+  "title": "Lens score",
+  "description": "One lens's score for one instrument as of t. At rung 0 the mean of its signals' ranks; at rungs 1 and 2 a trained model's ranked output (ADR-0008 D4).",
+  "type": "object",
+  "properties": {
+    "instrument_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/instrument_id"
+    },
+    "as_of": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/utc"
+    },
+    "mode": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/mode"
+    },
+    "lens": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/lens"
+    },
+    "score": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "method": {
+      "enum": [
+        "mean_rank",
+        "trained_model"
+      ]
+    },
+    "model_version_id": {
+      "anyOf": [
+        {
+          "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/model_version_id"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "signals_used": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "signal": {
+            "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/rule_ref"
+          },
+          "rank": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "signal",
+          "rank"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "missing": {
+      "type": "boolean"
+    },
+    "snapshot_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/record_id"
+    },
+    "run_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/run_id"
+    }
+  },
+  "required": [
+    "instrument_id",
+    "as_of",
+    "mode",
+    "lens",
+    "score",
+    "method",
+    "model_version_id",
+    "signals_used",
+    "missing",
+    "snapshot_id",
+    "run_id"
+  ],
+  "additionalProperties": false
+}

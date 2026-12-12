@@ -50,11 +50,11 @@ flowchart LR
 
 | Exists today | Not yet |
 |---|---|
-| Founding docs 01 to 10 and twenty-one decision records | Application code behind the mocked surface |
+| Founding docs 01 to 10 and twenty-three decision records | Application code behind the mocked surface |
 | A storyboard of user needs, epics and stories | Any data pull, vendor sign-up or model spend |
 | A harness of rules and skills for AI coding sessions | Any release outside the project |
 
-Ten decision records are accepted and twelve are proposals; the table below gives each status. The decisions waiting for the owner are listed in [open questions](docs/open-questions.md).
+Ten decision records are accepted and thirteen are proposals; the table below gives each status. The decisions waiting for the owner are listed in [open questions](docs/open-questions.md).
 
 ## Core ideas
 
@@ -100,7 +100,7 @@ flowchart LR
 | – | [Open questions](docs/open-questions.md) | Decisions needed, unverified claims, tensions | Living |
 | – | [Research note: qualitative sources](docs/research-qualitative-sources.md) | Which documents we read, when each became knowable, a draft of event categories, a gold-set plan (issue #32) | Proposed |
 
-The same files also build as a searchable site ([ADR-0022](docs/adr/0022-mkdocs-documentation-site.md), Proposed): `uv run mkdocs serve` to preview, `uv run mkdocs build` for a static copy in `site/` (git-ignored). It publishes to GitHub Pages on each release into `main`, and serves nothing until the owner switches Pages on.
+The same files also build as a searchable site ([ADR-0023](docs/adr/0023-mkdocs-documentation-site.md), Proposed): `uv run mkdocs serve` to preview, `uv run mkdocs build` for a static copy in `site/` (git-ignored). It publishes to GitHub Pages on each release into `main`, and serves nothing until the owner switches Pages on.
 
 ### Decision records
 
@@ -127,7 +127,8 @@ The same files also build as a searchable site ([ADR-0022](docs/adr/0022-mkdocs-
 | [0019](docs/adr/0019-ci-categories-and-supply-chain.md) | CI checks in seven categories: static, unit, integration, data, supply chain, secrets, docs; `uv audit` | Proposed |
 | [0020](docs/adr/0020-backend-hardening-and-coverage.md) | Harden the API surface (TB-6, logs, limits, store interfaces, contract lock); a coverage floor with pytest-cov | Proposed |
 | [0021](docs/adr/0021-versioning.md) | Semantic Versioning 0.x for releases; the commit SHA as the code version of a run | Proposed |
-| [0022](docs/adr/0022-mkdocs-documentation-site.md) | MkDocs with the Material theme, built from `docs/` and published to GitHub Pages from `main` | Proposed |
+| [0022](docs/adr/0022-recommender-crew-and-knowledge-graph.md) | The recommender: a crew of single-call steps around a self-expanding, point-in-time knowledge graph; three lenses of equal weight; LLM calls through OpenRouter, pinned to one provider; amends ADR-0005 D2 | Proposed |
+| [0023](docs/adr/0023-mkdocs-documentation-site.md) | MkDocs with the Material theme, built from `docs/` and published to GitHub Pages from `main` | Proposed |
 
 ## How we work
 
@@ -163,7 +164,7 @@ A user's need moves through seven stages: intake, backlog, sprint, code, validat
 ├── CLAUDE.md           Standing rules for AI sessions
 ├── CONTRIBUTING.md     How to propose a change
 ├── kickoff.md          The original brief
-├── mkdocs.yml          The documentation site (ADR-0022, Proposed)
+├── mkdocs.yml          The documentation site (ADR-0023, Proposed)
 ├── .env.example        Variables a later build will need
 └── LICENSE
 ```
