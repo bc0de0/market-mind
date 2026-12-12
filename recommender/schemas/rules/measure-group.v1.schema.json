@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:market-mind:recommender:rules:measure-group:v1",
+  "title": "Measure group",
+  "description": "Groups measures that mean the same, such as an XBRL concept and a phrase from an Indian filing (knowledge-graph.md §5.2).",
+  "type": "object",
+  "properties": {
+    "rule_version_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/rule_ref"
+    },
+    "rule_id": {
+      "type": "string"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "active",
+        "retired"
+      ]
+    },
+    "author_actor_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/actor_id"
+    },
+    "approved_by": {
+      "anyOf": [
+        {
+          "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/actor_id",
+          "description": "The owner, at G-4, for a rule that feeds a signal or a threshold."
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "approved_at": {
+      "anyOf": [
+        {
+          "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/utc"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "group": {
+      "type": "string"
+    },
+    "lens": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/lens"
+    },
+    "measures": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "rule_version_id",
+    "rule_id",
+    "version",
+    "status",
+    "author_actor_id",
+    "approved_by",
+    "approved_at",
+    "group",
+    "lens",
+    "measures"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:market-mind:recommender:graph:receipt:v1",
+  "title": "Graph receipt",
+  "description": "The evidence for one record (knowledge-graph.md §3.1): a span in a stored document, a registry entry, or the run and inputs of a computed record. A receipt that points a span at a node is a mention. Independence is counted from origin and copy_key. All typed columns, no free content.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/record_id"
+    },
+    "knowable_at": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/utc"
+    },
+    "recorded_at": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/utc"
+    },
+    "made_by": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/made_by"
+    },
+    "run_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/run_id"
+    },
+    "status": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/status"
+    },
+    "supersedes": {
+      "anyOf": [
+        {
+          "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/record_id"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "block": {
+      "const": "receipt"
+    },
+    "supports": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/record_id"
+    },
+    "supports_block": {
+      "enum": [
+        "node",
+        "edge",
+        "reading",
+        "merge"
+      ]
+    },
+    "kind": {
+      "enum": [
+        "span",
+        "registry",
+        "computed"
+      ]
+    },
+    "document_hash": {
+      "anyOf": [
+        {
+          "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/sha256"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "paragraph": {
+      "anyOf": [
+        {
+          "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/paragraph"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "start": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "end": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "quote_hash": {
+      "anyOf": [
+        {
+          "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/sha256"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "origin": {
+      "anyOf": [
+        {
+          "type": "string",
+          "description": "A publisher's domain or a filer key."
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "copy_key": {
+      "anyOf": [
+        {
+          "type": "string",
+          "description": "A hash of the normalised text. Copies share it and count once."
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "inputs": {
+      "description": "For a computed receipt: the readings the computation used.",
+      "type": "array",
+      "items": {
+        "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/record_id"
+      }
+    }
+  },
+  "required": [
+    "id",
+    "block",
+    "knowable_at",
+    "recorded_at",
+    "made_by",
+    "run_id",
+    "status",
+    "supersedes",
+    "supports",
+    "supports_block",
+    "kind",
+    "document_hash",
+    "paragraph",
+    "start",
+    "end",
+    "quote_hash",
+    "origin",
+    "copy_key",
+    "inputs"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:market-mind:recommender:rules:graph-settings:v1",
+  "title": "Graph settings",
+  "description": "The graph's thresholds as one versioned rule (knowledge-graph.md §13; E-73). Closed on purpose: a threshold is never an unnamed setting. The values in the example are proposals, not decisions.",
+  "type": "object",
+  "properties": {
+    "rule_version_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/rule_ref"
+    },
+    "rule_id": {
+      "type": "string"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "active",
+        "retired"
+      ]
+    },
+    "author_actor_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/actor_id"
+    },
+    "approved_by": {
+      "anyOf": [
+        {
+          "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/actor_id",
+          "description": "The owner, at G-4, for a rule that feeds a signal or a threshold."
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "approved_at": {
+      "anyOf": [
+        {
+          "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/utc"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "established_receipts": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "N: independent receipts that make a node established."
+    },
+    "dormant_days": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "D: days without a receipt that make a node dormant."
+    },
+    "half_life_days": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "view_floor": {
+      "type": "number",
+      "minimum": 0
+    },
+    "named_together": {
+      "type": "object",
+      "properties": {
+        "scope": {
+          "enum": [
+            "paragraph",
+            "document"
+          ]
+        },
+        "independent_documents": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "M: independent documents that name both nodes in one paragraph."
+        },
+        "window_days": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "scope",
+        "independent_documents",
+        "window_days"
+      ],
+      "additionalProperties": false
+    },
+    "prices_move_together": {
+      "type": "object",
+      "properties": {
+        "measure": {
+          "enum": [
+            "market_net_correlation",
+            "sector_net_correlation"
+          ]
+        },
+        "window": {
+          "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/window"
+        },
+        "enter": {
+          "type": "number"
+        },
+        "leave": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "measure",
+        "window",
+        "enter",
+        "leave"
+      ],
+      "additionalProperties": false
+    },
+    "tone_moves_together": {
+      "type": "object",
+      "properties": {
+        "window": {
+          "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/window"
+        },
+        "min_weeks_with_text": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "enter": {
+          "type": "number"
+        },
+        "leave": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "window",
+        "min_weeks_with_text",
+        "enter",
+        "leave"
+      ],
+      "additionalProperties": false
+    },
+    "missing_lens_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "min_lenses_present": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3
+    }
+  },
+  "required": [
+    "rule_version_id",
+    "rule_id",
+    "version",
+    "status",
+    "author_actor_id",
+    "approved_by",
+    "approved_at",
+    "established_receipts",
+    "dormant_days",
+    "half_life_days",
+    "view_floor",
+    "named_together",
+    "prices_move_together",
+    "tone_moves_together",
+    "missing_lens_score",
+    "min_lenses_present"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:market-mind:recommender:route:route-decision:v1",
+  "title": "Route decision",
+  "description": "Code routes each document by its source and form, by a registered rule (prompt #123). No model takes part. Long documents are cut into sections that fit the step's input limit.",
+  "type": "object",
+  "properties": {
+    "document_hash": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/sha256"
+    },
+    "rule": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/rule_ref"
+    },
+    "steps": {
+      "description": "The steps the document goes to. Empty when the rule sends it nowhere.",
+      "type": "array",
+      "items": {
+        "enum": [
+          "l1_transcriber",
+          "l2_judge",
+          "l3_matcher"
+        ]
+      }
+    },
+    "field_list": {
+      "anyOf": [
+        {
+          "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/rule_ref"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "section_id": {
+            "type": "string"
+          },
+          "first_paragraph": {
+            "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/paragraph"
+          },
+          "last_paragraph": {
+            "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/paragraph"
+          },
+          "input_tokens": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "section_id",
+          "first_paragraph",
+          "last_paragraph",
+          "input_tokens"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "decided_at": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/utc"
+    },
+    "run_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/run_id"
+    }
+  },
+  "required": [
+    "document_hash",
+    "rule",
+    "steps",
+    "field_list",
+    "sections",
+    "decided_at",
+    "run_id"
+  ],
+  "additionalProperties": false
+}

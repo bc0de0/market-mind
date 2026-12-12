@@ -1,0 +1,236 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:market-mind:recommender:read:call-envelope:v1",
+  "title": "LLM call envelope",
+  "description": "What code records about every LLM call (ADR-0022 D3; INV-025). The model writes none of it. Logged with the raw output before any check, so replay reads the log and never calls again.",
+  "type": "object",
+  "properties": {
+    "call_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/record_id"
+    },
+    "run_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/run_id"
+    },
+    "step": {
+      "enum": [
+        "l1_transcriber",
+        "l2_judge",
+        "l3_matcher",
+        "l5_thesis_watcher",
+        "l6_digest"
+      ]
+    },
+    "role": {
+      "enum": [
+        "primary",
+        "second_reader",
+        "challenger"
+      ]
+    },
+    "prompt_version": {
+      "type": "string"
+    },
+    "input_schema": {
+      "type": "string"
+    },
+    "output_schema": {
+      "type": "string"
+    },
+    "model_version_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/model_version_id"
+    },
+    "requested_endpoint": {
+      "type": "string",
+      "description": "The one provider tag the request pinned (ADR-0022 D9)."
+    },
+    "served_by": {
+      "description": "Read back from the gateway. A mismatch with requested_endpoint is refused.",
+      "type": "object",
+      "properties": {
+        "provider": {
+          "type": "string"
+        },
+        "endpoint": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider",
+        "endpoint"
+      ],
+      "additionalProperties": false
+    },
+    "input_hash": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/sha256"
+    },
+    "document_hash": {
+      "anyOf": [
+        {
+          "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/sha256"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "document_knowable_at": {
+      "anyOf": [
+        {
+          "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/utc"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "cutoff_used": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/date"
+    },
+    "at_or_before_cutoff": {
+      "anyOf": [
+        {
+          "type": "boolean",
+          "description": "Set by code: document_knowable_at <= cutoff_used (E-43)."
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "retrieved": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "passage_id": {
+            "type": "string"
+          },
+          "knowable_at": {
+            "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/utc"
+          },
+          "score": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "passage_id",
+          "knowable_at",
+          "score"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "index_snapshot": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3,
+      "description": "At most two retries, and only for a transport error or a schema-invalid output (E-45)."
+    },
+    "sampled": {
+      "type": "boolean",
+      "description": "True for a second-reader call picked by the sample rule."
+    },
+    "tokens": {
+      "type": "object",
+      "properties": {
+        "input": {
+          "type": "integer"
+        },
+        "cached_input": {
+          "type": "integer"
+        },
+        "output": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "input",
+        "cached_input",
+        "output"
+      ],
+      "additionalProperties": false
+    },
+    "cost_usd": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/money_usd"
+    },
+    "latency_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "started_at": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/utc"
+    },
+    "finished_at": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/utc"
+    },
+    "raw_output_hash": {
+      "anyOf": [
+        {
+          "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/sha256"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "raw_output_ref": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "outcome": {
+      "enum": [
+        "accepted",
+        "refused_schema",
+        "refused_check",
+        "transport_error",
+        "provider_refusal"
+      ]
+    }
+  },
+  "required": [
+    "call_id",
+    "run_id",
+    "step",
+    "role",
+    "prompt_version",
+    "input_schema",
+    "output_schema",
+    "model_version_id",
+    "requested_endpoint",
+    "served_by",
+    "input_hash",
+    "document_hash",
+    "document_knowable_at",
+    "cutoff_used",
+    "at_or_before_cutoff",
+    "retrieved",
+    "index_snapshot",
+    "attempt",
+    "sampled",
+    "tokens",
+    "cost_usd",
+    "latency_ms",
+    "started_at",
+    "finished_at",
+    "raw_output_hash",
+    "raw_output_ref",
+    "outcome"
+  ],
+  "additionalProperties": false
+}

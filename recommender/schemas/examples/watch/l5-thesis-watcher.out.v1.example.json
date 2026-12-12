@@ -1,0 +1,16 @@
+{
+  "verdicts": [
+    {
+      "claim_id": "c1",
+      "verdict": "contradicts",
+      "passage_id": "ps-17",
+      "quote": "Northwind ended its supply contract with Acme."
+    },
+    {
+      "claim_id": "c2",
+      "verdict": "unrelated",
+      "passage_id": null,
+      "quote": null
+    }
+  ]
+}

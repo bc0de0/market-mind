@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:market-mind:recommender:read:l1-transcriber-in:v1",
+  "title": "L-1 Transcriber input packet",
+  "description": "Built by code (TB-2): one section of a stored document, cut by code to the input limit (prompt #123), and the field list the route named. Open-ended: the field list is a versioned rule, so new fields need no schema change.",
+  "type": "object",
+  "properties": {
+    "document_hash": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/sha256"
+    },
+    "section_id": {
+      "type": "string"
+    },
+    "form": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "paragraphs": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/labelled_paragraph"
+      }
+    },
+    "field_list": {
+      "type": "object",
+      "properties": {
+        "rule": {
+          "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/rule_ref"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "field": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "field",
+              "description"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "rule",
+        "fields"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "document_hash",
+    "section_id",
+    "form",
+    "paragraphs",
+    "field_list"
+  ],
+  "additionalProperties": false
+}

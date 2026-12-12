@@ -1,0 +1,26 @@
+{
+  "instrument_id": "inst-0007",
+  "as_of": "2027-01-04T00:00:00Z",
+  "mode": "live",
+  "rule": "rv-composite-001",
+  "model_version_id": "mv-composite-r0-v1",
+  "lenses": {
+    "sentiment": {
+      "score": 0.5,
+      "missing": true
+    },
+    "historical_data": {
+      "score": 0.71,
+      "missing": false
+    },
+    "news_and_reportings": {
+      "score": 0.64,
+      "missing": false
+    }
+  },
+  "lenses_present": 2,
+  "composite": 0.6167,
+  "ranked": true,
+  "snapshot_id": "snap-2027-01-04",
+  "run_id": "run-2027-01-04-signals"
+}

@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:market-mind:recommender:signals:signal-value:v1",
+  "title": "Signal value",
+  "description": "One registered signal for one instrument as of t (PRIM-008, C-05). Code computes it from the graph read in one mode.",
+  "type": "object",
+  "properties": {
+    "signal": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/rule_ref"
+    },
+    "lens": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/lens"
+    },
+    "instrument_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/instrument_id"
+    },
+    "as_of": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/utc"
+    },
+    "mode": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/mode"
+    },
+    "value": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "rank": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "knowable_at": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/utc",
+      "description": "The latest knowable_at of its inputs."
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "survivorship",
+          "missing_input",
+          "research_only",
+          "backfilled_input"
+        ]
+      }
+    },
+    "snapshot_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/record_id"
+    },
+    "run_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/run_id"
+    }
+  },
+  "required": [
+    "signal",
+    "lens",
+    "instrument_id",
+    "as_of",
+    "mode",
+    "value",
+    "rank",
+    "knowable_at",
+    "flags",
+    "snapshot_id",
+    "run_id"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:market-mind:recommender:signals:composite:v1",
+  "title": "Composite",
+  "description": "The mean of the three lens scores, (S + H + N) / 3 (ADR-0022 D13). The weights are a rule (G-4); the composite rule is a frozen Model Version (PRIM-009). An instrument with fewer than two lenses present is not ranked (proposed).",
+  "type": "object",
+  "properties": {
+    "instrument_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/instrument_id"
+    },
+    "as_of": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/utc"
+    },
+    "mode": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/mode"
+    },
+    "rule": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/rule_ref"
+    },
+    "model_version_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/model_version_id"
+    },
+    "lenses": {
+      "type": "object",
+      "properties": {
+        "sentiment": {
+          "description": "A missing lens scores 0.5 and is flagged (proposed, knowledge-graph.md §9).",
+          "type": "object",
+          "properties": {
+            "score": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "missing": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "score",
+            "missing"
+          ],
+          "additionalProperties": false
+        },
+        "historical_data": {
+          "description": "A missing lens scores 0.5 and is flagged (proposed, knowledge-graph.md §9).",
+          "type": "object",
+          "properties": {
+            "score": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "missing": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "score",
+            "missing"
+          ],
+          "additionalProperties": false
+        },
+        "news_and_reportings": {
+          "description": "A missing lens scores 0.5 and is flagged (proposed, knowledge-graph.md §9).",
+          "type": "object",
+          "properties": {
+            "score": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "missing": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "score",
+            "missing"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "sentiment",
+        "historical_data",
+        "news_and_reportings"
+      ],
+      "additionalProperties": false
+    },
+    "lenses_present": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+    },
+    "composite": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "ranked": {
+      "type": "boolean"
+    },
+    "snapshot_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/record_id"
+    },
+    "run_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/run_id"
+    }
+  },
+  "required": [
+    "instrument_id",
+    "as_of",
+    "mode",
+    "rule",
+    "model_version_id",
+    "lenses",
+    "lenses_present",
+    "composite",
+    "ranked",
+    "snapshot_id",
+    "run_id"
+  ],
+  "additionalProperties": false
+}

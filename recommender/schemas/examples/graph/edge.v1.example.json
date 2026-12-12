@@ -1,0 +1,20 @@
+{
+  "id": "e-000123",
+  "block": "edge",
+  "knowable_at": "2026-02-20T21:30:00Z",
+  "recorded_at": "2026-02-21T02:10:00Z",
+  "made_by": {
+    "kind": "rule",
+    "ref": "graph.record:v1"
+  },
+  "run_id": "run-2026-02-21-graph-record",
+  "status": "accepted",
+  "supersedes": null,
+  "from_node": "n-0007",
+  "to_node": "n-0042",
+  "method": "stated",
+  "directed": true,
+  "content": {
+    "phrase": "supplies display panels to"
+  }
+}

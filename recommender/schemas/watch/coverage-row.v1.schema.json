@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:market-mind:recommender:watch:coverage-row:v1",
+  "title": "Coverage row",
+  "description": "A row code computes: what was expected and what arrived (ADR-0022 D7). A breach becomes an alert of kind data_quality for a named person (G-3). No model reviews coverage (prompt #123). Open-ended: the dimensions are whatever the rule groups by.",
+  "type": "object",
+  "properties": {
+    "row_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/record_id"
+    },
+    "as_of": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/utc"
+    },
+    "rule": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/rule_ref"
+    },
+    "dimensions": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Open: such as issuer, source, form, lens or method."
+    },
+    "expected": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "received": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "staleness_days": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "breach": {
+      "type": "boolean"
+    },
+    "run_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/run_id"
+    }
+  },
+  "required": [
+    "row_id",
+    "as_of",
+    "rule",
+    "dimensions",
+    "expected",
+    "received",
+    "staleness_days",
+    "breach",
+    "run_id"
+  ],
+  "additionalProperties": false
+}
