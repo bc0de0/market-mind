@@ -21,6 +21,7 @@ from backend.models.schemas_system import (
     MappingList,
     MetricsResponse,
     ProbeResponse,
+    ReadinessResponse,
 )
 from backend.services import actuator_service
 from backend.services.actuator_service import RouteEntry
@@ -73,7 +74,7 @@ def actuator_health(ctx: Ctx, response: Response, _: NoParams) -> View:
 
     The components are the records, with a count of each table, and the clock.
     """
-    view = actuator_service.health(ctx.records, ctx.clock())
+    view = actuator_service.health(ctx.stores, ctx.clock())
     return ok(answer_status(view, response), None)
 
 
@@ -84,11 +85,17 @@ def actuator_liveness(_: NoParams) -> View:
 
 
 @router.get(
-    "/health/readiness", response_model=ProbeResponse, summary="Report readiness", responses=DOWN
+    "/health/readiness",
+    response_model=ReadinessResponse,
+    summary="Report readiness",
+    responses=DOWN,
 )
 def actuator_readiness(ctx: Ctx, response: Response, _: NoParams) -> View:
-    """UP when the records hold instruments and a registered set of horizons. 503 if not."""
-    return ok(answer_status(actuator_service.readiness(ctx.records), response), None)
+    """UP when every store can answer: instruments and a registered set of horizons are held.
+
+    503 if not, naming each store that cannot answer in `down`.
+    """
+    return ok(answer_status(actuator_service.readiness(ctx.stores), response), None)
 
 
 @router.get("/info", response_model=InfoResponse, summary="Report what is running")

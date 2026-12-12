@@ -11,7 +11,8 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from backend.core.vocabulary import NOTICE, RECOMMENDATION_STATES
-from backend.models.records import Recommendation, Records, known
+from backend.models.records import Recommendation
+from backend.models.stores import Stores
 from backend.services.recommendation_service import outcome_at, outcome_view, state_at
 from backend.services.views import View
 
@@ -59,37 +60,37 @@ class RecordCounts:
     issued_beat_benchmark: int
 
 
-def _drafts(records: Records, as_of: datetime, filters: Mapping[str, str]) -> list[Recommendation]:
+def _drafts(stores: Stores, as_of: datetime, filters: Mapping[str, str]) -> list[Recommendation]:
     """Return the drafts recorded by as_of in the market and horizon asked for."""
     return [
         row
-        for row in known(records.recommendations, as_of)
+        for row in stores.ledger.list_recommendations(as_of=as_of)
         if filters.get("market", row.market) == row.market
         and filters.get("horizon", row.horizon) == row.horizon
     ]
 
 
-def list_outcomes(records: Records, as_of: datetime, filters: Mapping[str, str]) -> list[View]:
+def list_outcomes(stores: Stores, as_of: datetime, filters: Mapping[str, str]) -> list[View]:
     """Return the outcomes recorded by as_of, newest first, whatever the draft's fate.
 
     Filters: `market`, `horizon`, `track` and `state`.
     """
     views: list[View] = []
-    for draft in _drafts(records, as_of, filters):
-        outcome = outcome_at(records, as_of, draft.recommendation_id)
+    for draft in _drafts(stores, as_of, filters):
+        outcome = outcome_at(stores, as_of, draft.recommendation_id)
         if outcome is None:
             continue
-        view = outcome_view(records, as_of, outcome)
+        view = outcome_view(stores, as_of, outcome)
         if all(view[name] == filters[name] for name in ("track", "state") if name in filters):
             views.append(view)
     return sorted(views, key=lambda view: str(view["evaluated_at"]), reverse=True)
 
 
-def count_record(records: Records, as_of: datetime, filters: Mapping[str, str]) -> RecordCounts:
+def count_record(stores: Stores, as_of: datetime, filters: Mapping[str, str]) -> RecordCounts:
     """Count the drafts known at as_of. Counting and comparing only: no return is worked out."""
-    drafts = _drafts(records, as_of, filters)
-    states = [state_at(records, as_of, draft) for draft in drafts]
-    outcomes = [outcome_at(records, as_of, draft.recommendation_id) for draft in drafts]
+    drafts = _drafts(stores, as_of, filters)
+    states = [state_at(stores, as_of, draft) for draft in drafts]
+    outcomes = [outcome_at(stores, as_of, draft.recommendation_id) for draft in drafts]
     issued = [outcome for outcome, state in zip(outcomes, states, strict=True) if state == "issued"]
     issued_scored = [outcome for outcome in issued if outcome is not None]
     return RecordCounts(
@@ -102,12 +103,12 @@ def count_record(records: Records, as_of: datetime, filters: Mapping[str, str]) 
     )
 
 
-def record(records: Records, as_of: datetime, filters: Mapping[str, str]) -> View:
+def record(stores: Stores, as_of: datetime, filters: Mapping[str, str]) -> View:
     """Return the counts of the record as known at as_of (SC-2).
 
     Filters: `market` and `horizon`. `drafts` always equals `scored` plus `pending`.
     """
-    counts = count_record(records, as_of, filters)
+    counts = count_record(stores, as_of, filters)
     return {
         "drafts": counts.drafts,
         "scored": counts.scored,
@@ -123,21 +124,21 @@ def record(records: Records, as_of: datetime, filters: Mapping[str, str]) -> Vie
     }
 
 
-def _claims_with_evidence(records: Records, as_of: datetime) -> tuple[int, int]:
+def _claims_with_evidence(stores: Stores, as_of: datetime) -> tuple[int, int]:
     """Count the claims made by as_of, and those with at least one evidence link (SC-3)."""
-    linked = {link.claim_id for link in known(records.evidence_links, as_of)}
-    claims = known(records.claims, as_of)
+    linked = {link.claim_id for link in stores.ledger.list_evidence_links(as_of=as_of)}
+    claims = stores.ledger.list_claims(as_of=as_of)
     return len(claims), sum(1 for claim in claims if claim.claim_id in linked)
 
 
-def evidence_pack(records: Records, as_of: datetime) -> View:
+def evidence_pack(stores: Stores, as_of: datetime) -> View:
     """Return what is claimed, the path behind each claim, and what is not claimed.
 
     Each statement is filled by code from counts of records (INV-020). Each names
     the path a reader can call to check it (INV-026).
     """
-    counts = count_record(records, as_of, {})
-    claims, linked = _claims_with_evidence(records, as_of)
+    counts = count_record(stores, as_of, {})
+    claims, linked = _claims_with_evidence(stores, as_of)
     statements: list[View] = [
         {
             "statement": (

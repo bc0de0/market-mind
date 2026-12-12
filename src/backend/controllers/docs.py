@@ -5,6 +5,10 @@ schemas, so it cannot drift from what the surface answers. This module holds
 only the prose around it.
 """
 
+import json
+from pathlib import Path
+
+from fastapi import FastAPI
 from fastapi.routing import APIRoute
 
 TITLE = "market-mind API (mock)"
@@ -27,7 +31,9 @@ end on 2026-11-30.
 ### The envelope
 
 Every answer is `{"data": ..., "meta": ...}`. `meta` carries `as_of`, `mock`,
-`surface_version` and the notice of how AI is used (RB-5). A list also carries `page`.
+`surface_version`, `request_id` and the notice of how AI is used (RB-5). A list also
+carries `page`. The request ID is also in the `X-Request-Id` header; quote it when you
+report a fault.
 A refusal is `{"error": {"code", "message", "field"}, "meta": ...}`; match on `code`.
 
 ### Inputs
@@ -44,8 +50,11 @@ yet (Q-33).
 
 ### Operating the surface
 
-`/actuator` reports health, liveness, readiness, versions, routes and request counts.
-It reports no environment, setting or secret.
+`/actuator` reports health, liveness, readiness, versions, routes, request counts and
+their timings. It reports no environment, setting or secret.
+
+The surface answers only a caller on this machine, addressed as `127.0.0.1`,
+`localhost` or `[::1]`. A request from a web page of another site is refused.
 """
 
 TAGS = [
@@ -104,3 +113,44 @@ SERVERS = [{"url": "http://127.0.0.1:8000", "description": "This machine only (R
 def operation_id(route: APIRoute) -> str:
     """Use the route's function name as its operation ID, so clients get readable names."""
     return route.name
+
+
+def openapi_text(app: FastAPI) -> str:
+    """Return the app's OpenAPI document as stable JSON text: sorted keys, one trailing newline.
+
+    This is the text of the contract snapshot (ADR-0020 D6), so a change shows as a diff.
+    """
+    return json.dumps(app.openapi(), indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+
+
+def differences(old: object, new: object, where: str = "") -> list[str]:
+    """Return the JSON paths at which two documents differ, such as `/paths/~1v1~1x`.
+
+    A key present on one side only, a value that changed, or a list of another length
+    is one difference each. Names in a path are escaped as JSON Pointer does.
+    """
+    if isinstance(old, dict) and isinstance(new, dict):
+        found: list[str] = []
+        for key in sorted(set(old) | set(new)):
+            step = f"{where}/{str(key).replace('~', '~0').replace('/', '~1')}"
+            if key not in old or key not in new:
+                found.append(step)
+            else:
+                found.extend(differences(old[key], new[key], step))
+        return found
+    if isinstance(old, list) and isinstance(new, list) and len(old) == len(new):
+        return [
+            d
+            for i, pair in enumerate(zip(old, new, strict=True))
+            for d in differences(*pair, f"{where}/{i}")
+        ]
+    return [] if old == new else [where or "/"]
+
+
+def snapshot_difference(app: FastAPI, snapshot: Path) -> list[str]:
+    """Return where the app's OpenAPI document differs from the snapshot file; empty if equal.
+
+    Write a new snapshot with `uv run python -m backend --dump-openapi`.
+    """
+    recorded = json.loads(snapshot.read_text(encoding="utf-8"))
+    return differences(recorded, json.loads(openapi_text(app)))

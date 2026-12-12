@@ -3,53 +3,88 @@
 # Install the commit hook once with: uv run python -m pre_commit install
 # Each tool runs as Python code (python -m ...), not through a generated launcher,
 # because some machines block the unsigned launchers a virtual environment makes.
+#
+# Each hook's name starts with its CI category (ADR-0019 D1): static, unit, integration,
+# data, supply chain, secrets, docs. The tests of three categories have a folder each:
+# tests/integration, tests/data_validation and tests/supply_chain. Every other test is a
+# unit test (doc 09 §8). Not tests/data: git ignores every folder named data (E-103).
 repos:
   - repo: local
     hooks:
       - id: ruff-check
-        name: ruff check (lint and size limits)
+        name: "static: lint and size limits (ruff check)"
         entry: uv run python -m ruff check
         language: system
         pass_filenames: false
         always_run: true
       - id: ruff-format
-        name: ruff format (format check)
+        name: "static: format (ruff format --check)"
         entry: uv run python -m ruff format --check
         language: system
         pass_filenames: false
         always_run: true
       - id: mypy
-        name: mypy (strict types)
+        name: "static: strict types (mypy)"
         entry: uv run python -m mypy
         language: system
         pass_filenames: false
         always_run: true
       - id: import-linter
-        name: import-linter (INV-024 contracts)
+        name: "static: import contracts of INV-024 (import-linter)"
         entry: uv run python -c "from importlinter.cli import lint_imports_command; lint_imports_command()"
         language: system
         pass_filenames: false
         always_run: true
       - id: pytest
-        name: pytest (unit and invariant tests)
-        entry: uv run python -m pytest -q
+        name: "unit: unit and invariant tests, coverage of src/backend at least 90% (pytest, ADR-0020 D7)"
+        entry: uv run python -m pytest -q --ignore=tests/integration --ignore=tests/data_validation --ignore=tests/supply_chain --cov=backend --cov-branch --cov-fail-under=90
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: pytest-integration
+        name: "integration: the served API on loopback (pytest tests/integration)"
+        entry: uv run python -m pytest -q -rs tests/integration
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: pytest-data
+        name: "data: migration layout, numbering, add-only, unchanged (pytest tests/data_validation)"
+        entry: uv run python -m pytest -q -rs tests/data_validation
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: lock-check
+        name: "supply chain: uv.lock matches every pyproject.toml (uv lock --check)"
+        entry: uv lock --check
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: dependency-audit
+        name: "supply chain: no known vulnerability in a locked package (uv audit, OSV)"
+        entry: uv audit --locked --preview-features audit-command
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: pytest-supply-chain
+        name: "supply chain: every CI action pinned to a commit (pytest tests/supply_chain)"
+        entry: uv run python -m pytest -q -rs tests/supply_chain
         language: system
         pass_filenames: false
         always_run: true
       - id: gitleaks-staged
-        name: gitleaks (staged changes)
+        name: "secrets: staged changes (gitleaks)"
         entry: gitleaks git --pre-commit --staged --redact --no-banner
         language: system
         pass_filenames: false
         always_run: true
       - id: gitleaks-history
-        name: gitleaks (commit history and messages)
+        name: "secrets: commit history and messages (gitleaks)"
         entry: gitleaks git --redact --no-banner
         language: system
         pass_filenames: false
         always_run: true
       - id: docs-check
-        name: docs check (IDs, links, sections, export)
+        name: "docs: IDs, links, sections, storyboard records, maps (docs check)"
         entry: uv run python .claude/skills/dl-validate/scripts/check_docs.py
         language: system
         pass_filenames: false

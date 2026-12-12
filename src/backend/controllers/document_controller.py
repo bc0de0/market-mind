@@ -23,7 +23,7 @@ router = APIRouter(prefix="/v1", tags=["Documents"])
 def list_documents(ctx: Ctx, query: Annotated[DocumentQuery, Query()]) -> View:
     """The documents retrieved by `as_of`, newest first. Their text is not served (BL-003)."""
     as_of = known_at(query.as_of, ctx)
-    rows = document_service.list_documents(ctx.records, as_of, query.filters())
+    rows = document_service.list_documents(ctx.stores, as_of, query.filters())
     return ok_page(rows, query, as_of)
 
 
@@ -44,4 +44,4 @@ def get_document(
     document is dated at or before that model's training cutoff (INV-014).
     """
     as_of = known_at(query.as_of, ctx)
-    return ok(document_service.get_document(ctx.records, as_of, document_id), as_of)
+    return ok(document_service.get_document(ctx.stores, as_of, document_id), as_of)

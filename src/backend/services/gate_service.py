@@ -15,7 +15,8 @@ from backend.core.errors import (
     ConflictError,
     InvalidError,
 )
-from backend.models.records import Actor, Records, known
+from backend.models.records import Actor
+from backend.models.stores import Stores
 from backend.services.operations_service import alert_state, find_alert
 from backend.services.recommendation_service import claims_view, find_recommendation, state_at
 from backend.services.registry_service import find_model, is_active, stage_at
@@ -47,7 +48,7 @@ class GateRequest:
     text: str | None
 
 
-def require_actor(records: Records, now: datetime, actor_id: str | None, role: str) -> Actor:
+def require_actor(stores: Stores, now: datetime, actor_id: str | None, role: str) -> Actor:
     """Return the Actor acting, or refuse.
 
     Raises:
@@ -56,7 +57,7 @@ def require_actor(records: Records, now: datetime, actor_id: str | None, role: s
     """
     if actor_id is None:
         raise ActorRequiredError
-    for actor in known(records.actors, now):
+    for actor in stores.registry.list_actors(as_of=now):
         if actor.actor_id == actor_id and actor.role == role and is_active(actor, now):
             return actor
     raise ActorNotPermittedError(role)
@@ -67,13 +68,13 @@ def _preview(would_record: View) -> View:
     return {"recorded": False, "would_record": would_record}
 
 
-def _has_unlinked_claim(records: Records, now: datetime, recommendation_id: str) -> bool:
+def _has_unlinked_claim(stores: Stores, now: datetime, recommendation_id: str) -> bool:
     """Say whether any claim of the draft has no evidence link (INV-023)."""
-    return any(not claim["evidence"] for claim in claims_view(records, now, recommendation_id))
+    return any(not claim["evidence"] for claim in claims_view(stores, now, recommendation_id))
 
 
 def preview_approval(
-    records: Records, now: datetime, recommendation_id: str, request: GateRequest
+    stores: Stores, now: datetime, recommendation_id: str, request: GateRequest
 ) -> View:
     """Check an approver's decision on a draft (gate G-2) and say what would be recorded.
 
@@ -82,9 +83,9 @@ def preview_approval(
             approved while its risk assessment has not passed (INV-005) or a claim has
             no evidence (INV-023).
     """
-    actor = require_actor(records, now, request.actor_id, "approver")
-    draft = find_recommendation(records, now, recommendation_id)
-    state = state_at(records, now, draft)
+    actor = require_actor(stores, now, request.actor_id, "approver")
+    draft = find_recommendation(stores, now, recommendation_id)
+    state = state_at(stores, now, draft)
     approving = request.choice == "approve"
     if approving and state == "blocked":
         message = "A draft whose risk assessment has not passed cannot be approved."
@@ -92,7 +93,7 @@ def preview_approval(
     if state != "drafted":
         message = f"This draft is {state}. Only a live draft waiting for a decision can be decided."
         raise ConflictError("not_decidable", message, "recommendation_id")
-    if approving and _has_unlinked_claim(records, now, recommendation_id):
+    if approving and _has_unlinked_claim(stores, now, recommendation_id):
         message = "A claim of this draft has no evidence link, so it cannot be approved."
         raise ConflictError("evidence_missing", message, "decision")
     return _preview(
@@ -108,7 +109,7 @@ def preview_approval(
 
 
 def preview_stage_change(
-    records: Records, now: datetime, model_version_id: str, request: GateRequest
+    stores: Stores, now: datetime, model_version_id: str, request: GateRequest
 ) -> View:
     """Check a promoter's move of a model version (gate G-1) and say what would be recorded.
 
@@ -116,12 +117,12 @@ def preview_stage_change(
         InvalidError: a move to Shadow or Champion names no evidence.
         ConflictError: the move is not one of doc 02 section 3.2.
     """
-    actor = require_actor(records, now, request.actor_id, "promoter")
-    model = find_model(records, now, model_version_id)
+    actor = require_actor(stores, now, request.actor_id, "promoter")
+    model = find_model(stores, now, model_version_id)
     if request.choice in STAGES_NEEDING_EVIDENCE and request.text is None:
         message = "Name the report this move rests on."
         raise InvalidError("invalid_body", message, "evidence")
-    current = stage_at(records, now, model_version_id)
+    current = stage_at(stores, now, model_version_id)
     if (current, request.choice) not in STAGE_MOVES:
         message = f"A model version at stage {current} cannot be moved to {request.choice}."
         raise ConflictError("transition_not_allowed", message, "stage")
@@ -137,22 +138,20 @@ def preview_stage_change(
     )
 
 
-def preview_disposition(
-    records: Records, now: datetime, alert_id: str, request: GateRequest
-) -> View:
+def preview_disposition(stores: Stores, now: datetime, alert_id: str, request: GateRequest) -> View:
     """Check a disposer's step on an alert (gate G-3) and say what would be recorded.
 
     Raises:
         InvalidError: the alert is resolved or dismissed without a note.
         ConflictError: the alert is already closed, or is acknowledged a second time.
     """
-    actor = require_actor(records, now, request.actor_id, "disposer")
-    alert = find_alert(records, now, alert_id)
+    actor = require_actor(stores, now, request.actor_id, "disposer")
+    alert = find_alert(stores, now, alert_id)
     acknowledging = request.choice == "acknowledge"
     if not acknowledging and request.text is None:
         message = "Say why, in a note, to resolve or dismiss an alert."
         raise InvalidError("invalid_body", message, "note")
-    state = alert_state(records, now, alert_id)
+    state = alert_state(stores, now, alert_id)
     if state in CLOSED_STATES:
         message = f"This alert is already {state}."
         raise ConflictError("alert_closed", message, "alert_id")

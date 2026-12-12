@@ -82,6 +82,15 @@ def test_nothing_imports_a_product_package() -> None:
         assert not roots & PRODUCT_PACKAGES, path.name
 
 
-def test_the_launcher_imports_only_the_server() -> None:
+def test_the_launcher_imports_only_the_server_its_settings_and_the_app() -> None:
+    # ST-015: the launcher reads its settings and log format from core (ADR-0020 D1, D2),
+    # and imports the app only to print its contract. Nothing else.
+    allowed = {
+        "backend.core.logs",
+        "backend.core.settings",
+        "backend.main",
+        "backend.controllers.docs",
+    }
     assert outside(imported(BACKEND / "__main__.py")) == {"uvicorn"}
-    assert not {name for name in imported(BACKEND / "__main__.py") if name.startswith("backend")}
+    mine = {name for name in imported(BACKEND / "__main__.py") if name.startswith("backend")}
+    assert mine <= allowed, sorted(mine - allowed)

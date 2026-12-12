@@ -48,7 +48,7 @@ Give the owner exactly this:
 ```
 Sprint SP-nn · <start> to <end> · review slots: <used>/<available>
 Goal: <one sentence>
-Release branch: release/SP-nn, cut from main when the first story starts
+Release branch: release/SP-nn, cut from dev at the merge of the sprint's last story
 
 | Story | Title | Tier | Size | Slots | Trust boundaries | Needs from the owner |
 | ...   |
@@ -66,7 +66,7 @@ Then stop. **The owner approves the sprint.** Approval in an earlier sprint does
 1. For each approved story: `set -Sheet Stories -Id <ID> -Column Status -Value "In sprint"`. The script refuses a story that is not Ready.
 2. Record the sprint in state.md §2.3: ID, dates, goal, stories, who approved and when.
 3. Log each transition in state.md §3.
-4. Note the sprint's release branch, `release/<sprint ID>`, in state.md §2.3. Do not cut or push it yet. It is cut from `main` when the first story starts, and pushed, with its draft pull request into `main`, only when the owner asks ([doc 09 §12.1](../../../docs/09-engineering-conventions.md#121-branches)).
+4. Note the sprint's release branch, `release/<sprint ID>`, in state.md §2.3. Do not cut or push it yet. The sprint's stories merge into `dev`. The release branch is cut from `dev` at the merge of the sprint's last story, and pushed, with its pull request into `main`, only when the owner asks ([doc 09 §12.1](../../../docs/09-engineering-conventions.md#121-branches)).
 
 There is no Sprints sheet yet. Story DL-08 covers it. Until then state.md §2.3 is the record of a sprint.
 
@@ -79,7 +79,7 @@ There is no Sprints sheet yet. Story DL-08 covers it. Until then state.md §2.3 
 
 1. Every story is Done, or goes back to Draft with a note. Nothing is carried over silently.
 2. Summarise: planned, done, returned; human touches per story; checks that failed first time. Hand the figures to dl-observe.
-3. The release branch now holds the sprint's Done stories. Its pull request into `main` is the sprint's release. Hand it to [dl-ship](../dl-ship/SKILL.md). The owner makes that merge or asks for it.
+3. The sprint's Done stories are merged into `dev`. Cut the release branch from `dev` at the merge of the last one, when the owner asks. Its pull request into `main` is the sprint's release. Hand it to [dl-ship](../dl-ship/SKILL.md). The owner makes that merge or asks for it.
 4. Mark the sprint Closed in state.md §2.3.
 
 ## Stop and ask when

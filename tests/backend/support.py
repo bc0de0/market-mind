@@ -20,6 +20,8 @@ from fastapi.testclient import TestClient
 NOW = datetime(2026, 12, 1, 12, 0, tzinfo=UTC)
 NOW_TEXT = "2026-12-01T12:00:00Z"
 LOCAL = ("127.0.0.1", 50000)
+FIXED_REQUEST_ID = "req-fixture-0001"
+LOCAL_URL = "http://127.0.0.1:8000"  # ST-015: the Host a local caller names
 NO_AS_OF = ("/v1/health", "/v1/reference")
 
 SAMPLE_IDS = {
@@ -59,9 +61,14 @@ def frozen_clock() -> datetime:
     return NOW
 
 
+def fixed_request_id() -> str:
+    """Return the one request ID of the shared test app (ST-015)."""
+    return FIXED_REQUEST_ID
+
+
 def local_client(app: FastAPI, *, raise_errors: bool = True) -> TestClient:
-    """Return a client that calls the app from this machine."""
-    return TestClient(app, client=LOCAL, raise_server_exceptions=raise_errors)
+    """Return a client that calls the app from this machine, addressed as this machine."""
+    return TestClient(app, base_url=LOCAL_URL, client=LOCAL, raise_server_exceptions=raise_errors)
 
 
 def reply(response: httpx2.Response) -> Reply:

@@ -28,7 +28,7 @@ def list_outcomes(ctx: Ctx, query: Annotated[OutcomeQuery, Query()]) -> View:
     """
     as_of = known_at(query.as_of, ctx)
     registered(query.horizon, ctx)
-    rows = record_service.list_outcomes(ctx.records, as_of, query.filters())
+    rows = record_service.list_outcomes(ctx.stores, as_of, query.filters())
     return ok_page(rows, query, as_of)
 
 
@@ -40,11 +40,11 @@ def get_record(ctx: Ctx, query: Annotated[RecordQuery, Query()]) -> View:
     """
     as_of = known_at(query.as_of, ctx)
     registered(query.horizon, ctx)
-    return ok(record_service.record(ctx.records, as_of, query.filters()), as_of)
+    return ok(record_service.record(ctx.stores, as_of, query.filters()), as_of)
 
 
 @router.get("/evidence-pack", response_model=EvidencePackResponse, summary="Get the evidence pack")
 def get_evidence_pack(ctx: Ctx, query: Annotated[AsOfQuery, Query()]) -> View:
     """What is claimed, the path to call to check each claim, and what is not claimed (INV-026)."""
     as_of = known_at(query.as_of, ctx)
-    return ok(record_service.evidence_pack(ctx.records, as_of), as_of)
+    return ok(record_service.evidence_pack(ctx.stores, as_of), as_of)

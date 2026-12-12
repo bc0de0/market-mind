@@ -235,6 +235,8 @@ What the owner decided and what a session added:
 | 2026-12-08 | A generated file cannot carry the hash of the commit that holds it, and a date makes it differ on every run. | A generated file is a function of the tree and nothing else. Freshness is proved by building it again and comparing. |
 | 2026-12-08 | CI does not run on a pull request from a fork until the run is approved. The pull request shows no checks, not failed ones. | Read the diff first. Approve the run only if it changes no workflow, script or dependency. Merge on green, pinned to the head that was read. |
 | 2026-12-08 | A contributor's pull request and an unpushed branch defined the same IDs and the same prompt number. | Merge the pull request that is already open first. Then move the unpushed work onto the new `main`, renumber it, and build the maps again. |
+| 2026-12-10 | One commit per file breaks the map check: the hook sees only the staged file, but the working maps hold every change. | For each file: `git add` it, `git stash push --keep-index`, rebuild the maps, `git add .claude/map/`, commit, `git stash pop`. Reset the maps (`git checkout -- .claude/map/`) before the first file. |
+| 2026-12-10 | A pull request into `dev` does not close its issue while `main` is the default branch. | Close the issue by hand after the merge, naming the pull request and merge commit. |
 
 ### 2.4 How the owner likes to work
 

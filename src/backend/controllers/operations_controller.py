@@ -26,7 +26,7 @@ router = APIRouter(prefix="/v1", tags=["Operations"])
 def list_runs(ctx: Ctx, query: Annotated[RunQuery, Query()]) -> View:
     """The run log, newest first. A late, missed or failed run is a record (E-74)."""
     as_of = known_at(query.as_of, ctx)
-    rows = operations_service.list_runs(ctx.records, as_of, query.filters())
+    rows = operations_service.list_runs(ctx.stores, as_of, query.filters())
     return ok_page(rows, query, as_of)
 
 
@@ -40,14 +40,14 @@ def get_run(
 ) -> View:
     """One run: its pipeline, the time it was for, how it ended, and its code version."""
     as_of = known_at(query.as_of, ctx)
-    return ok(operations_service.get_run(ctx.records, as_of, run_id), as_of)
+    return ok(operations_service.get_run(ctx.stores, as_of, run_id), as_of)
 
 
 @router.get("/alerts", response_model=AlertList, summary="List alerts", responses=LIST_REFUSALS)
 def list_alerts(ctx: Ctx, query: Annotated[AlertQuery, Query()]) -> View:
     """The alerts raised by `as_of`, newest first, and where each stood then."""
     as_of = known_at(query.as_of, ctx)
-    rows = operations_service.list_alerts(ctx.records, as_of, query.filters())
+    rows = operations_service.list_alerts(ctx.stores, as_of, query.filters())
     return ok_page(rows, query, as_of)
 
 
@@ -64,7 +64,7 @@ def get_alert(
 ) -> View:
     """One alert and every step a named disposer took on it by `as_of` (G-3)."""
     as_of = known_at(query.as_of, ctx)
-    return ok(operations_service.get_alert(ctx.records, as_of, alert_id), as_of)
+    return ok(operations_service.get_alert(ctx.stores, as_of, alert_id), as_of)
 
 
 @router.get(
@@ -76,4 +76,4 @@ def get_alert(
 def get_digest(ctx: Ctx, query: Annotated[AsOfQuery, Query()]) -> View:
     """Runs by status, the runs not on time, and the alerts still open: what needs a person."""
     as_of = known_at(query.as_of, ctx)
-    return ok(operations_service.digest(ctx.records, as_of), as_of)
+    return ok(operations_service.digest(ctx.stores, as_of), as_of)

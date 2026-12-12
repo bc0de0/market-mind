@@ -1,6 +1,6 @@
 [project]
 name = "mm-generation"
-version = "0.0.0"
+version = "0.3.0"
 description = "The generation package: collectors, ingestion, features, training, scoring and drafting."
 requires-python = ">=3.12"
 dependencies = ["mm-returns"]

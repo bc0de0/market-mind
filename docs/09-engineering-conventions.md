@@ -1,6 +1,6 @@
 # 09 · Engineering conventions
 
-Status: Accepted under [ADR-0010](adr/0010-delivery-loop-and-storyboard.md) (D11). The ground rules of §1.1 are decided by the owner (D12). · Last updated: 2026-12-09 · Depends on: [01](01-epistemics.md)–[08](08-delivery-loop.md)
+Status: Accepted under [ADR-0010](adr/0010-delivery-loop-and-storyboard.md) (D11). The ground rules of §1.1 are decided by the owner (D12). · Last updated: 2026-12-10 · Depends on: [01](01-epistemics.md)–[08](08-delivery-loop.md)
 
 The rules for writing code, tests and docs in this repository. Each rule names what it protects and what checks it.
 
@@ -46,8 +46,8 @@ The tables show which rules carry each one. The last column says what a session 
 |---|---|---|---|
 | 1 | The main branch is the production branch | E-105 | – |
 | 2 | The main branch is protected. No direct commits to main. | E-106 | The host settings that enforce it (Q-17) |
-| 3 | Branching and commit rules for developers and contributors | E-100 to E-102; §12.1 | The names, bases and targets in §12.1 (Q-16) |
-| 4 | When a new branch is created on the remote, raising a pull request is compulsory | E-107 | "In the same sitting; a draft will do" |
+| 3 | Branching and commit rules for developers and contributors | E-100 to E-102; §12.1 | The bases of release and bug branches in §12.1 (Q-16). `dev` as the target of pull requests is the owner's (prompt #52). |
+| 4 | When a new branch is created on the remote, raising a pull request is compulsory | E-107 | "In the same sitting; a draft will do". `main` and `dev` take pull requests and have none of their own (Q-16). |
 | 5 | Always log and maintain merge history | E-102, E-109 | Read as: merge commits only, and pushed history is never rewritten |
 | 6 | Always have feature, release and bug branches | E-101; §12.1 | The prefixes `feature/`, `bugfix/` and `release/`; one release branch per sprint (Q-16) |
 | 7 | Link pull requests to issues | E-108 | The issue carries the link. The storyboard stays the record. |
@@ -60,7 +60,7 @@ The tables show which rules carry each one. The last column says what a session 
 | E-02 | Evaluation never imports generation. Generation imports nothing from evaluation except the returns library. | INV-024 | Import check (BL-101) |
 | E-03 | The two sides meet only in the database, under separate roles. They share no helper module besides the returns library. | INV-024; doc 05 §4 | Import check; review |
 | E-04 | A pipeline is one command. It takes `as_of`, is safe to rerun, and a rerun writes nothing new. | Doc 05 §2.1; ADR-0004 | Rerun test per pipeline |
-| E-05 | Schema changes are numbered migration files. Prompts and output schemas for LLM steps are versioned files, not strings spread through code. | INV-025 | Review |
+| E-05 | Schema changes are numbered migration files. Prompts and output schemas for LLM steps are versioned files, not strings spread through code. | INV-025 | Migration tests (ADR-0019 D4); review |
 | E-06 | No code path writes an approval, a stage change, a disposition or a rule version, except the gate command run by a named Actor. | INV-027; doc 06 §4 | Role tests (BL-105, BL-115, BL-202, BL-310) |
 | E-07 | Convention over configuration. There is one layout, one naming scheme, and one command each to run a pipeline, the tests and the checks. A setting is added only when no convention can serve. A threshold, limit or cap is neither: it is a rule version (E-73). | Owner, coding 2 | Review |
 | E-08 | Code crosses a boundary only through a declared interface: between packages, between pipeline steps, to the database, to an LLM and to an outside source. The caller depends on the interface, never on what sits behind it. | Owner, coding 5; INV-024 | Import check (BL-101); type check |
@@ -96,9 +96,9 @@ The tables show which rules carry each one. The last column says what a session 
 
 | ID | Rule | From | Checked by |
 |---|---|---|---|
-| E-30 | Record tables are insert-only. No update, delete or truncate on them, in code or in a migration. A correction is a new record that supersedes. | INV-010, INV-021 | Insert-only test (BL-102, BL-201) |
+| E-30 | Record tables are insert-only. No update, delete or truncate on them, in code or in a migration. A correction is a new record that supersedes. | INV-010, INV-021 | Insert-only test (BL-102, BL-201); migration tests (ADR-0019 D4) |
 | E-31 | Append-only is enforced by database permissions per role, not by convention. | Doc 05 §4; ADR-0003 | Insert-only test |
-| E-32 | A migration adds. It never rewrites or drops recorded data. | INV-021 | Review; High tier |
+| E-32 | A migration adds. It never rewrites or drops recorded data. A migration merged into `dev` is never changed. | INV-021 | Migration tests (ADR-0019 D4); review; High tier |
 | E-33 | Every read of observations, universes, features or labels passes `as_of` and returns only rows with `knowable_at <= as_of`. | INV-010 | Leak test (BL-104) |
 | E-34 | Instruments are joined on internal IDs, never on tickers. | PRIM-004; INV-011 | ID map test (BL-103) |
 | E-35 | A universe is built as of a date and includes names that later delisted. | INV-011 | Universe test (BL-110) |
@@ -137,12 +137,14 @@ The tables show which rules carry each one. The last column says what a session 
 
 ## 8. Tests
 
+Tests sit by kind ([ADR-0019](adr/0019-ci-categories-and-supply-chain.md) D2). `tests/integration/`, `tests/data_validation/` and `tests/supply_chain/` each run in a hook of their own. Every other test, in the packages and under `tests/`, is a unit test.
+
 | ID | Rule | From | Checked by |
 |---|---|---|---|
 | E-60 | Acceptance tests are written from the story's Given / When / Then lines, before the code, by a session that does not write the code. | Doc 08 §6 | Review |
 | E-61 | One test per acceptance line. The test fails if the behaviour is removed. | Doc 06 §4 | Independent review |
 | E-62 | The invariant tests (leak, insert-only, import, cutoff, boundary) are never weakened, skipped or deleted to get a pass. Changing one is a High-tier change. | Doc 08 §5 | Review; High tier |
-| E-63 | Tests are deterministic: no network, no real clock, no unseeded randomness, no dependence on order. | INV-025 | CI |
+| E-63 | Tests are deterministic: no network, no real clock, no unseeded randomness, no dependence on order. An integration test may start a process and talk to it on 127.0.0.1, and to nothing else. | INV-025; ADR-0019 D6 | CI |
 | E-64 | Fixtures are synthetic or public. No licensed data enters the repository. | RB-6; ADR-0007 | Secret and data scan |
 | E-65 | A bug fix starts with a test that fails because of the bug. | Doc 06 §4 | Review |
 | E-66 | A check that did not run is reported as "not run", never as a pass. | Doc 08 §5 | Validation report |
@@ -167,7 +169,7 @@ The tables show which rules carry each one. The last column says what a session 
 | ID | Rule | From | Checked by |
 |---|---|---|---|
 | E-80 | A new dependency, service or tool starts as a Proposed ADR. No sign-up, data pull or spend before it is accepted. | ADR-0005, ADR-0006 | Review |
-| E-81 | Versions are pinned in the lock file. An upgrade is its own change. | INV-025 | CI build |
+| E-81 | Versions are pinned in the lock file. An upgrade is its own change. CI pins its actions to a commit, its images to a digest and uv to a version. A locked package with a known vulnerability fails CI. | INV-025; ADR-0013; ADR-0019 D3 | Lock check, dependency audit and action-pin test (ADR-0019 D3) |
 | E-82 | A tool that schedules, displays or mirrors is a carrier. It never becomes the only place a fact lives. | Doc 02 §5 | Review |
 
 ## 11. Docs
@@ -188,49 +190,51 @@ The docs check is `.claude/skills/dl-validate/scripts/check_docs.py`. It verifie
 
 ## 12. Git
 
-The owner set the git ground rules on 2026-12-07 (§1.1). §12.1 is the branch model. §12.2 is the rules. [CONTRIBUTING.md](../CONTRIBUTING.md) tells contributors the same thing.
+The owner set the git ground rules on 2026-12-07 (§1.1). On 2026-12-10 the owner added a long-lived `dev` branch, distinct from `main`, where pull requests are merged and CI runs (prompt #52). §12.1 is the branch model. §12.2 is the rules. [CONTRIBUTING.md](../CONTRIBUTING.md) tells contributors the same thing.
 
 ### 12.1 Branches
 
 ```mermaid
 flowchart LR
     M[main<br/>production, protected]
-    R[release/SP-nn<br/>one sprint]
+    D[dev<br/>integration]
     F[feature/ID-name<br/>bugfix/ID-name]
-    N[feature/ID-name<br/>bugfix/ID-name<br/>outside a sprint]
-    M -->|cut| R
-    R -->|cut| F
-    F -->|pull request| R
+    R[release/SP-nn<br/>one sprint]
+    M -->|cut once| D
+    D -->|cut| F
+    F -->|pull request| D
+    D -->|cut| R
     R -->|pull request| M
-    M -->|cut| N
-    N -->|pull request| M
+    M -->|pull request, after a release| D
 ```
 
 | Kind | Name | Cut from | Pull request into | Holds |
 |---|---|---|---|---|
 | Production | `main` | – | – | What is released. Protected. |
-| Release | `release/<sprint ID>`, such as `release/SP-01` | `main` | `main` | The finished stories of one sprint, on their way to production together |
-| Feature | `feature/<ID>-<short-name>`, such as `feature/ST-104-as-of-reads` | The sprint's release branch. `main` for work outside a sprint. | The branch it was cut from | New work: one story, or one change to docs or the harness |
-| Bug | `bugfix/<ID>-<short-name>` | The branch that has the defect | The branch it was cut from | One fix |
+| Integration | `dev` | `main`, once, on 2026-12-10 | – | Every merged feature and fix that is not yet released. CI is to run on it; the workflow does not target it yet. |
+| Release | `release/<sprint ID>`, such as `release/SP-01` | `dev` | `main` | The finished stories of one sprint, on their way to production together |
+| Feature | `feature/<ID>-<short-name>`, such as `feature/ST-104-as-of-reads` | `dev` | `dev` | New work: one story, or one change to docs or the harness |
+| Bug | `bugfix/<ID>-<short-name>` | `dev`. An open release branch, if the defect is only there. | The branch it was cut from | One fix |
 
 - `<ID>` is the story ID. Work with no story uses its issue number: `bugfix/12-broken-link`.
-- A release branch is cut when the first story of its sprint starts.
-- After a fix is merged into `main`, `main` is merged into each open release branch, so the release carries the fix.
+- `main` and `dev` are the two long-lived branches. Neither is deleted, and nobody commits on either directly. Each changes only when a pull request is merged.
+- A release branch is cut from `dev` at the merge of its sprint's last story. Work merged into `dev` after that waits for the next release.
+- After a release is merged into `main`, `main` is merged into `dev` by a pull request, so `dev` carries the release and any fix made on the release branch.
 - A contributor without write access uses the same names on a fork and opens the pull request from there.
-- The three kinds and the protected `main` are the owner's rules. The names, bases and targets in this table are a session's proposal (Q-16).
+- The three kinds and the protected `main` are the owner's rules (2026-12-07). So is `dev` as the branch where pull requests are merged and CI runs (2026-12-10, prompt #52). The base of a release or bug branch, the merge back after a release, and the reading that "pull requests" means those of feature and bug branches are a session's proposal (Q-16).
 
 ### 12.2 Rules
 
 | ID | Rule | From | Checked by |
 |---|---|---|---|
 | E-100 | Commit subjects are imperative and start with a prefix: `docs`, `feat`, `fix`, `test`, `chore` or `adr`. One commit has one purpose. A code commit names its story. A merge commit keeps the subject the host writes. | Owner, git 3; CONTRIBUTING.md | Review |
-| E-101 | A branch is one of three kinds, `feature/`, `bugfix/` or `release/`, named as in §12.1. One story is one feature or bugfix branch and one pull request. A doc change is one commit per document. | Owner, git 3 and 6; doc 08 §2 | Review |
+| E-101 | A work branch is one of three kinds, `feature/`, `bugfix/` or `release/`, named as in §12.1. The only other branches are the long-lived `main` and `dev`. One story is one feature or bugfix branch and one pull request into `dev`. A doc change is one commit per document. | Owner, git 3 and 6; prompt #52; doc 08 §2 | Review |
 | E-102 | Pushed history is never rewritten. No branch on the remote is force-pushed. Hooks are never skipped. | Owner, git 5 | Host branch protection; review |
 | E-103 | Never commit `.env`, a secret, licensed data, or a model artefact trained on it. The storyboard CSV files are the record and are committed. The workbook `storyboard.xlsx` is committed as a stale-able snapshot only, by the owner's choice (prompt #32); no other workbook is. | RB-6; ADR-0010 | Ignore rules; secret and data scan |
 | E-104 | A session commits, pushes, opens a pull request or an issue, and merges only when the owner asks. | Doc 08 §1 | – |
 | E-105 | `main` is the production branch. What is on `main` is what is released, so a merge into `main` is a release. | Owner, git 1 | Review |
 | E-106 | `main` is protected. Nobody commits or pushes to it directly: not the owner, not a maintainer, not a session. It changes only when a pull request is merged, with its checks passed and the review its tier needs done (doc 08 §5). | Owner, git 2 | Host branch protection |
-| E-107 | A branch pushed to the remote has a pull request, opened in the same sitting. A draft will do. A remote branch with no pull request is given one or removed. | Owner, git 4 | Review |
+| E-107 | A work branch pushed to the remote has a pull request, opened in the same sitting. A draft will do. A remote branch with no pull request is given one or removed. `main` and `dev` take pull requests and have none of their own. | Owner, git 4; prompt #52 | Review |
 | E-108 | Every pull request links an issue. A story's issue names the story ID. The issue carries the link; the storyboard stays the record of the story (E-82). | Owner, git 7; ADR-0010 | The pull request template; review |
 | E-109 | A pull request is merged with a merge commit. No squash, no rebase and no fast-forward. `git log --merges` on `main` is then the history of what was released, and each merge names its pull request. | Owner, git 5 | Host merge settings |
 

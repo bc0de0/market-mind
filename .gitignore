@@ -40,3 +40,6 @@ node_modules/
 # Data and logs (never commit licensed vendor data)
 data/
 *.log
+
+# Coverage data written by the unit hook (ADR-0020 D7)
+.coverage

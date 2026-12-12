@@ -10,12 +10,14 @@ paths:
 
 A summary of [doc 09 §8](../../docs/09-engineering-conventions.md#8-tests). If this file and the doc disagree, the doc is right. Fix this file.
 
+Tests sit by kind (ADR-0019 D2). `tests/integration/`, `tests/data_validation/` and `tests/supply_chain/` each have their own hook. Every other test is a unit test.
+
 | Rule | ID |
 |---|---|
 | Acceptance tests come from the story's Given / When / Then lines. They are written before the code, by a session that does not write the code. | E-60 |
 | One test per acceptance line. The test fails if the behaviour is removed. | E-61 |
 | The invariant tests (leak, insert-only, import, cutoff, boundary) are never weakened, skipped or deleted to get a pass. Changing one is High tier. | E-62 |
-| Tests are deterministic: no network, no real clock, no unseeded randomness, no dependence on order | E-63 |
+| Tests are deterministic: no network, no real clock, no unseeded randomness, no dependence on order. An integration test may talk to a process it started on 127.0.0.1, and to nothing else. | E-63 |
 | Fixtures are synthetic or public. No licensed data enters the repository. | E-64 |
 | A bug fix starts with a test that fails because of the bug | E-65 |
 | A check that did not run is reported as "not run", never as a pass | E-66 |

@@ -1,5 +1,6 @@
-"""The layout, the one command and the CI wiring hold (ST-101, criteria 7, 8 and 9)."""
+"""The layout, the one command and the CI wiring hold (ST-101, criteria 7, 8 and 9; ADR-0019)."""
 
+import re
 from pathlib import Path
 
 import pytest
@@ -11,6 +12,11 @@ REQUIRED_HOOKS = (
     "mypy",
     "import-linter",
     "pytest",
+    "pytest-integration",
+    "pytest-data",
+    "lock-check",
+    "dependency-audit",
+    "pytest-supply-chain",
     "gitleaks-staged",
     "gitleaks-history",
     "docs-check",
@@ -39,6 +45,15 @@ def test_ci_runs_the_one_command_and_skips_nothing(repo_root: Path) -> None:
     assert ONE_COMMAND in workflow
     assert "SKIP" not in workflow
     assert "--no-verify" not in workflow
+
+
+@pytest.mark.parametrize("event", ["pull_request", "push"])
+def test_ci_runs_on_dev(repo_root: Path, event: str) -> None:
+    """Pull requests into dev, and pushes to it, run the checks (prompt #52; doc 09 §12.1)."""
+    workflow = (repo_root / ".github" / "workflows" / "checks.yml").read_text()
+    branches = re.search(rf"^  {event}:\n    branches: \[(?P<list>[^\]]*)\]", workflow, re.M)
+    assert branches is not None, f"no branch list for {event}"
+    assert "dev" in [name.strip().strip("\"'") for name in branches["list"].split(",")]
 
 
 def test_contributing_names_the_one_command(repo_root: Path) -> None:

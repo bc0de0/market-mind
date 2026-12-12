@@ -83,7 +83,7 @@ Set by the owner on 2026-12-07 (prompt #16). They bind every session and every c
 |---|---|
 | Small units that do one thing, each with a unit test (E-18, E-67) | `main` is the production branch (E-105) |
 | Convention over configuration (E-07) | `main` is protected. Never commit or push to it. (E-106) |
-| Secrets live in `.env` and the vault only, and are never displayed (E-75, E-76) | A branch is `feature/`, `bugfix/` or `release/` (E-101) |
+| Secrets live in `.env` and the vault only, and are never displayed (E-75, E-76) | A branch is `feature/`, `bugfix/` or `release/`. Work merges into `dev`. (E-101) |
 | Lint, format and docstrings are clean before a commit (E-12, E-19) | A pushed branch gets a pull request at once (E-107) |
 | Cross a boundary only through an interface and a schema (E-08, E-09) | Merge commits only. Never rewrite pushed history. (E-102, E-109) |
 | Shift left: check early, locally, before CI (E-68, E-69) | Every pull request links an issue (E-108) |

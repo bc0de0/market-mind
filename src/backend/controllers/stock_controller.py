@@ -43,7 +43,7 @@ def list_instruments(ctx: Ctx, query: Annotated[InstrumentQuery, Query()]) -> Vi
     ticker finds the instrument that carried it then.
     """
     as_of = known_at(query.as_of, ctx)
-    rows = stock_service.list_instruments(ctx.records, as_of, query.filters())
+    rows = stock_service.list_instruments(ctx.stores, as_of, query.filters())
     return ok_page(rows, query, as_of)
 
 
@@ -58,7 +58,7 @@ def get_instrument(
 ) -> View:
     """One instrument as it stood at `as_of`: its tickers over time and its latest price."""
     as_of = known_at(query.as_of, ctx)
-    return ok(stock_service.get_instrument(ctx.records, as_of, instrument_id), as_of)
+    return ok(stock_service.get_instrument(ctx.stores, as_of, instrument_id), as_of)
 
 
 @router.get(
@@ -77,7 +77,7 @@ def list_prices(
     """
     as_of = known_at(query.as_of, ctx)
     between = (query.from_, query.to)
-    rows = stock_service.list_prices(ctx.records, as_of, instrument_id, between)
+    rows = stock_service.list_prices(ctx.stores, as_of, instrument_id, between)
     return ok_page(rows, query, as_of)
 
 
@@ -95,5 +95,5 @@ def list_fundamentals(
     Each figure names the document and span it came from (INV-023).
     """
     as_of = known_at(query.as_of, ctx)
-    rows = stock_service.list_fundamentals(ctx.records, as_of, instrument_id, query.field)
+    rows = stock_service.list_fundamentals(ctx.stores, as_of, instrument_id, query.field)
     return ok_page(rows, query, as_of)

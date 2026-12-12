@@ -50,11 +50,11 @@ flowchart LR
 
 | Exists today | Not yet |
 |---|---|
-| Founding docs 01 to 10 and seventeen decision records | Application code behind the mocked surface |
+| Founding docs 01 to 10 and twenty-one decision records | Application code behind the mocked surface |
 | A storyboard of user needs, epics and stories | Any data pull, vendor sign-up or model spend |
 | A harness of rules and skills for AI coding sessions | Any release outside the project |
 
-Ten decision records are accepted and seven are proposals; the table below gives each status. The decisions waiting for the owner are listed in [open questions](docs/open-questions.md).
+Ten decision records are accepted and eleven are proposals; the table below gives each status. The decisions waiting for the owner are listed in [open questions](docs/open-questions.md).
 
 ## Core ideas
 
@@ -123,6 +123,9 @@ flowchart LR
 | [0016](docs/adr/0016-generated-object-maps.md) | Three generated object maps that a session reads first; the prompt log leaves CLAUDE.md; amends ADR-0010 D8 | Accepted |
 | [0017](docs/adr/0017-api-surface-first.md) | The API surface comes first, on mock data; adds `src/` to the layout of ADR-0012 | Proposed |
 | [0018](docs/adr/0018-fastapi-for-the-api-surface.md) | FastAPI, Pydantic and uvicorn for the API surface; Swagger documentation and an actuator | Proposed |
+| [0019](docs/adr/0019-ci-categories-and-supply-chain.md) | CI checks in seven categories: static, unit, integration, data, supply chain, secrets, docs; `uv audit` | Proposed |
+| [0020](docs/adr/0020-backend-hardening-and-coverage.md) | Harden the API surface (TB-6, logs, limits, store interfaces, contract lock); a coverage floor with pytest-cov | Proposed |
+| [0021](docs/adr/0021-versioning.md) | Semantic Versioning 0.x for releases; the commit SHA as the code version of a run | Proposed |
 
 ## How we work
 
@@ -137,7 +140,7 @@ A user's need moves through seven stages: intake, backlog, sprint, code, validat
 | [CLAUDE.md](CLAUDE.md) | Standing rules for those sessions |
 | [.claude/prompt-log.md](.claude/prompt-log.md) | The log of every prompt the owner gave |
 
-`main` is the production branch and is protected. Every change arrives on a `feature/`, `bugfix/` or `release/` branch, through a pull request that links an issue, and is merged with a merge commit. The ground rules for code and for git are in [doc 09](docs/09-engineering-conventions.md#11-the-owners-ground-rules) and [CONTRIBUTING.md](CONTRIBUTING.md#ground-rules).
+`main` is the production branch and is protected. Work arrives on a `feature/` or `bugfix/` branch, through a pull request into `dev` that links an issue, and is merged with a merge commit. `dev` reaches `main` through a `release/` branch. The ground rules for code and for git are in [doc 09](docs/09-engineering-conventions.md#11-the-owners-ground-rules) and [CONTRIBUTING.md](CONTRIBUTING.md#ground-rules).
 
 ## Repository layout
 

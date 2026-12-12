@@ -1,12 +1,12 @@
 """Health and the value sets of the surface (doc 10, paths 1 and 2).
 
 These two answers do not depend on a time, so they take no as_of. The horizons
-are read from the records, because the registered set is not a constant in code
+are read from the stores, because the registered set is not a constant in code
 (E-73, INV-013).
 """
 
 from backend.core import vocabulary
-from backend.models.records import Records
+from backend.models.stores import Stores
 from backend.services.views import View
 
 
@@ -15,12 +15,12 @@ def health() -> View:
     return {"status": "ok", "surface_version": vocabulary.SURFACE_VERSION, "mock": True}
 
 
-def reference(records: Records) -> View:
+def reference(stores: Stores) -> View:
     """Return every closed value set a caller may send or receive."""
     return {
         "surface_version": vocabulary.SURFACE_VERSION,
         "markets": list(vocabulary.MARKETS),
-        "horizons": list(records.horizons),
+        "horizons": list(stores.registry.horizons()),
         "directions": list(vocabulary.DIRECTIONS),
         "tracks": list(vocabulary.TRACKS),
         "recommendation_states": list(vocabulary.RECOMMENDATION_STATES),

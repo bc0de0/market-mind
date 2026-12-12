@@ -5,6 +5,7 @@ from datetime import datetime
 from http import HTTPStatus
 from typing import Any
 
+from backend.core.request_context import current_request_id
 from backend.core.vocabulary import NOTICE, SURFACE_VERSION
 from backend.models.schemas_base import ErrorResponse, PageQuery
 from backend.services.views import Json, View, iso
@@ -14,6 +15,8 @@ REFUSAL_TEXT: dict[HTTPStatus, str] = {
     HTTPStatus.UNAUTHORIZED: "`actor_required`: no `X-Actor-Id` header.",
     HTTPStatus.FORBIDDEN: (
         "`caller_not_local`: the caller is not on this machine (RB-1). "
+        "`host_not_allowed`: the request names another host. "
+        "`origin_not_allowed`: a write sent by a page of another site. "
         "`actor_not_permitted`, on a gate: the actor is unknown, not active, or holds "
         "another role."
     ),
@@ -54,9 +57,13 @@ GATE_REFUSALS = refusals(
 
 
 def meta(as_of: datetime | None) -> View:
-    """Return the part every response carries: the time asked, the mock mark and the notice."""
+    """Return the part every response carries: the time asked, the mock mark and the notice.
+
+    It also carries the ID of the request being answered (ADR-0020 D2).
+    """
     return {
         "as_of": iso(as_of),
+        "request_id": current_request_id(),
         "mock": True,
         "surface_version": SURFACE_VERSION,
         "notice": NOTICE,  # RB-5: every surface says that AI is used and how

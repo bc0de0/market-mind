@@ -52,6 +52,24 @@ class NotLocalError(SurfaceError):
         super().__init__("caller_not_local", "This surface answers callers on this machine only.")
 
 
+class HostNotAllowedError(SurfaceError):
+    """The request names a host other than this machine: a web page rebound to it (TB-6)."""
+
+    def __init__(self) -> None:
+        """Refuse without echoing the host."""
+        super().__init__(
+            "host_not_allowed", "Address this surface as 127.0.0.1, localhost or [::1]."
+        )
+
+
+class OriginNotAllowedError(SurfaceError):
+    """A request sent by a web page of another site (TB-6)."""
+
+    def __init__(self) -> None:
+        """Refuse without echoing the origin."""
+        super().__init__("origin_not_allowed", "This surface takes no request from another site.")
+
+
 class NotFoundError(SurfaceError):
     """No such path, or no such record at the time asked."""
 

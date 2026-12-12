@@ -67,6 +67,13 @@ class Probe(Schema):
     status: HealthStatus
 
 
+class ProbeDown(Schema):
+    """A readiness answer when a store cannot answer (ADR-0020 D5)."""
+
+    status: HealthStatus = Field(description="Always DOWN.")
+    down: list[str] = Field(description="The stores that cannot answer.", examples=[["ledger"]])
+
+
 class AppInfo(Schema):
     """The surface's name and version."""
 
@@ -95,12 +102,18 @@ class Mapping(Schema):
 
 
 class RouteCount(Schema):
-    """How many requests of one method, route and status were answered."""
+    """How many requests of one method, route and status were answered, and how fast."""
 
     method: str
     route: str = Field(description="The route template, or `<unmatched>` for an unknown path.")
     status: int
     count: int
+    total_ms: int = Field(description="The time taken by all of them, in whole milliseconds.")
+    buckets: dict[str, int] = Field(
+        description="Cumulative counts of those answered within 5, 10, 25, 50, 100, 250, 500 "
+        "and 1000 milliseconds, and `inf` for all.",
+        examples=[{"5": 3, "10": 4, "25": 4, "inf": 4}],
+    )
 
 
 class Metrics(Schema):
@@ -140,9 +153,16 @@ class HealthReportResponse(Schema):
 
 
 class ProbeResponse(Schema):
-    """A liveness or readiness answer."""
+    """A liveness answer."""
 
     data: Probe
+    meta: Meta
+
+
+class ReadinessResponse(Schema):
+    """A readiness answer: UP, or DOWN with the stores that cannot answer."""
+
+    data: Probe | ProbeDown
     meta: Meta
 
 

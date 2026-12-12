@@ -8,7 +8,7 @@ from backend.main import create_app
 from backend.models.records import Records
 from backend.repositories.mock_store import build_records
 
-from .support import frozen_clock, local_client
+from .support import fixed_request_id, frozen_clock, local_client
 
 
 @pytest.fixture(scope="session")
@@ -19,8 +19,11 @@ def records() -> Records:
 
 @pytest.fixture(scope="session")
 def app(records: Records) -> FastAPI:
-    """Return the surface over the mock records, with the clock frozen at 2026-12-01 12:00Z."""
-    return create_app(records, frozen_clock)
+    """Return the surface over the mock records, with the clock frozen at 2026-12-01 12:00Z.
+
+    Every request gets the same ID, so two answers to the same read are equal (E-63).
+    """
+    return create_app(records, frozen_clock, request_ids=fixed_request_id)
 
 
 @pytest.fixture(scope="session")

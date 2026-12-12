@@ -10,7 +10,7 @@ from typing import Annotated, ClassVar
 
 from pydantic import AwareDatetime, BaseModel, BeforeValidator, ConfigDict, Field
 
-from backend.core.vocabulary import ErrorCode
+from backend.core.vocabulary import SURFACE_VERSION, ErrorCode
 
 Timestamp = Annotated[
     str,
@@ -110,8 +110,15 @@ class Meta(Schema):
     as_of: Timestamp | None = Field(
         description="The time asked about, in UTC. Null where a path takes no as_of."
     )
+    request_id: str | None = Field(
+        description="The ID of this request, also in the X-Request-Id header. Quote it when "
+        "you report a fault.",
+        examples=["9f1c2b7e4a5d4e0c8b3a6f2d1e0c9b8a"],
+    )
     mock: bool = Field(description="Always true today: every record is made up.")
-    surface_version: str = Field(description="The version of this contract.", examples=["0.2.0"])
+    surface_version: str = Field(
+        description="The version of this contract.", examples=[SURFACE_VERSION]
+    )
     notice: str = Field(
         description="How AI is used, that this is paper only, and that the data is mock (RB-5)."
     )

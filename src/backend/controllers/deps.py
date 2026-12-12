@@ -15,8 +15,8 @@ from fastapi import Depends, Header, Query, Request
 from backend.core.clock import Clock
 from backend.core.errors import ActorRequiredError, InvalidError
 from backend.core.metrics import RequestCounter
-from backend.models.records import Records
 from backend.models.schemas_base import NoQuery
+from backend.models.stores import Stores
 
 ACTOR_TEXT = (
     "The ID of the named actor making the request, such as `act-002`. It proves nothing "
@@ -26,9 +26,9 @@ ACTOR_TEXT = (
 
 @dataclass(frozen=True, slots=True)
 class Context:
-    """What a route reads: the records, a clock read only at the edge (E-14), and counts."""
+    """What a route reads: the stores, a clock read only at the edge (E-14), and counts."""
 
-    records: Records
+    stores: Stores
     clock: Clock
     counter: RequestCounter
     started_at: datetime
@@ -37,7 +37,7 @@ class Context:
 def context(request: Request) -> Context:
     """Return what the app was built with."""
     state = request.app.state
-    return Context(state.records, state.clock, state.counter, state.started_at)
+    return Context(state.stores, state.clock, state.counter, state.started_at)
 
 
 def refuse_repeated_query(request: Request) -> None:
@@ -65,13 +65,13 @@ def known_at(as_of: datetime, ctx: Context) -> datetime:
 
 
 def registered(horizon: str | None, ctx: Context) -> None:
-    """Refuse a horizon that is not in the registered set the records hold (INV-013; E-73).
+    """Refuse a horizon that is not in the registered set the registry holds (INV-013; E-73).
 
     Raises:
         InvalidError: `invalid_parameter`, naming `horizon`.
     """
-    if horizon is not None and horizon not in ctx.records.horizons:
-        message = f"horizon must be one of: {', '.join(ctx.records.horizons)}."
+    if horizon is not None and horizon not in ctx.stores.registry.horizons():
+        message = f"horizon must be one of: {', '.join(ctx.stores.registry.horizons())}."
         raise InvalidError("invalid_parameter", message, "horizon")
 
 

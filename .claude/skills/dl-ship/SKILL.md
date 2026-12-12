@@ -15,20 +15,21 @@ Shipping moves code. It gives nothing new authority. In v0 the product is paper 
 
 ```mermaid
 flowchart LR
-    F[feature/ or bugfix/<br/>one story] -->|pull request,<br/>linked to an issue| R[release/SP-nn<br/>one sprint]
+    F[feature/ or bugfix/<br/>one story] -->|pull request,<br/>linked to an issue| D[dev<br/>integration]
+    D -->|cut at the sprint's<br/>last story| R[release/SP-nn<br/>one sprint]
     R -->|pull request,<br/>merge commit| M[main<br/>production]
-    N[feature/ or bugfix/<br/>outside a sprint] -->|pull request,<br/>linked to an issue| M
+    M -->|pull request,<br/>after a release| D
 ```
 
 | Rule | ID |
 |---|---|
-| Nobody commits or pushes to `main`. It changes only by a merged pull request. | E-106 |
-| A branch pushed to the remote gets a pull request in the same sitting. A draft will do. | E-107 |
+| Nobody commits or pushes to `main` or `dev`. Each changes only by a merged pull request. | E-106; doc 09 §12.1 |
+| A work branch pushed to the remote gets a pull request in the same sitting. A draft will do. | E-107 |
 | Every pull request links an issue. If there is none, open one first. | E-108 |
 | Merge with a merge commit: `gh pr merge --merge`. Never `--squash`, never `--rebase`. | E-109 |
 | Never rewrite pushed history. Never force-push. Never skip hooks. | E-102 |
 | A session merges only when the owner asks. The author of a change does not review it. | E-104; doc 08 §6 |
-| After a fix is merged into `main`, merge `main` into each open release branch. | Doc 09 §12.1 |
+| After a release is merged into `main`, merge `main` into `dev` by a pull request. | Doc 09 §12.1 |
 
 The code host enforces only part of this. State.md §2.8 says what is switched on. A push to `main` that the host would accept is still forbidden.
 
@@ -43,7 +44,7 @@ These are for deploying to where pipelines run. The git rules above hold today.
 | 3 | A deployment pipeline exists (DL-11) | Not built |
 | 4 | Budgets and cost caps are set (ST-005) | Open |
 
-Until these hold, the only "shipping" is merging pull requests into `main` on the public remote. Nothing is deployed. The rules for that are above and below.
+Until these hold, the only "shipping" is merging pull requests into `dev`, and release branches into `main`, on the public remote. Nothing is deployed. The rules for that are above and below.
 
 ## What a release is, and is not
 

@@ -21,7 +21,7 @@ Status: **Proposed** · Date: 2026-12-07 · In force from the owner's instructio
 
 | ID | Decision | State |
 |---|---|---|
-| D1 | The files in `storyboard/` are the record for intake, epics, stories, personas and lists. They are edited directly, by a pull request into `main` like any other file. | In force (prompt #31) |
+| D1 | The files in `storyboard/` are the record for intake, epics, stories, personas and lists. They are edited directly, by a pull request like any other file. | In force (prompt #31) |
 | D2 | `storyboard.xlsx` is optional and is never a source. By the owner's choice (prompt #32) it is committed as a snapshot, which can be stale. Nothing reads it to decide anything. The helper's `export` refuses to overwrite the CSV files unless told with `-ForceOverwrite`. | In force |
 | D3 | The docs check holds the guards (category `board`): every drop-down column holds a value from `lists.csv`; `Ready check` equals the rule of doc 08 §4; a story past Draft was Ready; the counts on an epic equal those of its stories. Each guard has been seen to fail on a planted fault. | In force |
 | D4 | Only the owner sets `Confirmed by owner` and `Owner rank`. A pull request that sets one is High tier and the owner makes or approves it. A session never sets either. | In force |

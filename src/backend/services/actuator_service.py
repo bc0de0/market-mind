@@ -11,7 +11,7 @@ from datetime import datetime
 
 from backend.core.metrics import RequestCount
 from backend.core.vocabulary import API_NAME, SURFACE_VERSION
-from backend.models.records import Records
+from backend.models.stores import Stores
 from backend.services.views import View, iso
 
 LINKS = (
@@ -61,9 +61,14 @@ def links() -> View:
     return {"links": dict(LINKS)}
 
 
-def is_ready(records: Records) -> bool:
-    """Say whether the surface has the records it needs to answer a read."""
-    return bool(records.instruments) and bool(records.horizons)
+def down(stores: Stores) -> list[str]:
+    """Return the names of the stores that cannot answer, in a fixed order."""
+    return [name for name, store in stores.each() if not store.ping()]
+
+
+def is_ready(stores: Stores) -> bool:
+    """Say whether every store can answer a read."""
+    return not down(stores)
 
 
 def status_of(ready: bool) -> str:
@@ -71,17 +76,28 @@ def status_of(ready: bool) -> str:
     return "UP" if ready else "DOWN"
 
 
-def health(records: Records, now: datetime) -> View:
+def counts(stores: Stores, now: datetime) -> dict[str, int]:
+    """Return how many rows of each table are known now, with the size of the horizon set."""
+    found = {"horizons": len(stores.registry.horizons())}
+    for _, store in stores.each():
+        for table in TABLES:
+            read = getattr(store, f"list_{table}", None)
+            if read is not None:
+                found[table] = len(read(as_of=now))
+    return found
+
+
+def health(stores: Stores, now: datetime) -> View:
     """Return the overall status and that of each component.
 
-    The records are UP when there are instruments and a registered set of horizons.
+    The records are UP when every store can answer: there are instruments and a
+    registered set of horizons. Readiness names a store that cannot answer.
     """
-    status = status_of(is_ready(records))
-    counts = {table: len(getattr(records, table)) for table in TABLES}
+    status = status_of(is_ready(stores))
     return {
         "status": status,
         "components": {
-            "records": {"status": status, "details": {"horizons": len(records.horizons), **counts}},
+            "records": {"status": status, "details": counts(stores, now)},
             "clock": {"status": "UP", "details": {"now": iso(now)}},
         },
     }
@@ -92,9 +108,10 @@ def liveness() -> View:
     return {"status": "UP"}
 
 
-def readiness(records: Records) -> View:
-    """Say whether the surface is ready to answer reads."""
-    return {"status": status_of(is_ready(records))}
+def readiness(stores: Stores) -> View:
+    """Say whether the surface is ready to answer reads, and name any store that is not."""
+    failing = down(stores)
+    return {"status": "DOWN", "down": failing} if failing else {"status": "UP"}
 
 
 def info(versions: Mapping[str, str], started_at: datetime, now: datetime) -> View:
@@ -130,7 +147,14 @@ def metrics(counts: Sequence[RequestCount]) -> View:
         "requests_total": sum(row.count for row in counts),
         "by_status": dict(sorted(by_status.items())),
         "by_route": [
-            {"method": row.method, "route": row.route, "status": row.status, "count": row.count}
+            {
+                "method": row.method,
+                "route": row.route,
+                "status": row.status,
+                "count": row.count,
+                "total_ms": round(row.total_ms),  # whole ms: a view holds no float (E-23)
+                "buckets": dict(row.buckets),
+            }
             for row in counts
         ],
     }

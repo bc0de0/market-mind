@@ -98,10 +98,12 @@ The owner's seven rules for git. The sections below give the detail.
 | 1 | `main` is the production branch | What is on `main` is what is released. A merge into `main` is a release. | E-105 |
 | 2 | `main` is protected | Never commit or push to `main`. Every change arrives by pull request. | E-106 |
 | 3 | Branching and commit rules | Follow [Branches](#branches) and [Commits](#commits) | E-100 to E-102 |
-| 4 | A pull request for every branch on the remote | Push a branch, then open its pull request at once. A draft will do. | E-107 |
+| 4 | A pull request for every branch on the remote | Push a branch, then open its pull request at once. A draft will do. `main` and `dev` take pull requests and have none of their own. | E-107 |
 | 5 | Merge history is kept | Merge commits only. No squash, no rebase, no force-push. | E-102, E-109 |
-| 6 | Feature, release and bug branches | `feature/`, `bugfix/` or `release/`. There is no other kind. | E-101 |
+| 6 | Feature, release and bug branches | `feature/`, `bugfix/` or `release/`. The only other branches are `main` and `dev`. | E-101 |
 | 7 | Pull requests link issues | No issue, no pull request | E-108 |
+
+On 2026-12-10 the owner added the `dev` branch: your pull request goes into `dev`, not `main`. `dev` reaches `main` through a release branch.
 
 ## Changing a doc
 
@@ -161,22 +163,34 @@ The tools are those of [ADR-0011](docs/adr/0011-engineering-tools.md); the lock 
 | After adding, moving or renaming a file, regenerate the object maps | `git add` the file, then `python .claude/skills/dl-validate/scripts/object_map.py` |
 | Run every check, as CI does | `uv run python -m pre_commit run --all-files` |
 
-The one command runs lint and the size limits, the format check, strict types, the import contracts, the tests, two secret scans and the docs check. CI runs it unchanged, so a skipped hook is caught there. If a tool will not start, report it. Do not skip the check.
+The one command runs every check, grouped by category ([ADR-0019](docs/adr/0019-ci-categories-and-supply-chain.md)):
+
+| Category | What it checks |
+|---|---|
+| static | Lint and the size limits, the format, strict types, the import contracts |
+| unit | Every test outside the three folders below |
+| integration | `tests/integration/`: the API served by `python -m backend`, called over HTTP on 127.0.0.1 |
+| data | `tests/data_validation/`: each migration keeps its layout and numbering, only adds, and is never changed once merged |
+| supply chain | `uv.lock` matches the project files; no locked package has a known vulnerability (`uv audit`); every CI action is pinned to a commit |
+| secrets | Two gitleaks scans: the staged change, and the history with its messages |
+| docs | The docs check |
+
+`uv audit` asks an online vulnerability database, so the one command needs the network. CI runs the one command unchanged on every pull request into `dev`, `main` and `release/**`, so a skipped hook is caught there. If a tool will not start, report it. Do not skip the check.
 
 ## Branches
 
-`main` is the production branch. It is protected, and nobody commits to it directly. Work happens on one of three kinds of branch ([doc 09 §12.1](docs/09-engineering-conventions.md#121-branches)).
+`main` is the production branch. It is protected, and nobody commits to it directly. `dev` is where pull requests are merged, and where CI is to run. Work happens on one of three kinds of branch ([doc 09 §12.1](docs/09-engineering-conventions.md#121-branches)).
 
 | Kind | Name | Cut from | Pull request into | For |
 |---|---|---|---|---|
-| Feature | `feature/<ID>-<short-name>` | The sprint's release branch. `main` for work outside a sprint. | The branch it was cut from | New work: one story, or one change to docs or the harness |
-| Bug | `bugfix/<ID>-<short-name>` | The branch that has the defect | The branch it was cut from | One fix |
-| Release | `release/<sprint ID>` | `main` | `main` | The finished stories of one sprint, on their way to production together |
+| Feature | `feature/<ID>-<short-name>` | `dev` | `dev` | New work: one story, or one change to docs or the harness |
+| Bug | `bugfix/<ID>-<short-name>` | `dev`. An open release branch, if the defect is only there. | The branch it was cut from | One fix |
+| Release | `release/<sprint ID>` | `dev` | `main` | The finished stories of one sprint, on their way to production together |
 
 - `<ID>` is the story ID, as in `feature/ST-104-as-of-reads`. Work with no story uses its issue number, as in `bugfix/12-broken-link`.
 - Without write access, fork the repository, use the same branch names on your fork, and open the pull request from there.
-- Not sure which branch to target? Target `main` and say so. A maintainer will retarget the pull request.
-- The names, bases and targets are a proposal that the owner has not confirmed yet (open question Q-16). The three kinds and the protected `main` are decided.
+- Not sure which branch to target? Target `dev` and say so. A maintainer will retarget the pull request.
+- The three kinds, the protected `main`, and `dev` as the target of pull requests are decided. The base of a release or bug branch is a proposal that the owner has not confirmed yet (open question Q-16).
 
 ## Commits
 
@@ -207,10 +221,10 @@ The one command runs lint and the size limits, the format check, strict types, t
 | A pull request is merged with a merge commit. Squash and rebase merges are not used. | The merge history is the log of what was released |
 | The author of a change does not review it | [Doc 08 §6](docs/08-delivery-loop.md#6-independence) |
 | A merge into `main` is a release. The owner makes it or asks for it. | `main` is production |
-| After a fix is merged into `main`, `main` is merged into each open release branch | The release must carry the fix |
+| After a release is merged into `main`, `main` is merged into `dev` by a pull request | `dev` must carry the release and any fix made on its branch |
 | A merged branch may be deleted | Its commits stay reachable through the merge commit |
 
-The code host enforces two of these rules on `main`: a pull request is required, and only a merge commit is allowed. The rest bind all the same.
+The code host enforces two of these rules on `main`: a pull request is required, and only a merge commit is allowed. It enforces nothing on `dev` yet. The rest bind all the same.
 
 ## Review
 

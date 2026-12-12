@@ -8,7 +8,8 @@ from collections.abc import Mapping
 from datetime import datetime
 
 from backend.core.errors import NotFoundError
-from backend.models.records import Document, Records, known
+from backend.models.records import Document
+from backend.models.stores import Stores
 from backend.services.views import View, iso, observation_view
 
 
@@ -28,14 +29,14 @@ def document_view(document: Document) -> View:
     }
 
 
-def list_documents(records: Records, as_of: datetime, filters: Mapping[str, str]) -> list[View]:
+def list_documents(stores: Stores, as_of: datetime, filters: Mapping[str, str]) -> list[View]:
     """Return the documents retrieved by as_of, newest first.
 
     Filters: `instrument_id` and `kind`.
     """
     rows = [
         document
-        for document in known(records.documents, as_of)
+        for document in stores.documents.list_documents(as_of=as_of)
         if filters.get("kind", document.kind) == document.kind
         and ("instrument_id" not in filters or filters["instrument_id"] in document.instrument_ids)
     ]
@@ -43,14 +44,14 @@ def list_documents(records: Records, as_of: datetime, filters: Mapping[str, str]
     return [document_view(document) for document in rows]
 
 
-def get_document(records: Records, as_of: datetime, document_id: str) -> View:
+def get_document(stores: Stores, as_of: datetime, document_id: str) -> View:
     """Return one document with the facts and judgements read from it by as_of."""
-    for document in known(records.documents, as_of):
+    for document in stores.documents.list_documents(as_of=as_of):
         if document.document_id == document_id:
             view = document_view(document)
             view["observations"] = [
                 observation_view(row)
-                for row in known(records.observations, as_of)
+                for row in stores.documents.list_observations(as_of=as_of)
                 if row.source_document_id == document_id
             ]
             return view

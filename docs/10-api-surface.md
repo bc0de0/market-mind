@@ -1,6 +1,6 @@
 # 10 · API surface
 
-Status: Proposed under [ADR-0017](adr/0017-api-surface-first.md) and [ADR-0018](adr/0018-fastapi-for-the-api-surface.md); in force from the owner's instruction (prompts #41, #42 and #46). Everything behind it is mocked. · Last updated: 2026-12-09 · Depends on: [01](01-epistemics.md)–[09](09-engineering-conventions.md)
+Status: Proposed under [ADR-0017](adr/0017-api-surface-first.md) and [ADR-0018](adr/0018-fastapi-for-the-api-surface.md), hardened under [ADR-0020](adr/0020-backend-hardening-and-coverage.md); in force from the owner's instruction (prompts #41, #42, #46 and #64). Everything behind it is mocked. · Last updated: 2026-12-11 · Depends on: [01](01-epistemics.md)–[09](09-engineering-conventions.md)
 
 The API surface is the contract of the user surface (C-14): what a caller may ask, and what comes back. It is defined first, on mock data, so that it can drive the decisions that come after it ([ADR-0017](adr/0017-api-surface-first.md)).
 
@@ -8,10 +8,10 @@ The API surface is the contract of the user surface (C-14): what a caller may as
 
 ```mermaid
 flowchart LR
-    CL[Caller on the same machine] -->|TB-6| AD[Edge guard<br/>this machine only]
+    CL[Caller on the same machine] -->|TB-6| AD[Edge<br/>this machine and host only<br/>request ID, log, limits]
     AD --> CT[Controllers<br/>check the request<br/>against its schema]
     CT --> SV[Services<br/>apply the rules]
-    SV -->|interface| ST[(Mock store<br/>made-up records)]
+    SV -->|store interfaces<br/>every read takes as_of| ST[(Mock stores<br/>made-up records)]
 ```
 
 ## 1. Conventions
@@ -22,7 +22,9 @@ flowchart LR
 | Format | JSON, UTF-8, in and out. | – |
 | Success | `{"data": ..., "meta": {...}}`. `data` is an object, or a list for a list path. | – |
 | Error | `{"error": {"code", "message", "field"}, "meta": {...}}`. `field` names the input at fault, or is null. | E-09 |
-| `meta` | `as_of`, `mock` (always true today), `surface_version`, `notice`, and `page` on a list. | RB-5 |
+| `meta` | `as_of`, `request_id`, `mock` (always true today), `surface_version`, `notice`, and `page` on a list. | RB-5; ADR-0020 D2 |
+| Request ID | Every answer, a refusal included, carries `X-Request-Id`, the same as `meta.request_id`. A caller's own `X-Request-Id` is kept if it is 8 to 64 letters, digits or hyphens; otherwise a new one is made. | ADR-0020 D2 |
+| Host | A request must name this machine: `127.0.0.1`, `localhost` or `[::1]`, with any port. A write sent by a page of another site is refused. | RB-1; ADR-0020 D3 |
 | `notice` | Says that AI is used and how, that this is paper only, and that the data is mock. It is on every response. | RB-5 |
 | `as_of` | Required on every read, with a time zone, and not later than now. There is no default. `/v1/health` and `/v1/reference` take none. | INV-010; E-21 |
 | What a read returns | Only what was recorded or knowable at `as_of`. A state is worked out from the events recorded by then. | INV-010; E-33 |
@@ -98,12 +100,12 @@ These paths take no parameter and no `as_of`: they describe the surface and the 
 | `GET /redoc` | The same document, as ReDoc |
 | `GET /openapi.json` | The OpenAPI document, generated from the schemas that check each request and answer |
 | `GET /actuator` | The path of every actuator endpoint |
-| `GET /actuator/health` | `UP` or `DOWN`, overall and for each component: the records, with a count of each table, and the clock. 503 when `DOWN`. |
+| `GET /actuator/health` | `UP` or `DOWN`, overall and for each component: the records, with a count of each table known now, and the clock. The records are `DOWN` when any store cannot answer. 503 when `DOWN`. |
 | `GET /actuator/health/liveness` | `UP` while the process can answer |
-| `GET /actuator/health/readiness` | `UP` when the records hold instruments and a registered set of horizons. 503 when not. |
+| `GET /actuator/health/readiness` | `UP` when every store can answer: the records hold instruments and a registered set of horizons. 503 when not, with `down` naming each store that cannot answer. |
 | `GET /actuator/info` | The surface's name and version, the versions of Python and the web libraries, the start time and the uptime |
 | `GET /actuator/mappings` | Every route, with its methods, name, summary and tags |
-| `GET /actuator/metrics` | The requests answered since start, by status and by method, route template and status. A raw ID is never counted. |
+| `GET /actuator/metrics` | The requests answered since start, by status and by method, route template and status, each with its total time in whole milliseconds and cumulative counts within 5, 10, 25, 50, 100, 250, 500 and 1000 ms. A raw ID is never counted. |
 
 The actuator reports no environment variable, setting or secret (E-76). `/v1/health` stays as path 1.
 
@@ -168,6 +170,8 @@ The three human gates G-1 to G-3 ([doc 05 §1.4](05-architecture.md#14-the-human
 | 400 | `invalid_json` | The body is not a JSON object |
 | 401 | `actor_required` | A gate request without `X-Actor-Id` |
 | 403 | `caller_not_local` | The caller is not on this machine (RB-1). Checked before any route runs. |
+| 403 | `host_not_allowed` | The request names a host other than `127.0.0.1`, `localhost` or `[::1]`: a web page rebound to this machine. Checked next. |
+| 403 | `origin_not_allowed` | A write whose `Origin` is a page of another site. Checked next. |
 | 403 | `actor_not_permitted` | The actor is unknown, not active, or holds another role |
 | 404 | `not_found` | No such path, or no such record at `as_of`. `field` names the ID. |
 | 405 | `method_not_allowed` | The path exists and the method does not. `PUT`, `PATCH` and `DELETE` exist nowhere. |
@@ -177,6 +181,7 @@ The three human gates G-1 to G-3 ([doc 05 §1.4](05-architecture.md#14-the-human
 | 422 | `unknown_field`, `invalid_body` | A body that does not fit §4, or one larger than 64 KiB or of no declared length |
 | 500 | `internal_error` | Anything else, including an answer that does not fit its own schema. The body gives no detail. The log does. |
 | 503 | – | `/actuator/health` or its readiness probe, when a component is `DOWN`. The body is the health report. |
+| 503 | – | More than 64 requests at once. The server answers in plain text before the surface sees the request. |
 
 ## 6. From the first sketch to this surface
 
@@ -199,17 +204,17 @@ A first STRIDE pass ([doc 09 §13.2](09-engineering-conventions.md#132-stride)) 
 
 | Boundary | Crossing | Control in the mock |
 |---|---|---|
-| TB-6 | A caller's request reaches the surface | The edge refuses a caller whose address is not loopback, whatever address the server binds to; the launcher binds `127.0.0.1` (RB-1). A body over 64 KiB is refused unread. Every input is checked against its schema before a service runs, and every answer against its own schema before it leaves (E-113). |
+| TB-6 | A caller's request reaches the surface | The edge refuses a caller whose address is not loopback, whatever address the server binds to; the launcher binds `127.0.0.1` (RB-1). It refuses a request naming another host (DNS rebinding) and a write from another site's page. A body over 64 KiB is refused unread. Every input is checked against its schema before a service runs, and every answer against its own schema before it leaves (E-113). Every answer carries security headers and a content security policy. No forwarded header changes who the caller is (ADR-0020 D3, D4). |
 | TB-5 | A caller claims to be a named Actor | None that holds: the header is a stand-in (Q-33). Nothing is recorded, so nothing can be forged. |
 
 | Letter | Answer |
 |---|---|
-| S | Not answered. `X-Actor-Id` can be typed by anyone (Q-33). |
+| S | Not answered for Actors: `X-Actor-Id` can be typed by anyone (Q-33). A web page acting through the reader's browser is refused by the host and origin checks. |
 | T | Does not apply to the mock: it holds no record and accepts no write. A test shows that a gate request changes no later read. |
-| R | Does not apply to the mock: nothing is recorded. The real surface must log every gate request with its actor (doc 05 §2.5). |
-| I | No secret, no licensed data and no personal data is in the mock (E-64). Document text is not served. The actuator reports no environment, setting or secret. The Swagger UI and ReDoc pages load scripts from a public CDN in the reader's browser, which tells the CDN that a page was opened; the surface itself sends nothing (Q-38). |
-| D | Paging is capped at 100 and a body at 64 KiB. Request counts are kept by route template, so they stay few. The mock is not built for load. |
-| E | No model and no LLM is called. No request can change a rule, a stage or a state. |
+| R | Nothing is recorded. Every request is logged on this machine as one JSON line with its request ID, method, route template, status and time, never its query, headers or body (RB-3). The real surface must also record every gate request with its actor (doc 05 §2.5). |
+| I | No secret, no licensed data and no personal data is in the mock (E-64). Document text is not served. The actuator reports no environment, setting or secret. A fault answers with its request ID and no detail. A setting that does not fit stops the start without repeating its value. The Swagger UI and ReDoc pages load scripts from a public CDN in the reader's browser, which tells the CDN that a page was opened; the surface itself sends nothing (Q-38). |
+| D | Paging is capped at 100 and a body at 64 KiB. At most 64 requests at once, and an idle connection closes after 5 seconds. Request counts are kept by route template, so they stay few. The mock is not built for load. |
+| E | No model and no LLM is called. No request can change a rule, a stage or a state. The store interfaces have no write. No setting can change the bind address. |
 
 ## 8. Decisions this surface raises
 
@@ -230,11 +235,14 @@ They are listed for the owner in [open questions §1](open-questions.md#1-decisi
 
 | Point | Detail |
 |---|---|
-| Where | The package `backend` in `src/`: `core/`, `models/` (records and schemas), `repositories/` (made-up records), `services/` (rules and views, no framework), `controllers/` (routes, checks, edge), `main.py` ([src/README.md](../src/README.md)) |
+| Where | The package `backend` in `src/`: `core/` (vocabulary, errors, clock, settings, logs, request ID, counts), `models/` (records, store interfaces and schemas), `repositories/` (the mock stores), `services/` (rules and views, no framework), `controllers/` (routes, checks, edge), `main.py` ([src/README.md](../src/README.md)) |
 | What it needs | FastAPI, Pydantic and uvicorn, pinned in `uv.lock` ([ADR-0018](adr/0018-fastapi-for-the-api-surface.md), Proposed; Q-32) |
-| Run it | `uv run python -m backend`, then open `http://127.0.0.1:8000/docs` |
-| Check it | The one command. Its tests are in `tests/backend/`. |
+| Run it | `uv run python -m backend`, then open `http://127.0.0.1:8000/docs`. Settings come from the environment: `APP_ENV`, `LOG_LEVEL`, `API_PORT` (`.env.example`). A value that does not fit stops the start. |
+| Runtime limits | Named constants in `backend/__main__.py`, not settings (ADR-0020 D4): at most 64 requests at once; keep-alive 5 s; graceful shutdown 10 s; forwarded headers ignored; no `Server` header; body cap 64 KiB (`backend/controllers/edge.py`). |
+| Logs | JSON lines on stderr, one per request (`backend.access`) and one per fault, with the request ID. uvicorn's access log is off: it writes the query string. |
+| Contract lock | `tests/backend/openapi.snapshot.json`. A test fails when the generated document differs. After a reviewed change: `uv run python -m backend --dump-openapi > tests/backend/openapi.snapshot.json`. |
+| Check it | The one command. Its tests are in `tests/backend/`; the acceptance tests of ST-015 are in `tests/backend/acceptance/`. Coverage of `src/backend` must stay at or above 90% of lines (ADR-0020 D7). |
 | Data | Seven made-up issuers in two markets, with one delisted name and one reused ticker. Nothing is licensed, and no real company is named (E-64). |
 | Clock | The mock's records end on 2026-11-30. Ask with an `as_of` on or after that date to see all of them. |
 
-The backlog items are BL-006 to BL-014 ([doc 06 §2](06-project-plan.md#2-backlog)).
+The backlog items are BL-006 to BL-015 ([doc 06 §2](06-project-plan.md#2-backlog)).

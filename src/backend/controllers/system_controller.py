@@ -24,4 +24,4 @@ def get_reference(ctx: Ctx, _: NoParams) -> View:
     The horizons are the registered set, read from the records and never fixed in code
     (INV-013; E-73). Takes no parameter.
     """
-    return ok(reference_service.reference(ctx.records), None)
+    return ok(reference_service.reference(ctx.stores), None)

@@ -13,3 +13,6 @@
 # Never diffed or merged as text. Workbooks are ignored as well; see .gitignore.
 *.xlsx binary
 *.xlsm binary
+
+# The local-data MCP tool: shell and SQL stay LF so they run under bash and Postgres after a Windows checkout.
+tools/local-data-mcp/** text eol=lf

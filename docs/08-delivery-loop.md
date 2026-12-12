@@ -1,6 +1,6 @@
 # 08 · Delivery loop: how work flows
 
-Status: Accepted under [ADR-0010](adr/0010-delivery-loop-and-storyboard.md) · Last updated: 2026-12-07 · Depends on: [01](01-epistemics.md)–[07](07-traceability.md)
+Status: Accepted under [ADR-0010](adr/0010-delivery-loop-and-storyboard.md) · Last updated: 2026-12-10 · Depends on: [01](01-epistemics.md)–[07](07-traceability.md)
 
 Docs 01 to 07 say what we build. This doc says how a user's need becomes running software.
 
@@ -40,7 +40,7 @@ These terms describe how we build. They are not primitives. None of them appears
 | Story | `ST-nnn`, `DL-nn` | One outcome a user can see or check, with acceptance criteria | Storyboard, Stories |
 | Sprint | `SP-nn` | A set of Ready stories the owner approved for one period | Session state file |
 | Change | Branch | One story's work: one branch and one pull request, linked to an issue | git and the code host |
-| Release | Branch | Validated changes merged into `main`, the production branch. A sprint's changes go together on one release branch. | git. How a release is deployed is not designed. |
+| Release | Branch | Validated changes merged into `main`, the production branch. A sprint's changes are merged into `dev` and go together from there to `main` on one release branch. | git. How a release is deployed is not designed. |
 
 - A product story mirrors one backlog item of doc 06 §2: `ST-104` is `BL-104`. Doc 06 holds the definition. The story holds its state.
 - A delivery-loop story (`DL-nn`) is about the loop itself. It has no backlog item and no component.
@@ -150,7 +150,7 @@ flowchart LR
 
 | Rule | Why |
 |---|---|
-| The CSV files in `storyboard/` are the record for intake, epics and stories. They are edited directly, by a pull request into `main` ([ADR-0015](adr/0015-storyboard-csv-is-the-record.md)). | One place holds the state of work, and any contributor can change it |
+| The CSV files in `storyboard/` are the record for intake, epics and stories. They are edited directly, by a pull request like any other file ([ADR-0015](adr/0015-storyboard-csv-is-the-record.md)). | One place holds the state of work, and any contributor can change it |
 | The docs check guards the files: values come from `lists.csv`, `Ready check` follows §4, a story past Draft was Ready, an epic's counts equal its stories. | The guards the workbook held now travel with the files |
 | Only the owner sets `Confirmed by owner` and `Owner rank`. | They are the human guards of stages 1 and 2 |
 | `storyboard.xlsx` is optional and never a source. It is committed as a snapshot (prompt #32) and may be stale. The helper's `export` refuses to overwrite the files without `-ForceOverwrite`. | A stale workbook must not undo a merged change |
@@ -193,6 +193,6 @@ Human inputs on High-tier changes are not a cost to drive down. A lighter review
 | Risk tiers and review-slot weights | The tiers were accepted with ADR-0010. The slot weights are unmeasured estimates (T-14). |
 | Guards on the moves into and out of coding and review | Held by the skills until CI exists (BL-101) |
 | The deployment pipeline and the release record | Not designed |
-| The branch model of doc 09 §12.1 | The owner's rules are decided. The names, bases and targets are proposals (Q-16). |
+| The branch model of doc 09 §12.1 | The owner's rules are decided, among them `dev` as the branch where pull requests are merged (prompt #52). The base of a release or bug branch is a proposal (Q-16). |
 | Protection of `main` on the code host | Switched on at the owner's request on 2026-12-07 (Q-17). It requires a pull request and allows merge commits only. It requires no review and no check yet. |
 | A second person | None (R-11) |

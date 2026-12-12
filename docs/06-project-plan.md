@@ -1,6 +1,6 @@
 # 06 · Project plan
 
-Status: Draft for review; revised for [ADR-0008](adr/0008-ai-central-mlops.md) and [ADR-0017](adr/0017-api-surface-first.md) · Last updated: 2026-12-09 · Depends on: [01](01-epistemics.md)–[05](05-architecture.md)
+Status: Draft for review; revised for [ADR-0008](adr/0008-ai-central-mlops.md) [ADR-0017](adr/0017-api-surface-first.md) and [ADR-0020](adr/0020-backend-hardening-and-coverage.md) · Last updated: 2026-12-11 · Depends on: [01](01-epistemics.md)–[05](05-architecture.md)
 
 No dates are given. There is no team yet (OQ-005) and budgets are set later (OQ-014). Phases are ordered by dependency and end on a test.
 
@@ -54,6 +54,7 @@ Each row is one backlog item. It is mirrored by one story in the storyboard with
 | BL-012 | Mock: gates, actors and rules | Actors, rule versions and the three gate requests, checked and not recorded. | A gate request without an active Actor in the right role is refused. An approval of a draft whose risk assessment failed is refused. A gate request changes no later read. | BL-009, BL-011 |
 | BL-013 | Mock: runs, alerts and the digest | The run log, the alert queue and the daily digest. | A late run and a missed run are shown as late and missed. An alert shows every event with its actor. No path deletes an alert. | BL-006 |
 | BL-014 | Surface review and the decisions it raises | The owner walks the mock and answers Q-31 to Q-38. | Each decision is answered or parked, and doc 10 is revised to match. | BL-006, BL-007, BL-008, BL-009, BL-010, BL-011, BL-012, BL-013 |
+| BL-015 | Harden the API surface | Settings from the environment; a request ID and structured logs with no query string; refusal of a foreign `Host` or `Origin`; fixed runtime limits; latency in the actuator; store interfaces that take `as_of`, with a store contract suite and a leak test; a locked OpenAPI snapshot ([ADR-0020](adr/0020-backend-hardening-and-coverage.md)). | A foreign `Host` and a foreign `Origin` are refused. No log line holds a query string. Every answer carries a request ID. No store read returns a row recorded after `as_of`. A change to the OpenAPI document fails a test until the snapshot is updated. | BL-006 |
 
 ### P1 Data, point-in-time store, AI ingestion
 

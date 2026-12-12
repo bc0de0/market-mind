@@ -12,13 +12,13 @@ main -> controllers -> services -> repositories -> models -> core
 
 | Folder | Holds | May import |
 |---|---|---|
-| `backend/core/` | The vocabulary (every closed value set), the errors, the clock and request counts | `core` |
-| `backend/models/` | The records the services read, and the Pydantic request and response schemas | `core`, `models`; `pydantic` |
-| `backend/repositories/` | The made-up records, and `build_records()` that puts them together | `core`, `models`, `repositories` |
+| `backend/core/` | The vocabulary (every closed value set), the errors, the clock, settings from the environment, JSON logs, the request ID, and request counts and timings | `core` |
+| `backend/models/` | The records, the store interfaces the services read through (every read takes `as_of`), and the Pydantic request and response schemas | `core`, `models`; `pydantic` |
+| `backend/repositories/` | The made-up records, `build_records()`, and the mock stores (`build_stores()`) | `core`, `models`, `repositories` |
 | `backend/services/` | The rules: what each read returns as of a time, the three gate checks, the actuator's reports | `core`, `models`, `services`. No framework. |
-| `backend/controllers/` | One router per area, the request checks, the error envelope, the edge guard (TB-6) and the OpenAPI prose | `core`, `models`, `services`, `controllers`; `fastapi`, `starlette`, `pydantic` |
+| `backend/controllers/` | One router per area, the request checks, the error envelope, the edge (TB-6: host and origin checks, request ID, logs, timing) and the OpenAPI prose and snapshot | `core`, `models`, `services`, `controllers`; `fastapi`, `starlette`, `pydantic` |
 | `backend/main.py` | `create_app(records, clock)`: the only module that joins the layers | all |
-| `backend/__main__.py` | The launcher. Listens on `127.0.0.1` only (RB-1). | `uvicorn` |
+| `backend/__main__.py` | The launcher. Reads the settings, sets the JSON logs, and listens on `127.0.0.1` only (RB-1), with fixed limits. `--dump-openapi` prints the contract. | `uvicorn`; `core`, `main` |
 
 [tests/backend/test_layers.py](../tests/backend/test_layers.py) fails if a layer imports what it may not.
 
@@ -28,7 +28,7 @@ main -> controllers -> services -> repositories -> models -> core
 uv run python -m backend
 ```
 
-`--port` picks another port. Then open:
+Settings come from the environment, named in `.env.example`: `APP_ENV` (`development`, `test`), `LOG_LEVEL` (`debug`, `info`, `warning`, `error`) and `API_PORT`. A value that does not fit stops the start. `--port` wins over `API_PORT`. Logs are JSON lines on stderr, one per request, with its request ID and never its query. Then open:
 
 | Address | What |
 |---|---|
@@ -63,4 +63,6 @@ uv run python -m pre_commit run --all-files
 | Work out a return or an average | Returns come from the shared returns library (BL-203) |
 | Prove who an Actor is | `X-Actor-Id` is a stand-in (Q-33) |
 | Answer a caller on another machine | v0 is paper only (RB-1). The edge refuses it with `caller_not_local`. |
+| Answer a web page of another site | A request naming another host is refused with `host_not_allowed`, and a write from another site's page with `origin_not_allowed` (TB-6). |
+| Change its contract silently | `tests/backend/openapi.snapshot.json` locks the OpenAPI document. After a reviewed change: `uv run python -m backend --dump-openapi > tests/backend/openapi.snapshot.json`. |
 | Report the environment, a setting or a secret | The actuator reports only what doc 10, section 2.2 lists (E-76) |

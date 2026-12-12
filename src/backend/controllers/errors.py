@@ -21,13 +21,16 @@ from backend.core.errors import (
     ActorNotPermittedError,
     ActorRequiredError,
     ConflictError,
+    HostNotAllowedError,
     InvalidError,
     InvalidJsonError,
     MethodNotAllowedError,
     NotFoundError,
     NotLocalError,
+    OriginNotAllowedError,
     SurfaceError,
 )
+from backend.core.request_context import current_request_id
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +39,8 @@ STATUS_OF: tuple[tuple[type[SurfaceError], HTTPStatus], ...] = (
     (ActorRequiredError, HTTPStatus.UNAUTHORIZED),
     (ActorNotPermittedError, HTTPStatus.FORBIDDEN),
     (NotLocalError, HTTPStatus.FORBIDDEN),
+    (HostNotAllowedError, HTTPStatus.FORBIDDEN),
+    (OriginNotAllowedError, HTTPStatus.FORBIDDEN),
     (NotFoundError, HTTPStatus.NOT_FOUND),
     (MethodNotAllowedError, HTTPStatus.METHOD_NOT_ALLOWED),
     (ConflictError, HTTPStatus.CONFLICT),
@@ -157,8 +162,13 @@ def on_http_error(_request: Request, exc: Exception) -> JSONResponse:
 
 
 def on_fault(request: Request, exc: Exception) -> JSONResponse:
-    """Answer a fault of ours, such as an answer that does not fit its own schema. Log it."""
-    logger.error("fault answering %s %s", request.method, request.url.path, exc_info=exc)
+    """Answer a fault of ours, such as an answer that does not fit its own schema. Log it.
+
+    The log line carries the request ID and the method, never the path or the query (RB-3).
+    Any other fault is answered by the edge (`backend.controllers.edge`).
+    """
+    extra = {"request_id": current_request_id(), "method": request.method}
+    logger.error("fault", exc_info=exc, extra=extra)
     return refusal(fault())
 
 
@@ -168,4 +178,3 @@ def install(app: FastAPI) -> None:
     app.add_exception_handler(RequestValidationError, on_validation_error)
     app.add_exception_handler(StarletteHTTPException, on_http_error)
     app.add_exception_handler(ResponseValidationError, on_fault)
-    app.add_exception_handler(Exception, on_fault)

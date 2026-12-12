@@ -32,7 +32,7 @@ def list_recommendations(ctx: Ctx, query: Annotated[RecommendationQuery, Query()
     """
     as_of = known_at(query.as_of, ctx)
     registered(query.horizon, ctx)
-    rows = recommendation_service.list_recommendations(ctx.records, as_of, query.filters())
+    rows = recommendation_service.list_recommendations(ctx.stores, as_of, query.filters())
     return ok_page(rows, query, as_of)
 
 
@@ -55,5 +55,5 @@ def get_recommendation(
     """
     as_of = known_at(query.as_of, ctx)
     return ok(
-        recommendation_service.get_recommendation(ctx.records, as_of, recommendation_id), as_of
+        recommendation_service.get_recommendation(ctx.stores, as_of, recommendation_id), as_of
     )

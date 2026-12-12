@@ -69,7 +69,7 @@ def request_approval(
     """
     now = ctx.clock()
     asked = GateRequest(acting(actor_id), body.decision, body.note or None)
-    return ok(gate_service.preview_approval(ctx.records, now, recommendation_id, asked), now)
+    return ok(gate_service.preview_approval(ctx.stores, now, recommendation_id, asked), now)
 
 
 @router.post(
@@ -91,7 +91,7 @@ def request_stage_change(
     """
     now = ctx.clock()
     asked = GateRequest(acting(actor_id), body.stage, body.evidence or None)
-    return ok(gate_service.preview_stage_change(ctx.records, now, model_version_id, asked), now)
+    return ok(gate_service.preview_stage_change(ctx.stores, now, model_version_id, asked), now)
 
 
 @router.post(
@@ -113,4 +113,4 @@ def request_disposition(
     """
     now = ctx.clock()
     asked = GateRequest(acting(actor_id), body.disposition, body.note or None)
-    return ok(gate_service.preview_disposition(ctx.records, now, alert_id, asked), now)
+    return ok(gate_service.preview_disposition(ctx.stores, now, alert_id, asked), now)

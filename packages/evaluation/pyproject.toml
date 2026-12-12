@@ -1,6 +1,6 @@
 [project]
 name = "mm-evaluation"
-version = "0.0.0"
+version = "0.3.0"
 description = "The evaluation package: the harness that scores every draft."
 requires-python = ">=3.12"
 dependencies = ["mm-returns"]

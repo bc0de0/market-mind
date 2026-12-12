@@ -31,7 +31,7 @@ router = APIRouter(prefix="/v1", tags=["Registry"])
 def list_models(ctx: Ctx, query: Annotated[ModelQuery, Query()]) -> View:
     """The model versions registered by `as_of`, each with the stage it stood at then."""
     as_of = known_at(query.as_of, ctx)
-    rows = registry_service.list_models(ctx.records, as_of, query.filters())
+    rows = registry_service.list_models(ctx.stores, as_of, query.filters())
     return ok_page(rows, query, as_of)
 
 
@@ -51,14 +51,14 @@ def get_model(
     The report carries no figure: a backtest is not performance (RB-4).
     """
     as_of = known_at(query.as_of, ctx)
-    return ok(registry_service.get_model(ctx.records, as_of, model_version_id), as_of)
+    return ok(registry_service.get_model(ctx.stores, as_of, model_version_id), as_of)
 
 
 @router.get("/actors", response_model=ActorList, summary="List actors", responses=LIST_REFUSALS)
 def list_actors(ctx: Ctx, query: Annotated[ActorQuery, Query()]) -> View:
     """The named actors and the role each holds, and whether it was valid at `as_of`."""
     as_of = known_at(query.as_of, ctx)
-    rows = registry_service.list_actors(ctx.records, as_of, query.filters())
+    rows = registry_service.list_actors(ctx.stores, as_of, query.filters())
     return ok_page(rows, query, as_of)
 
 
@@ -68,5 +68,5 @@ def list_actors(ctx: Ctx, query: Annotated[ActorQuery, Query()]) -> View:
 def list_rules(ctx: Ctx, query: Annotated[RuleQuery, Query()]) -> View:
     """The rule versions recorded by `as_of`, each with its author (INV-027)."""
     as_of = known_at(query.as_of, ctx)
-    rows = registry_service.list_rules(ctx.records, as_of, query.filters())
+    rows = registry_service.list_rules(ctx.stores, as_of, query.filters())
     return ok_page(rows, query, as_of)

@@ -1,6 +1,6 @@
 # Tool registry
 
-Last checked: 2026-12-09 · Statuses are defined in [SKILL.md](SKILL.md) · ADRs are in [docs/adr](../../../docs/adr/)
+Last checked: 2026-12-10 · Statuses are defined in [SKILL.md](SKILL.md) · ADRs are in [docs/adr](../../../docs/adr/)
 
 An ADR is the record of a decision. This file is an index of them. If the two disagree, the ADR is right; fix this file.
 
@@ -23,7 +23,7 @@ An ADR is the record of a decision. This file is an index of them. If the two di
 | Loop orchestration | None. A person starts each session; the skills and state.md carry the flow. | Open | Doc 08 §1; story DL-06 | No scheduler, no unattended agent |
 | Version control | git | Decided | Owner, prompt #1 | |
 | Code host | GitHub, one public repository | Decided | Owner, prompts #1, #2, #12 | ADR-0007 (Accepted) keeps CI there; issues carry links only (E-108) |
-| Branch model | `main` is production and protected; `feature/`, `bugfix/` and `release/` branches; a pull request for every pushed branch; merge commits only | Decided | Owner, prompt #16; ADR-0010 D12; doc 09 §12 | The names, bases and targets are a proposal (Q-16) |
+| Branch model | `main` is production and protected; `dev` is where pull requests are merged; `feature/`, `bugfix/` and `release/` branches; a pull request for every pushed work branch; merge commits only | Decided | Owner, prompts #16 and #52; ADR-0010 D12; doc 09 §12 | The base of a release or bug branch is a proposal (Q-16) |
 | Protection of `main` | GitHub branch protection and merge settings | In use | Owner, prompts #16 and #18; doc 09 E-106, E-109 | Switched on 2026-12-07 at the owner's request (Q-17). State.md §2.8 holds what is set. |
 | Link from a change to its reason | A GitHub issue, linked by every pull request | Decided | Owner, prompt #16; doc 09 E-108 | A carrier. The storyboard stays the record. |
 | Pull request text | `.github/pull_request_template.md` | In use | Owner, prompt #16; doc 09 E-108, E-111 | Asks for the issue, the trust boundaries and the STRIDE answers |
@@ -34,7 +34,10 @@ An ADR is the record of a decision. This file is an index of them. If the two di
 | Process | Tool | Status | Record | Notes |
 |---|---|---|---|---|
 | Language and layout | Python; three packages: generation, evaluation, shared returns library | Decided | ADR-0002 (Accepted) | |
-| CI | On GitHub; runs tests, lint, the import check and leak tests on every change | Decided | ADR-0007 (Accepted) | Built by ST-101 |
+| CI | On GitHub; runs tests, lint, the import check and leak tests on every change | Decided | ADR-0007 (Accepted) | Built by ST-101. Runs on `dev` too (prompt #52). Its hooks are grouped into seven categories (ADR-0019, Proposed). |
+| Dependency vulnerability audit | `uv audit --locked`, against OSV; uv pinned to 0.11.28 in CI | Proposed | ADR-0019 D3; Q-39 | No new tool: a preview command of uv (ADR-0013). Built on the owner's instruction (prompt #53) before acceptance, as ST-101 was on ADR-0013. Needs the network. |
+| Integration tests | pytest in `tests/integration/`, against `python -m backend` on 127.0.0.1 | Proposed | ADR-0019 D2, D6; Q-39 | No new tool |
+| Migration checks | pytest in `tests/data_validation/`, Python standard library | Proposed | ADR-0019 D4; Q-39 | Not run until the first migration (E-66) |
 | Test runner, linter, formatter, type checker, import checker | pytest; Ruff (lint and format); mypy strict; import-linter | In use | ADR-0011 (Accepted); built by ST-101 | Doc 09 says what each must do. The linter must hold the size and complexity limits for a unit (E-18). |
 | Lock file, workspace, the one local command | uv with `uv.lock`; hatchling; `uv run python -m pre_commit run --all-files` | In use | ADR-0013 (Accepted) | Built by ST-101. Tools run as `python -m` where a launcher is blocked. |
 | Commit-hook runner | pre-commit | Decided | ADR-0011 D6; Q-14; doc 09 E-68 | Runs the checks before a commit. Shift left is the owner's rule (prompt #16); the tool is chosen. |
@@ -63,6 +66,7 @@ An ADR is the record of a decision. This file is an index of them. If the two di
 | API surface: web framework and schemas | FastAPI, with Pydantic for every request and response schema, on Starlette | Decided | Owner, prompt #46; ADR-0018 (Proposed) | For the mocked surface in `src/backend` (doc 10). Generates the OpenAPI document, the Swagger UI and ReDoc. The real surface (C-14) may reopen it (Q-32). |
 | API server | uvicorn, started by `uv run python -m backend` on `127.0.0.1` only | Decided | Owner, prompt #46; ADR-0018 D1, D5 | Loopback only (RB-1). The host is not an argument. |
 | API test client | FastAPI's `TestClient`, on `httpx2` (a dev dependency) | Decided | Owner, prompt #46; ADR-0018 D1 | Tests call the app in process, with no socket (E-63). |
+| Test coverage | pytest-cov, in the unit hook of the one command; floor 90% of lines of `src/backend` | Proposed | ADR-0020 D7 (Proposed); owner, prompts #64 and #65 | The floor was proposed by the session; the owner went ahead (prompt #65). |
 
 "Designed" means the docs describe a component we build ourselves. It is not a tool choice and needs no vendor.
 

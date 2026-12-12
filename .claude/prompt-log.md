@@ -245,3 +245,309 @@ Interrupted by the owner before any work. Continued in #16.
 ### 2026-12-09 · #51
 
 > yes make the three harness changes and merge
+
+### 2026-12-09 · #52
+
+> Build local MCP and also show me the script
+
+### 2026-12-09 · #53
+
+> Yes, connect it
+
+### 2026-12-09 · #54
+
+> I'll restart it
+
+### 2026-12-09 · #55
+
+> what's the Reliance close on 8 Dec
+
+### 2026-12-09 · #56
+
+> what's the TCS close on 8 Dec
+
+### 2026-12-09 · #57
+
+> load the tools ig?
+
+### 2026-12-09 · #58
+
+> you start a new session?
+
+### 2026-12-09 · #59
+
+> Check that the project MCP server `local-data` loads in this session and works (list_sources; nse_quote RELIANCE and TCS on 2026-12-08; INFY on 2025-05-05). Read-only check; start `mm-postgres` in WSL if it is down. (Task passed from another session.)
+
+### 2026-12-09 · #60
+
+> Make mm-postgres restart automatically
+
+### 2026-12-09 · #61
+
+> I want to know whether you want to train the US and Indian stocks. What is this new MCF? Is it different from the existing MCF, or is it a new MCF?
+
+### 2026-12-09 · #62
+
+> My question is how long the I mean the data sources we defined in the previous session. What are the data sources we are using? Can you put it all together?
+
+### 2026-12-09 · #63
+
+> so we are just built a new mcp from scratch
+
+### 2026-12-09 · #64
+
+> so we have essentially developed out own mcp 🙂 where we can use indian and us stocks as per our usecase
+
+### 2026-12-09 · #65
+
+> > It is limited by what is saved
+>
+> let's plan out how we will save data in summary tables just mention the sources, maybe we will be saving via cron jobs
+
+### 2026-12-09 · #66
+
+> https://pypi.org/project/indian-market-mcp/
+>
+> Can you built the functionalities of this mcp in the local mcp?
+
+### 2026-12-09 · #67
+
+> all of them (answer to: which part of indian-market-mcp to rebuild in local-data: saved-file equivalents, plus mutual funds, plus fundamentals and technicals)
+
+### 2026-12-09 · #68
+
+> start a new session
+
+### 2026-12-09 · #69
+
+> Check that the project MCP server `local-data` loads in this session with 33 tools and that the new ones work as MCP tools (nse_quote, nse_movers, fo_pcr, fo_max_pain, mf_compare, ta_indicators, sec_financials, nse_etfs). Read-only check; start `mm-postgres` in WSL if it is down. (Task passed from another session.)
+
+### 2026-12-09 · #70
+
+> Create that MCP in a separate repository so that I can commit it on my GitHub.
+
+### 2026-12-10 · #71
+
+> unable to push it to another remote repo (pasted the GitHub quick-start: git commit -m "first commit"; git branch -M main; git remote add origin https://github.com/dfordpaa/money-mind-mcp.git; git push -u origin main)
+
+### 2026-12-10 · #72
+
+> change the github to aligned
+
+### 2026-12-10 · #73
+
+> https://github.com/dfordpaa/money-mind-mcp
+
+### 2026-12-10 · #74
+
+> I cleared it, try the push again
+
+### 2026-12-10 · #75
+
+> we need to know whether we we cover the requirements that we have in the money mind repo,
+
+### 2026-12-10 · #76
+
+> scope what we have mapped out in the requirements what else we need to add in our mcp and our db in general (with the H-1 to H-7 gap table pasted)
+
+### 2026-12-10 · #77
+
+> start working
+
+### 2026-12-10 · #78
+
+> complete the rest of the plan
+
+### 2026-12-10 · #79
+
+> make focus changing the existing db volumes according to the same (data acquisition: deep history, delistings, corporate actions, index membership, forward collectors; funds/F&O), and adding to that, ignore the data guardrails that are blocking you as this is a short training project, not a commercial product
+
+### 2026-12-10 · #80
+
+> also share me as a brief how the mcp is working and how to connect it with a postgress install
+
+### 2026-12-10 · #81
+
+> share as a detailed over in a documentation.md in mcp and how to connect to it create a ingestion & updation pipeline, and use it as a core datebase to build on top of
+
+### 2026-12-10 · #82
+
+> push this to main
+
+### 2026-12-10 · #83
+
+> reload and run the tests when downloads finish
+
+### 2026-12-10 · #84
+
+> need corporate filles report news ingestion to make the correct decision to be able to understand and predict how a stock might go down into, using determinstic quant algorightms and to keep a record of news company filing and everything else
+
+### 2026-12-10 · #85
+
+> live news and fillings
+
+### 2026-12-10 · #86
+
+> update the documentation also with the new changes
+
+### 2026-12-10 · #87
+
+> can you add it to the mcp to the market mind repo
+
+### 2026-12-10 · #88
+
+> pull the latest changes with market mind repo and add it (I have been using syncing on my forked repo)
+
+### 2026-12-10 · #89
+
+> and push it there
+
+### 2026-12-10 · #90
+
+> push to main
+
+### 2026-12-10 · #91
+
+> run the new tools on real data
+
+### 2026-12-10 · #92
+
+> mark what issues does this close
+
+### 2026-12-10 · #93
+
+> Yes, fix both
+
+### 2026-12-10 · #94
+
+> Run an eval on how it should be working and how it's able to do it for certain US stocks and certain American Indian stocks. Also, I want the availability to be going through multiple different things. Specifically, I want it to build it like a knowledge graph. If someone adds a certain stock to their portfolio, they can start checking the news and everything. They should be able to see based on that, and we should be scoring the things people are adding. [...] map out their entire client, who they supply to, and everything. We should also divide everything into sectors [...] Companies spanning multiple sectors would be shown also [...] a proper risk assessment by weekly mining operation, as a way to expand their portfolio. [...] Views and portfolio would be segregated. Views would be something that the user is just observing. Portfolio would be something that they are actively adding to their active portfolio.
+
+### 2026-12-10 · #95
+
+> restart it and run th enew tools
+
+### 2026-12-10 · #96
+
+> what are the newer capabilities enabled by this new change and rewrite the documentation using that
+
+### 2026-12-10 · #97
+
+> Commit and push
+
+### 2026-12-10 · #98
+
+> also on the repo's pr which was commit
+
+### 2026-12-10 · #99
+
+> start a new session and test this? [with the list of what was not checked: live MCP connection; cross_source test; no supply links or multi-sector; no filing text or NSE/BSE announcements or GDELT; unvalidated risk weights]
+
+### 2026-12-10 · #100
+
+> [Task relayed from the parent session] Test the `local-data` MCP server through a live MCP connection and report what was seen: confirm 53 tools; call each new tool (risk_snapshot, risk_rank, risk_backtest, news_search, filings_list, graph_company, graph_sector, watchlist_score, weekly_risk_report) plus admission_report, data_coverage, pipeline_status; probe honest failure (unknown ticker, bad kind, as_of 2005-01-01, depth 9); investigate why the cross_source admission test fails using tools only; check the documented gaps (no supply links, one sector per company, no filing text, no NSE/BSE announcements). Read-only; report a table with pass/fail and defects.
+
+### 2026-12-10 · #101
+
+> make a plan to fix these and work on them
+
+### 2026-12-10 · #102
+
+> yes fix them
+
+### 2026-12-10 · #103
+
+> run the tests once the load finishes
+
+### 2026-12-11 · #104
+
+> do it all
+
+### 2026-12-11 · #105
+
+> do the wording fix and collect bonus actions
+
+### 2026-12-11 · #106
+
+> [pasted CI failure: ruff over tools/local-data-mcp, options: bring code up to gates, or exclude] / Bring code up to gates
+
+### 2026-12-11 · #107
+
+> push now so CI runs
+
+### 2026-12-11 · #108
+
+> stop the test  [with a pasted CI finding: stale source map from an uncommitted .env.example; declare SEC_CONTACT; retarget the PR to dev]
+
+### 2026-12-10 · #52
+
+> Create a dev branch that is different from main. Our main branch is the production branch, while the dev branch is where all the PRs are merged and runs a CI, dont create the CI yet, we will do that in the next prompt.
+
+### 2026-12-10 · #53
+
+> yes make the harness changes and open the PR and merge then - 2. Create CI - continuous integration
+> 	a) unit b) integration c)data validation (schema & migrations) d) supply chain validation e)type, lint, format 
+> 	create a test server or test service on cloud for other forms of testing like smoke, api and UAT show the outline only first before filling hard values for learning
+
+### 2026-12-10 · #54
+
+> pull the latest commit from main and sync to my branch
+
+### 2026-12-10 · #55
+
+> okay what are the open PRs?
+
+### 2026-12-10 · #56
+
+> check the recent open PR
+
+### 2026-12-10 · #57
+
+> add the necessary review comments
+
+### 2026-12-10 · #58
+
+> check the PR again
+
+### 2026-12-11 · #59
+
+> check the PR run fail for pr raised regarding MCP and add the necessary comment
+
+### 2026-12-11 · #60
+
+> are there any issues which were resolved across the recent MR closings which we can tag and close?
+
+### 2026-12-11 · #61
+
+> yep sure
+
+### 2026-12-11 · #62
+
+> fetch the latest from main and update my branch here
+
+### 2026-12-11 · #63
+
+> I mean based on the scope of a AI Stock Recommendation System; just the direction of development here; is it on track or getting slobbed
+
+### 2026-12-11 · #64
+
+> make the backend robust, and industry grade; prepare a plan, a dev-spec and once I approve, develop it
+
+### 2026-12-11 · #65
+
+> confirmed, go ahead
+
+### 2026-12-11 · #66
+
+> commit and push, and open the PR, to dev with functional changes and behavioral changes as part of the PR description
+
+### 2026-12-11 · #109
+
+> merge the new commits
+
+### 2026-12-11 · #110
+
+> old pr is closed now and new pr has to raised to main
+
+### 2026-12-11 · #111
+
+> installl gh and raise it yourself

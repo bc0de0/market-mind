@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-09 · after prompt #39
+Last updated: 2026-12-10 · after prompt #52
 
 This file says **where things stand**. [memory.md](memory.md) says what things are and where they live. The rules for moving between states are in §1. The current state is in §2. What moved, and when, is in §3.
 
@@ -116,8 +116,8 @@ From the CSV files in `storyboard/` on 2026-12-09, after prompts #41 and #42 add
 
 | | Count | Detail |
 |---|---|---|
-| Stories | 79 | 67 product (`ST-001` to `ST-505`), 12 delivery loop (`DL-01` to `DL-12`) |
-| By status | Draft 79 | |
+| Stories | 80 | 68 product (`ST-001` to `ST-505`), 12 delivery loop (`DL-01` to `DL-12`) |
+| By status | Draft 80 | |
 | Confirmed by the owner | 0 | |
 | Ready | 0 | |
 | Intake records | 32 | Converted 28, Rejected 3, New 1. All emulated. None is a prompt from the owner. |
@@ -132,11 +132,12 @@ Every story cites a user voice. The delivery-loop stories cite `IN-019`, `IN-028
 
 ### 2.3 Sprints
 
-One sprint is closed (SP-01) and one is proposed (SP-02).
+One sprint is closed (SP-01), one is open (SP-03) and one is proposed (SP-02).
 
 | Sprint | Dates | Goal | Stories | Release branch | Approved by, on | State |
 |---|---|---|---|---|---|---|
 | SP-01 | 2026-12-07 | A change can be checked by code before it merges: tests, style, types, imports and secrets, locally and in CI | `ST-101` (High tier; proposed size M; crosses TB-7) | `release/SP-01` (cut and pushed 2026-12-07) | Owner, 2026-12-07, by instruction (prompt #29: "finish the sprint"). The owner chose to skip the workbook. | **Closed 2026-12-07** by the owner's instruction. `ST-101` was built on `feature/ST-101-skeleton-ci` (pull request #34) and released by #35 (`2093435`). The workbook still reads Draft, with no valid confirmation, no size and no epic rank. The record of the sprint is this row, issue #21 and its pull requests. |
+| SP-03 | 2026-12-11 | The API surface is hardened: traced requests, a refused foreign host or origin, fixed runtime limits, store interfaces that take `as_of`, and a locked contract | `ST-015` (High tier; size L; crosses TB-6) | None: the owner sent the story's pull request straight to `dev` (prompt #66) | Owner, 2026-12-11, by instruction (prompt #65: "confirmed, go ahead") | **Open.** `ST-015` In review on `feature/ST-015-backend-hardening`, cut again from `dev` on 2026-12-11. Preconditions that fail are gap 40. |
 
 **Proposed, not approved: sprint SP-02.** Written 2026-12-07 from the storyboard export. The workbook was skipped (prompt #29), so no story is Ready there.
 
@@ -174,6 +175,9 @@ A sprint's release branch is `release/<sprint ID>` (doc 09 §12.1). It is cut wh
 | 0016 | Three generated object maps that a session reads first; the prompt log leaves CLAUDE.md (Q-29). Accepted 2026-12-09 (prompt #39). | Accepted |
 | 0017 | The API surface first, on mock data (Q-31). Its contract is doc 10. In force by the owner's instruction, prompts #41 and #42. D3 and D4 amended by ADR-0018. | Proposed |
 | 0018 | FastAPI, Pydantic and uvicorn for the API surface, with generated Swagger documentation and an actuator (Q-32). In force by the owner's instruction, prompt #46. | Proposed |
+| 0019 | CI checks in seven categories inside the one command; tests sorted by folder; `uv audit`; migration checks (Q-39). In force by the owner's instruction, prompt #53. | Proposed |
+| 0020 | Harden the API surface: settings, request IDs and logs, host and origin checks, runtime limits, store interfaces that take `as_of`, a contract snapshot; pytest-cov with a 90% floor. From the owner's approval of a plan, prompt #64. | Proposed |
+| 0021 | Versioning: Semantic Versioning 0.x for releases, the commit SHA as the code version of a run (Q-40). First drafted on `main` as ADR-0019 (pull request #66). Not in force until the owner accepts it. | Proposed |
 
 Docs 08 (delivery loop) and 09 (engineering conventions) are Accepted under ADR-0010. Doc 10 (the API surface) is Proposed under ADR-0017 and ADR-0018. Its open decisions are Q-31 to Q-38.
 
@@ -267,9 +271,10 @@ The code host, read on 2026-12-07 with `gh`. The settings for `main` were switch
 | | State | The rule |
 |---|---|---|
 | Production branch | `main`, the default branch | E-105 |
+| Integration branch | `dev`, cut from `main` at `2678360` and pushed on 2026-12-10 at the owner's request (prompt #52). Pull requests of feature and bug branches merge into it. Read with `gh` the same day: not protected, no ruleset, not the default branch. No CI runs on it: `checks.yml` runs on pull requests into `main` and `release/**` and on pushes to `main`. | E-101, E-107; doc 09 §12.1; Q-16 |
 | Protection of `main` | **Switched on, 2026-12-07.** GitHub branch protection: a pull request is required; a force-push and a deletion are refused; administrators are included. No approving review and no check is required. There is no ruleset. | E-102, E-106; C-05 |
 | Merge methods allowed | Merge commit only. Squash and rebase were switched off on 2026-12-07. | E-109 |
-| Branches on the remote | `main`, the merged `feature/` branches, `release/SP-01`, `dev-nm` (merged) and `feature/47-accept-adr-0016` (pull request #48). Checked on 2026-12-09. `Master-Mind`, `atharv-dev`, `dev_hardik` and `feature/src-api-spike` were retired at the owner's request (prompt #46); the first three are kept as tags `archive/<branch>`. | E-101 |
+| Branches on the remote | `main`, `dev`, and merged branches only: the `feature/` branches, `bugfix/52-mypy-strict`, `release/SP-01` and `dev-nm`. Checked on 2026-12-10. One pull request is open: #57, from a contributor's fork, opened 2026-12-10 against `main`. Under doc 09 §12.1 it belongs on `dev`; retargeting it is for the owner to ask. `Master-Mind`, `atharv-dev`, `dev_hardik` and `feature/src-api-spike` were retired at the owner's request (prompt #46); the first three are kept as tags `archive/<branch>`. | E-101 |
 | The branch `dev-nm` | Work by an author other than the owner. When fetched on 2026-12-07 it was 12 commits ahead of `main`. It holds a proposed ADR on pull request review and merge protection, a ruleset file, a code owners file, a `checks` workflow and edits to the harness. Issue #3 lists what it needs before it can merge. Its draft pull request was opened against that issue once #4 had merged. A session did not rename, rebase or change it. | E-107, E-108. Its name is none of the three kinds (E-101). Renaming it is for its author and the owner. |
 | Write access | The repository has two collaborators: the owner and one more | R-11 and C-05 assume one person. Whether that changes is the owner's call. |
 | Pull requests | #1, from a contributor's fork, closed. #4, the ground rules, merged. One draft, for `dev-nm`. | E-107 |
@@ -292,7 +297,7 @@ The code host, read on 2026-12-07 with `gh`. The settings for `main` were switch
 | 9 | One person holds every role. Independent review means a separate session, not a second person. | R-11; C-05 |
 | 10 | The export needs Windows and Excel, and one machine holds the working copy. | ADR-0010, Consequences |
 | 11 | The host requires a pull request into `main` and a merge commit. It requires no approving review and no passing check, so a pull request can be merged unread and unchecked. | C-05; ST-101; §2.8 |
-| 12 | The branch model's names, bases and targets are a session's reading of the owner's git rules | Q-16 |
+| 12 | The base of a release or bug branch, and the merge of `main` back into `dev` after a release, are a session's reading of the owner's git rules. `dev` as the target of pull requests is the owner's (prompt #52). | Q-16 |
 | 13 | The trust boundaries and the STRIDE table are a session's first reading of doc 05 §4. Nobody has reviewed them. | U-24; flag X-14 |
 | 14 | The 70 draft stories written before E-69 have not been checked for failure cases or for the trust boundaries they cross. `ST-006` to `ST-014`, added on 2026-12-09, name both. | dl-sprint, when a sprint is proposed. A redraft clears the owner's confirmation. |
 | 15 | The size and complexity limits for a "small" unit, the hook runner and the vault product are not chosen | Q-14; T-15, T-16 |
@@ -318,6 +323,9 @@ The code host, read on 2026-12-07 with `gh`. The settings for `main` were switch
 | 35 | Pull request #49 brought FastAPI, uvicorn, httpx2 and hatchling into `main` with no ADR (E-80). ADR-0018 now proposes them (Q-32), and `tools.md` lists them as Decided by the owner's prompt #46 (issue #55). No independent session reviewed #49, though it is High tier (`pyproject.toml`, `uv.lock`). | The owner chose to merge it (prompt #45). ADR-0018 waits for the owner. |
 | 36 | Resolved 2026-12-09 (prompt #46): `src/` holds one API stack. The mock of doc 10 moved onto #49's FastAPI scaffold in `src/backend/`; the local contract won each disagreement (ADR-0018 D7). The standard-library mock and `tests/surface/` are gone. The owner's first sketch files survive only in the session's scratch folder. | – |
 | 37 | The actuator lists routes through `fastapi.routing.iter_route_contexts`, because FastAPI 0.166 wraps an included router's routes. A FastAPI upgrade may change it. The Swagger UI and ReDoc pages load scripts from a public CDN (Q-38). | The actuator and OpenAPI tests fail if either breaks. |
+| 38 | The host does not protect `dev`: a push straight to it, or a force-push, would be accepted, and no check is required before a merge. While `main` is the default branch, a pull request merged into `dev` does not close its issue. CI runs on `dev` once issue #60's pull request merges (ADR-0019). | Protection, required checks and the default branch: Q-16. |
+| 39 | Resolved 2026-12-10 (prompt #53): `CLAUDE.md`, `rules/git.md`, the skills `delivery-loop`, `dl-code`, `dl-sprint`, `dl-ship` and `tool-picker/tools.md` send work to `dev`, as docs 07, 08, 09 and CONTRIBUTING do. | – |
+| 40 | `ST-015` started with three `dl-code` preconditions failing: ADR-0017, 0018 and 0020 are Proposed; pytest-cov is a Proposed tool; its dependency `ST-006` is Draft. The owner confirmed the story and said to go ahead (prompt #65), knowing the plan. | The owner, through Q-31, Q-32 and ADR-0020; ST-006's confirmation |
 
 ### 2.10 Harness
 
@@ -421,4 +429,13 @@ Append only. Newest last. One line per move, with who made it and the evidence.
 | 2026-12-09 | Pull request #53 (`feature/ST-006-api-surface-fastapi`) | Open → merged into `main` with a merge commit (`8280b73`), with CI failing. The owner said to skip CI and merge (prompt #49). CI failed only on mypy strict: three annotation errors, in `src/backend/controllers/actuator_controller.py` (the `DOWN` responses) and `tests/backend/test_envelope_and_inputs.py` (a list where the client wants a tuple). Every other check passed. #48 was merged with it, and issues #52 and #47 closed. No independent review is on record. | Session, at the owner's request (prompts #48 and #49) | CI run 48489241296; `bugfix/52-mypy-strict`, cut for the fix |
 | 2026-12-09 | The three mypy errors on `main` | Found by CI → fixed on `bugfix/52-mypy-strict`: the actuator's 503 responses table is typed as FastAPI expects, and the repeated-parameter test passes a tuple. Committed with `SKIP=mypy,pytest` (gap 32); 256 tests and lint pass locally. Pushed with a pull request into `main`, to merge on green CI. | Session, at the owner's request (prompt #50) | CI on the pull request |
 | 2026-12-09 | Harness: the tool registry, the statements that there is no application code, and the docs check's section references | `tools.md` gains FastAPI, uvicorn and the test client (Decided, owner's prompt #46; ADR-0018 Proposed). `CLAUDE.md`, `rules/python.md` and `dl-code` name the mocked API surface. `check_docs.py` reads doc numbers 01 to 99. Gaps 31 and 34 resolved; gap 35 narrowed. On `feature/55-harness-api-surface`, one commit per file, made with `SKIP=mypy,pytest` (gap 32). Pushed with a pull request for issue #55, to merge on green CI. | Session, at the owner's request (prompt #51). High tier: the owner approved the change itself. | Issue #55 and its pull request; planted faults in a copy |
-| 2026-12-10 | Q-39 | – → Open | Session, while drafting the database design proposal | `docs/database-design.md`; `docs/open-questions.md` |
+| 2026-12-10 | Branch `dev` | – → cut from `main` at `2678360` and pushed. Docs 07, 08, 09, open questions (Q-16 Partly done), ADR-0015, README and CONTRIBUTING name it as the target of pull requests. Uncommitted. No CI and no protection on it (gap 38). | Session, at the owner's request (prompt #52) | `git ls-remote`; `gh api` on the branch |
+| 2026-12-10 | Harness: the branch model | `CLAUDE.md`, `rules/git.md`, the skills `delivery-loop`, `dl-code`, `dl-sprint`, `dl-ship` and `tools.md` send pull requests to `dev`; a release branch is cut from `dev`. Gap 39 resolved. | Session, at the owner's request (prompt #53). High tier: the owner asked for the change itself. | The docs check |
+| 2026-12-10 | CI | Runs on pull requests into `main` and `release/**` → also into `dev`, and on pushes to `dev`. Its hooks are grouped into seven categories. New: integration tests, migration tests, `uv lock --check`, `uv audit`, the action-pin test; uv pinned. ADR-0019 → Proposed; Q-39 added. On `feature/60-ci-categories`, issue #60. | Session, at the owner's request (prompt #53). High tier. | The one command, run locally (mypy not run: gap 32) |
+| 2026-12-11 | Story `ST-015` and backlog item BL-015 | – → Draft, unconfirmed. Harden the API surface, from the plan the owner approved (prompt #64): Phase A only, run as a story with independent acceptance tests. | Session, prompt #64 | `storyboard/stories.csv`: 80 stories, Draft 80 |
+| 2026-12-11 | ADR-0020 | – → Proposed: hardening of the surface and a coverage floor. First numbered 0019; renumbered because `dev` holds an ADR-0019. pip-audit dropped: ADR-0019's `uv audit` covers it. | Session, prompt #64 | The docs check |
+| 2026-12-11 | Story `ST-015` | Confirmed by the owner's instruction (prompt #65). The cell `Confirmed by owner` is the owner's and stays blank, so the CSV reads Draft and Not ready (memory.md §2.3). | Owner, prompt #65 | This log |
+| 2026-12-11 | Sprint SP-03 | – → Open, with `ST-015` | Owner, prompt #65 | §2.3 |
+| 2026-12-11 | Story `ST-015` | In sprint SP-03 and In progress, by the owner's instruction, with preconditions failing (gap 40). Recorded here, not in the CSV. | Session, prompt #65 | `feature/ST-015-backend-hardening` |
+| 2026-12-11 | Story `ST-015` | In progress → In review, recorded here (the CSV reads Draft). On the tree merged with `dev`: static, unit (405 passed; coverage of `src/backend` 98%), integration, data, supply chain and docs checks pass. Not run here: the two gitleaks hooks and the two gitleaks invariant tests (gitleaks is not installed); CI runs them. mypy strict ran locally and passed (gap 32 may no longer hold on this machine). | Session, prompt #66 | The one command with `SKIP=gitleaks-staged,gitleaks-history` |
+| 2026-12-11 | ADR-0021 | – → Proposed. Q-40 added. First drafted on `main` as ADR-0019 with Q-39 (issue #64, pull request #66); renumbered because `dev` holds ADR-0019, ADR-0020 and Q-39. The five project files and `uv.lock` move from `0.0.0` to `0.3.0`, the number the surface already reported on `dev`; the surface reads its version from its package; a test holds the one version. On `feature/64-versioning-dev`, cut from `dev`, with a pull request into `dev`. | Session, at the request of the collaborator unmeshpawar7-cpu | The docs check; tests/invariants/test_versioning.py |

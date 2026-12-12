@@ -13,6 +13,7 @@ from fastapi.testclient import TestClient
 
 from backend import __main__ as launcher
 from backend.controllers.edge import MAX_BODY_BYTES, body_refusal, is_local
+from backend.core.settings import settings_from
 
 from .support import reply
 
@@ -81,6 +82,7 @@ def test_every_answer_is_marked_not_to_be_stored(client: TestClient) -> None:
 
 def test_the_launcher_listens_on_the_loopback_address_only() -> None:
     assert launcher.HOST == "127.0.0.1"  # RB-1
-    assert list(inspect.signature(launcher.main).parameters) == ["argv"]  # no host to pass
-    assert launcher.port_from([]) == launcher.DEFAULT_PORT
-    assert launcher.port_from(["--port", str(OTHER_PORT)]) == OTHER_PORT
+    # ST-015: main also takes the environment (ADR-0020 D1), and still no host to pass.
+    assert not {"host", "address", "bind"} & set(inspect.signature(launcher.main).parameters)
+    config = launcher.server_config(settings_from({"API_PORT": str(OTHER_PORT)}))
+    assert (config.host, config.port) == (launcher.HOST, OTHER_PORT)

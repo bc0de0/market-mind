@@ -1,21 +1,26 @@
 # The checks of ST-101 (BL-101). They run the same command as a developer:
 #   uv run python -m pre_commit run --all-files
+# Its hooks are grouped by category (ADR-0019 D1): static, unit, integration, data,
+# supply chain, secrets, docs. Each hook's name in the log starts with its category.
 # A hook cannot be skipped here (doc 09 E-68). A change to this file is High tier.
-# Actions are pinned to a commit. The gitleaks download is pinned and checksum-checked (E-81).
+# Actions and uv are pinned. The gitleaks download is pinned and checksum-checked (E-81).
 name: checks
 
+# dev is where pull requests merge (doc 09 §12.1); main is production.
 on:
   pull_request:
-    branches: [main, "release/**"]
+    branches: [dev, main, "release/**"]
   push:
-    branches: [main]
+    branches: [dev, main]
 
 permissions:
   contents: read
 
+# A newer push to a pull request cancels its older run. Every run on dev and main finishes,
+# so each merge keeps its own result.
 concurrency:
   group: checks-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   checks:
@@ -28,6 +33,8 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
+          # uv itself is pinned: `uv audit` is a preview command and may change (ADR-0019 D3).
+          version: "0.11.28"
           python-version: "3.12"
       - name: Install gitleaks
         env:

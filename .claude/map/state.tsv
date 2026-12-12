@@ -1,11 +1,11 @@
 id	kind	state	label	attrs	links
-=adr	sum	Accepted=10 Proposed=8	-	-	proposed:ADR-0004,ADR-0005,ADR-0006,ADR-0009,ADR-0014,ADR-0015,ADR-0017,ADR-0018
+=adr	sum	Proposed=11 Accepted=10	-	-	proposed:ADR-0004,ADR-0005,ADR-0006,ADR-0009,ADR-0014,ADR-0015,ADR-0017,ADR-0018,ADR-0019,ADR-0020,ADR-0021
 =component	sum	Planned=18	-	-	-
 =epic	sum	Open=11	-	-	-
 =intake	sum	Converted=28 Rejected=3 New=1	-	-	new:IN-010
 =open-question	sum	Open=10 Answered=3 Partly answered=1	-	-	open:OQ-004,OQ-005,OQ-006,OQ-007,OQ-008,OQ-009,OQ-010,OQ-011,OQ-012,OQ-013,OQ-014
-=owner-decision	sum	Open=30 Done=5 Accepted=2 Partly done=1	-	-	open:Q-01,Q-02,Q-03,Q-04,Q-05,Q-06,Q-07,Q-08,Q-09,Q-11,Q-12,Q-15,Q-16,Q-20,Q-21,Q-22,Q-23,Q-24,Q-25,Q-26,Q-27,Q-28,Q-30,Q-31,Q-32,Q-33,Q-34,Q-35,Q-36,Q-37,Q-38
-=story	sum	Draft=79	-	-	-
+=owner-decision	sum	Open=31 Done=5 Accepted=2 Partly done=2	-	-	open:Q-01,Q-02,Q-03,Q-04,Q-05,Q-06,Q-07,Q-08,Q-09,Q-11,Q-12,Q-15,Q-16,Q-20,Q-21,Q-22,Q-23,Q-24,Q-25,Q-26,Q-27,Q-28,Q-30,Q-31,Q-32,Q-33,Q-34,Q-35,Q-36,Q-37,Q-38,Q-39,Q-40
+=story	sum	Draft=80	-	-	-
 stage-1	stage	Enabled	Intake	-	-
 stage-2	stage	Not enabled	Backlog	-	-
 stage-3	stage	Not enabled	Sprint	-	-
@@ -15,13 +15,14 @@ stage-6	stage	Not enabled	Ship	-	-
 stage-7	stage	Not enabled	Observe	-	-
 SP-01	sprint	Closed	A change can be checked by code before it merges: tests, style…	branch=release/SP-01	has:ST-101
 SP-02	sprint	Proposed	The first records can be stored and checked: the point-in-time…	branch=release/SP-02	has:ST-102,ST-211
+SP-03	sprint	Open	The API surface is hardened: traced requests, a refused foreign…	-	has:ST-015
 G-1	gate	Not named	Promote a model	role=Promoter	cites:Q-07
 G-2	gate	Not named	Approve a recommendation	role=Approver	cites:Q-07
 G-3	gate	Not named	Dispose of an alert	role=Disposer	cites:Q-07
 G-4	gate	Named	Change a rule	role=Owner	-
 EP-00	epic	Open	Delivery loop	phase=Delivery; order=1; stories=12	-
 EP-01	epic	Open	Foundations and decisions	phase=P0; order=2; stories=6	-
-EP-02	epic	Open	Surface contract and engineering base	phase=P0–P2; order=3; stories=4	-
+EP-02	epic	Open	Surface contract and engineering base	phase=P0–P2; order=3; stories=5	-
 EP-03	epic	Open	Instruments and market data	phase=P0–P1; order=4; stories=8	-
 EP-04	epic	Open	Documents and extracted facts	phase=P0–P1; order=5; stories=6	-
 EP-05	epic	Open	Gates, actors and rules	phase=P0–P3; order=6; stories=6	-
@@ -56,6 +57,7 @@ ST-011	story	Draft	Mock: models	tier=Medium; phase=P0	epic:EP-07 needs:ST-006 fr
 ST-012	story	Draft	Mock: gates, actors and rules	tier=High; phase=P0	epic:EP-05 needs:ST-009,ST-011 from:IN-005,IN-014,IN-023
 ST-013	story	Draft	Mock: runs, alerts and the digest	tier=Medium; phase=P0	epic:EP-09 needs:ST-006 from:IN-018,IN-021
 ST-014	story	Draft	Surface review and the decisions it raises	tier=High; phase=P0	epic:EP-01 needs:ST-006,ST-007,ST-008,ST-009,ST-010,ST-011,ST-012,ST-013 from:IN-028
+ST-015	story	Draft	Harden the API surface	tier=High; phase=P0; size=L	epic:EP-02 needs:ST-006 from:IN-030,IN-032
 ST-101	story	Draft	Repository skeleton and CI	tier=High; phase=P1	epic:EP-02 needs:ST-001 from:IN-030,IN-031,IN-032
 ST-102	story	Draft	Observation and Source Document schema	tier=Medium; phase=P1	epic:EP-03 needs:ST-101 from:IN-026,IN-031
 ST-103	story	Draft	Issuer and Instrument ID map	tier=Medium; phase=P1	epic:EP-03 needs:ST-102 from:IN-011,IN-026
@@ -159,6 +161,9 @@ ADR-0015	adr	Proposed	The storyboard CSV files are the record	note=in force	cite
 ADR-0016	adr	Accepted	Generated object maps: three graphs a session reads first	note=in force	cites:ADR-0010,Q-29
 ADR-0017	adr	Proposed	The API surface comes first, on mock data	note=in force	cites:ADR-0012,ADR-0018,Q-31
 ADR-0018	adr	Proposed	FastAPI, Pydantic and uvicorn for the API surface	note=in force	cites:ADR-0017,Q-32
+ADR-0019	adr	Proposed	CI categories: unit, integration, data, supply chain and static…	note=in force	cites:ADR-0013,Q-39
+ADR-0020	adr	Proposed	Harden the API surface, and a coverage floor	-	cites:ADR-0018,ADR-0019
+ADR-0021	adr	Proposed	Versioning: Semantic Versioning 0.x for releases, the commit…	-	cites:ADR-0019,ADR-0020,Q-40
 C-01	component	Planned	Collectors	-	built-by:ST-107,ST-108,ST-109
 C-02	component	Planned	Point-in-time store	-	built-by:ST-102,ST-103,ST-104,ST-110
 C-03	component	Planned	AI ingestion	-	built-by:ST-111,ST-112,ST-113,ST-114
@@ -172,7 +177,7 @@ C-10	component	Planned	Recommendation ledger	-	built-by:ST-201
 C-11	component	Planned	Evaluation harness	-	built-by:ST-203,ST-204,ST-205,ST-207,ST-208
 C-12	component	Planned	Run log and model registry	-	built-by:ST-105
 C-13	component	Planned	Monitor	-	built-by:ST-116,ST-209,ST-210,ST-403,ST-404,ST-405,ST-406
-C-14	component	Planned	User surface	-	built-by:ST-006,ST-007,ST-008,ST-009,ST-010,ST-011,ST-012,ST-013,ST-409,ST-502,ST-503,ST-505
+C-14	component	Planned	User surface	-	built-by:ST-006,ST-007,ST-008,ST-009,ST-010,ST-011,ST-012,ST-013,ST-015,ST-409,ST-502,ST-503,ST-505
 C-15	component	Planned	Training pipeline	-	built-by:ST-303,ST-304,ST-305,ST-407
 C-16	component	Planned	Promotion gate	-	built-by:ST-309
 C-17	component	Planned	Alert queue	-	built-by:ST-115
@@ -192,7 +197,7 @@ Q-12	owner-decision	Open	Choose cloud provider and region.	-	-
 Q-13	owner-decision	Done	Accept or reject the delivery loop, its risk tiers and the…	-	-
 Q-14	owner-decision	Done	Name the test runner, linter, formatter, type checker, import…	-	-
 Q-15	owner-decision	Open	Say whether a real user's words may be published. The…	-	-
-Q-16	owner-decision	Open	Confirm the branch model a session drew from the git ground…	-	-
+Q-16	owner-decision	Partly done	Confirm the branch model a session drew from the git ground…	-	-
 Q-17	owner-decision	Done	Switch on the code host's settings for main: require a pull…	-	-
 Q-18	owner-decision	Accepted	Accept or amend the data schema and the repository layout. Say…	-	-
 Q-19	owner-decision	Done	Accept or amend ADR-0013: uv and uv.lock, hatchling, the one…	-	-
@@ -215,6 +220,8 @@ Q-35	owner-decision	Open	Say what the surface may read: the ledger and outcomes 
 Q-36	owner-decision	Open	Confirm that as_of is required on every read at the surface…	-	-
 Q-37	owner-decision	Open	Say who may read a draft that was not issued: blocked…	-	-
 Q-38	owner-decision	Open	Say whether the Swagger UI and ReDoc pages may load their…	-	-
+Q-39	owner-decision	Open	Accept or amend ADR-0019: CI's checks grouped in seven…	-	-
+Q-40	owner-decision	Open	Accept or amend ADR-0021: one Semantic Versioning number for…	-	-
 OQ-001	open-question	Answered	Market(s)?	-	-
 OQ-002	open-question	Answered	Primary user?	-	-
 OQ-003	open-question	Answered	Recommendation horizon?	-	-
