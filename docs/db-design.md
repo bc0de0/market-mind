@@ -94,10 +94,9 @@ ADR-0012 D4 has four roles. One shared database needs three more: one for migrat
 
 Each arrow points from the schema that holds a foreign key to the schema it references.
 
+**The seven schemas and their references**
+
 ```mermaid
----
-title: The seven schemas and their references
----
 flowchart LR
     EXPLORE["<b>explore</b> · cache · 14<br/>nse_bhav · nse_index · nse_security<br/>index_constituent · us_security<br/>sec_filing · sec_fact · sec_frame<br/>yahoo_bar · yahoo_event · news_item<br/>graph_company · graph_company_sector<br/>graph_edge"]
     PIT["<b>pit</b> · record · 10<br/>source_document · issuer<br/>issuer_identifier · instrument<br/>instrument_ticker · market_index<br/>index_membership · observation<br/>corporate_action · universe_member"]
@@ -133,10 +132,9 @@ How to read the diagrams:
 - Every `supersedes_id` references a row of its own table. These links are not drawn.
 - The overview shows the 33 record tables. `explore`'s 14 cache tables reference only `pit_source_document` and `pit_instrument`. They are drawn in §5.1.
 
+**Overview of the record tables (six schemas)**
+
 ```mermaid
----
-title: Overview of the record tables (six schemas)
----
 erDiagram
     direction LR
     %% pit
@@ -255,10 +253,9 @@ Each section gives the schema's use cases, its write rule, the reason for every 
 > [!NOTE]
 > The graph tables have no primitive in doc 02 (DBC-11). They live in `explore` because they are metadata rebuilt from files and CSVs, not point-in-time facts. No app decision may use them until they have two clocks.
 
+**explore 1 of 2 - NSE, Yahoo and news (cache)**
+
 ```mermaid
----
-title: explore 1 of 2 - NSE, Yahoo and news (cache)
----
 erDiagram
     explore_nse_bhav {
         date trade_date PK
@@ -366,10 +363,9 @@ erDiagram
     pit_source_document ||--o{ explore_news_item : parsed
 ```
 
+**explore 2 of 2 - US, SEC and the graph (cache)**
+
 ```mermaid
----
-title: explore 2 of 2 - US, SEC and the graph (cache)
----
 erDiagram
     explore_us_security {
         bytea source_document_hash PK, FK
@@ -502,10 +498,9 @@ erDiagram
 
 Taken out of the MCP's `pit`: `document` and `document_flag` (now observations and computed flags), `final_return` (now a view), and `admission_result` (now `ops.check_result`).
 
+**pit (point-in-time store)**
+
 ```mermaid
----
-title: pit (point-in-time store)
----
 erDiagram
     pit_source_document {
         bytea content_hash PK "SHA-256, 32 bytes"
@@ -685,10 +680,9 @@ erDiagram
 | `model_version` | PRIM-009 | Generative (provider, model ID) or predictive (artefact hash, training run, training dataset, label definition, validation report). `training_cutoff` is required. |
 | `model_stage_event` | PRIM-009, 015 | Promotion and retirement by a named promoter (INV-027) |
 
+**registry (people, rules, research, runs)**
+
 ```mermaid
----
-title: registry (people, rules, research, runs)
----
 erDiagram
     registry_account {
         bigint account_id PK
@@ -826,7 +820,7 @@ erDiagram
 - Features (C-05, pipeline P-5) and scores (C-06). Doc 05 §2.5 logs every score with its model artefact hash, feature snapshot hash and value.
 - Labels for matured horizons (P-6) and training sets for training (C-15).
 - Values the MCP computes: the downside-risk measures and score from `quant.py`, and adverse flags. They become reproducible rows instead of being recomputed on every call.
-- A sandbox for people building on the core (`builder`), as DOCUMENTATION §12 describes.
+- A sandbox for people building on the core (`builder`), as `DOCUMENTATION.md` §12 describes.
 
 **Write rule:** `dataset` and `dataset_value` are record tables, insert-only by `generation`. Sandbox tables (`build.sbx_*`) belong to `builder`, who may change them freely. A record table never references a sandbox table, and a sandbox table is never cited as evidence.
 
@@ -837,10 +831,9 @@ erDiagram
 
 When a dataset is large or only ever read whole, such as a training set, its values can live in a Parquet file named by content hash (`object_url`) instead of in rows (R9).
 
+**build (derived values)**
+
 ```mermaid
----
-title: build (derived values)
----
 erDiagram
     build_dataset {
         bigint dataset_id PK
@@ -907,10 +900,9 @@ erDiagram
 | `evidence_link` | PRIM-011 | A claim linked to an observation, with relation and span. The key is the claim and observation pair, which is the PRIM-011 identity. |
 | `approval_event` | PRIM-012, 015 | Doc 05 §2.5 logs every gate decision with "evidence shown". `bundle_hash` is the hash of the recommendation, claims, evidence links and risk assessment the approver saw (DBC-17). |
 
+**ledger (recommendation record)**
+
 ```mermaid
----
-title: ledger (recommendation record)
----
 erDiagram
     ledger_recommendation {
         bigint recommendation_id PK
@@ -1020,10 +1012,9 @@ erDiagram
 
 **Why only one table:** the harness's other outputs, such as baselines and validation reports, are files named by hash and referenced from runs and model versions. Outcomes are the only rows the surface reads.
 
+**evaluation (outcomes)**
+
 ```mermaid
----
-title: evaluation (outcomes)
----
 erDiagram
     evaluation_outcome {
         bigint outcome_id PK
@@ -1068,10 +1059,9 @@ erDiagram
 | `alert_event` | PRIM-019, 015 | State changes by a named disposer |
 | `check_result` | Doc 05 §2.5; MCP `admission_result` | Doc 05 logs every audit as check, result, sample and discrepancies. One table for admission, audit, leak and reconciliation checks. It replaces `pit.admission_result`, `ops.audit_result` and `source_document.admission_status`. |
 
+**ops (logs, alerts, checks)**
+
 ```mermaid
----
-title: ops (logs, alerts, checks)
----
 erDiagram
     ops_run_event {
         bigint run_event_id PK
@@ -1198,9 +1188,9 @@ erDiagram
 
 | ID | Conflict | ADR side | MCP side or request | Recommended default |
 |---|---|---|---|---|
-| DBC-08 | User and account data | The system stores no user financial profile (doc 04 RB-3, E-38). The API stores nothing about the caller (doc 10). How an actor proves identity is open (Q-33). No secret in the database (E-75). | Nothing about a person is stored, and watchlists are used per call (§6.7, §15). The owner has asked for user and account information in the database. | `registry.account` holds only an opaque login reference and a kind. `registry.actor` holds roles, with a name only for gate roles. Email, saved watchlists, holdings or preferences need a doc 04 scope change first. |
+| DBC-08 | User and account data | The system stores no user financial profile (doc 04 RB-3, E-38). The API stores nothing about the caller (doc 10). How an actor proves identity is open (Q-33). No secret in the database (E-75). | Nothing about a person is stored, and watchlists are used per call (`DOCUMENTATION.md` §6.7, `DOCUMENTATION.md` §15). The owner has asked for user and account information in the database. | `registry.account` holds only an opaque login reference and a kind. `registry.actor` holds roles, with a name only for gate roles. Email, saved watchlists, holdings or preferences need a doc 04 scope change first. |
 | DBC-09 | Out-of-scope data | Derivatives and funds are excluded (doc 04 §2) | F&O, mutual funds, ETFs and gold bonds are collected and served by tools | Not in the shared database, as the previous version already decided. The MCP's `fo_*` and `mf_*` tools stop working against it. |
-| DBC-10 | Licence | Licensed point-in-time history (ADR-0006, Proposed). Admission comes before use (C-18). | Terms were not read. Every licence is `unknown`, and the licence admission test fails (§15). | Exploration reads everything. App pipelines read `pit.admitted_observation`, which today returns nothing. The owner decides whether the training-project exception covers the paper-only v0. |
+| DBC-10 | Licence | Licensed point-in-time history (ADR-0006, Proposed). Admission comes before use (C-18). | Terms were not read. Every licence is `unknown`, and the licence admission test fails (`DOCUMENTATION.md` §15). | Exploration reads everything. App pipelines read `pit.admitted_observation`, which today returns nothing. The owner decides whether the training-project exception covers the paper-only v0. |
 | DBC-11 | Concepts with no primitive | ADR-0012 adds no primitive ("What does not change") | Documents, flags, corporate actions, index membership, final returns, admission results, and the sector and supply graph | Corporate actions and index membership are attributes that PRIM-004 and PRIM-005 already need, so they are added by ADR amendment. Documents become observations, flags become signals, final returns are computed. The graph stays as MCP metadata in `explore`. |
 | DBC-12 | Seven schemas | D1: five schemas | Six schemas: `explore`, `pit`, `registry`, `ops`, `graph`, `build` | Seven schemas, with `graph` folded into `explore`. A new ADR amends ADR-0012 D1, D3 and D4 (High tier). |
 | DBC-16 | The evaluation role cannot record its own runs | D4: `evaluation` writes only in `evaluation`. But an outcome needs a `run_id` (D2, E-70). | Not applicable | A narrow grant: `evaluation` may insert into `registry.run` and `ops.run_event`. Part of the ADR amendment. |
@@ -1452,7 +1442,7 @@ The MCP has these, but they are not tables here: `pit.document`, `pit.document_f
 - [01 Epistemics](01-epistemics.md): INV-001 to INV-027
 - [02 Ontology](02-ontology.md): PRIM-001 to PRIM-019
 - [04 Scope](04-scope.md): out of scope, RB-1 to RB-4
-- [05 Architecture](05-architecture.md): components, pipelines P-1 to P-12, §2.5 logging, §4 access
+- [05 Architecture](05-architecture.md): components, pipelines P-1 to P-12, doc 05 §2.5 logging, doc 05 §4 access
 - [09 Engineering conventions](09-engineering-conventions.md): E-04, E-06, E-20, E-23, E-25, E-30 to E-38, E-46, E-70 to E-76
 - [10 API surface](10-api-surface.md): the caller and RB-3
 - [ADR-0003 Storage](adr/0003-storage-postgresql.md)
