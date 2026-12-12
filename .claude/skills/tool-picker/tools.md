@@ -28,6 +28,8 @@ An ADR is the record of a decision. This file is an index of them. If the two di
 | Link from a change to its reason | A GitHub issue, linked by every pull request | Decided | Owner, prompt #16; doc 09 E-108 | A carrier. The storyboard stays the record. |
 | Pull request text | `.github/pull_request_template.md` | In use | Owner, prompt #16; doc 09 E-108, E-111 | Asks for the issue, the trust boundaries and the STRIDE answers |
 | Diagrams | Mermaid in Markdown | Decided | Kickoff; CLAUDE.md | |
+| Documentation site | MkDocs, with the Material theme, built from `docs/` | Proposed | ADR-0022; Q-42 | Was missing (Open) until this row. Built on the owner's instruction (prompt #112) before acceptance, as ST-101 was on ADR-0013. |
+| Documentation hosting | GitHub Pages, deployed by artifact from `main` by `.github/workflows/docs.yml` | Proposed | ADR-0022 D7 to D11; Q-42 | Docs only, not the product: the product's deployment pipeline is still Open (DL-11). Needs the owner to switch Pages on (D11). |
 
 ## 2. Engineering (stages 4 to 6)
 

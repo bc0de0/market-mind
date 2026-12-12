@@ -1,6 +1,6 @@
 # Open questions and self-review
 
-Last updated: 2026-12-11. Covers docs 01 to 10, ADR-0001 to 0021 and the [research note](research-qualitative-sources.md).
+Last updated: 2026-12-12. Covers docs 01 to 10, ADR-0001 to 0022 and the [research note](research-qualitative-sources.md).
 
 ## 1. Decisions the owner needs to make
 
@@ -47,6 +47,7 @@ Last updated: 2026-12-11. Covers docs 01 to 10, ADR-0001 to 0021 and the [resear
 | Q-39 | Accept or amend ADR-0019: CI's checks grouped in seven categories inside the one command; tests sorted by folder; `uv audit` against OSV, with uv pinned in CI; the migration checks. Or choose one CI job per category, which supersedes ADR-0013 D3. | ADR-0019; 09 §8, E-81 | Open |
 | Q-40 | Accept or amend ADR-0021: one Semantic Versioning number for the repository, held below `1.0.0`; one bump per release, on the release branch; a tag `vX.Y.Z` on each release's merge into `main`; and the commit SHA as the code version of a run (ST-105). The project files and the surface say `0.3.0` from this change. | ADR-0021 | Open |
 | Q-41 | Accept the db-design.md proposal: one PostgreSQL database with seven schemas holding the local-data MCP's data, the app's records and login accounts, by a new ADR that amends ADR-0012 D1, D3 and D4. Covers the design's own open items 1 to 9, including what user and account data may be stored, whether app pipelines may use unlicensed sources in v0, and the MCP loader rewrite to append-only. | db-design.md §12 | Open |
+| Q-42 | Accept or amend ADR-0022, which decides two things: (a) MkDocs with the Material theme, built from `docs/`, with `README.md`, `CONTRIBUTING.md` and `kickoff.md` left on GitHub and not duplicated into it; (b) publishing that site to GitHub Pages from `main` by artifact, not by a `gh-pages` force-push, with `mkdocs build --strict` added to the one command and MkDocs' link validation scoped off because `check_docs.py` owns it. Needs the owner to switch Pages on (D11); nothing is served until then. Built ahead of acceptance on the owner's instruction (prompts #112 and #113). | ADR-0022 | Open |
 
 Other open questions are listed in [01 §5](01-epistemics.md#5-open-questions).
 

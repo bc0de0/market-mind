@@ -18,6 +18,7 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
+mmvenv/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
@@ -27,6 +28,9 @@ build/
 
 # Node
 node_modules/
+
+# The built documentation site (ADR-0022, Proposed). `uv run mkdocs build` writes here.
+site/
 
 # Workbooks are ignored, except the storyboard workbook, which the owner chose to commit (prompt #32).
 # The CSV files in storyboard/ are the record (ADR-0015); the committed workbook is a snapshot, never a source.

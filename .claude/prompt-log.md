@@ -551,3 +551,7 @@ Interrupted by the owner before any work. Continued in #16.
 ### 2026-12-11 · #111
 
 > installl gh and raise it yourself
+
+### 2026-12-12 · #112
+
+> implement mkdocs for this project

@@ -8,10 +8,10 @@ path	kind	label	defs	links
 .github/copilot-instructions.md	config	Review instructions for GitHub Copilot	-	cites:ADR-0008,ADR-0014,E-02,E-06,E-103,INV-010,INV-014,INV-020,INV-021,INV-022,INV-024,INV-026,INV-027,RB-1,RB-2,RB-3,RB-4
 .github/pull_request_template.md	config	Fill in every line. Write "none" where nothing applies. Rules: CONTRIBUTING.md…	-	cites:TB-1,TB-7
 .github/rulesets/main.json	config	name: main	-	-
-.github/workflows/checks.yml	ci	The checks of ST-101 (BL-101). They run the same command as a developer:	-	cites:ADR-0019,BL-101,E-68,E-81,ST-101
-.gitignore	config	-	-	cites:ADR-0015,ADR-0020
+.github/workflows/checks.yml	ci	The checks of ST-101 (BL-101). They run the same command as a developer:	-	cites:ADR-0019,ADR-0022,BL-101,E-68,E-81,ST-101
+.gitignore	config	-	-	cites:ADR-0015,ADR-0020,ADR-0022
 .importlinter	config	The import contracts of INV-024 (doc 09 E-01, E-02, E-03).	evaluation-not-generation,generation-not-evaluation,returns-stands-alone	cites:E-01,E-02,E-03,INV-024
-.pre-commit-config.yaml	config	The hooks of ADR-0011 D6. One command runs them all, here and in CI:	ruff-check,ruff-format,mypy,import-linter,pytest,pytest-integration,pytest-data,lock-check,dependency-audit,pytest-supply-chain,gitleaks-staged,gitleaks-history,docs-check	cites:ADR-0011,ADR-0019,ADR-0020,E-103,INV-024
+.pre-commit-config.yaml	config	The hooks of ADR-0011 D6. One command runs them all, here and in CI:	ruff-check,ruff-format,mypy,import-linter,pytest,pytest-integration,pytest-data,lock-check,dependency-audit,pytest-supply-chain,gitleaks-staged,gitleaks-history,docs-check,docs-site-build	cites:ADR-0011,ADR-0019,ADR-0020,E-103,INV-024
 packages/evaluation/pyproject.toml	package	The evaluation package: the harness that scores every draft.	mm-evaluation	needs:packages/returns/pyproject.toml
 packages/evaluation/src/mm_evaluation/__init__.py	module	The evaluation package: the harness that scores every draft.	-	forbids:packages/generation/src/mm_generation/__init__.py cites:E-02,INV-024,ST-101
 packages/evaluation/src/mm_evaluation/py.typed	config	-	-	-
@@ -24,7 +24,7 @@ packages/returns/pyproject.toml	package	The shared returns library: the one plac
 packages/returns/src/mm_returns/__init__.py	module	The shared returns library: the one place returns and labels are computed.	-	forbids:packages/evaluation/src/mm_evaluation/__init__.py,packages/generation/src/mm_generation/__init__.py cites:E-01,E-02,INV-024,ST-101
 packages/returns/src/mm_returns/py.typed	config	-	-	-
 packages/returns/tests/test_returns_package.py	test	Unit test: the returns package imports and declares a version (ST-101).	test_version_is_declared()	imports:packages/returns/src/mm_returns/__init__.py cites:ST-101
-pyproject.toml	package	Workspace root. The product is the three packages under packages/ (ADR-0002…	market-mind	needs:packages/evaluation/pyproject.toml,packages/generation/pyproject.toml,packages/returns/pyproject.toml,src/pyproject.toml uses:httpx2,import-linter,mypy,pre-commit,pytest,pytest-cov,ruff cites:ADR-0002,ADR-0011,ADR-0012,E-18
+pyproject.toml	package	Workspace root. The product is the three packages under packages/ (ADR-0002…	market-mind	needs:packages/evaluation/pyproject.toml,packages/generation/pyproject.toml,packages/returns/pyproject.toml,src/pyproject.toml uses:httpx2,import-linter,mkdocs,mkdocs-material,mypy,pre-commit,pytest,pytest-cov,ruff cites:ADR-0002,ADR-0011,ADR-0012,ADR-0022,E-18
 src/backend/__init__.py	module	The market-mind API surface (doc 10).	-	-
 src/backend/__main__.py	module	Serve the surface on this machine: `uv run python -m backend [--port N]…	parse(),server_config(),dump_openapi(),main()	imports:src/backend/controllers/docs.py,src/backend/core/logs.py,src/backend/core/settings.py,src/backend/main.py uses:uvicorn cites:ADR-0020,E-07,RB-1,RB-3,TB-6
 src/backend/controllers/__init__.py	module	HTTP routes, request checks, the edge and the error envelope. No business rules.	-	-

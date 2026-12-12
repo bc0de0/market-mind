@@ -1,10 +1,10 @@
 id	kind	state	label	attrs	links
-=adr	sum	Proposed=11 Accepted=10	-	-	proposed:ADR-0004,ADR-0005,ADR-0006,ADR-0009,ADR-0014,ADR-0015,ADR-0017,ADR-0018,ADR-0019,ADR-0020,ADR-0021
+=adr	sum	Proposed=12 Accepted=10	-	-	proposed:ADR-0004,ADR-0005,ADR-0006,ADR-0009,ADR-0014,ADR-0015,ADR-0017,ADR-0018,ADR-0019,ADR-0020,ADR-0021,ADR-0022
 =component	sum	Planned=18	-	-	-
 =epic	sum	Open=11	-	-	-
 =intake	sum	Converted=28 Rejected=3 New=1	-	-	new:IN-010
 =open-question	sum	Open=10 Answered=3 Partly answered=1	-	-	open:OQ-004,OQ-005,OQ-006,OQ-007,OQ-008,OQ-009,OQ-010,OQ-011,OQ-012,OQ-013,OQ-014
-=owner-decision	sum	Open=32 Done=5 Accepted=2 Partly done=2	-	-	open:Q-01,Q-02,Q-03,Q-04,Q-05,Q-06,Q-07,Q-08,Q-09,Q-11,Q-12,Q-15,Q-16,Q-20,Q-21,Q-22,Q-23,Q-24,Q-25,Q-26,Q-27,Q-28,Q-30,Q-31,Q-32,Q-33,Q-34,Q-35,Q-36,Q-37,Q-38,Q-39,Q-40,Q-41
+=owner-decision	sum	Open=33 Done=5 Accepted=2 Partly done=2	-	-	open:Q-01,Q-02,Q-03,Q-04,Q-05,Q-06,Q-07,Q-08,Q-09,Q-11,Q-12,Q-15,Q-16,Q-20,Q-21,Q-22,Q-23,Q-24,Q-25,Q-26,Q-27,Q-28,Q-30,Q-31,Q-32,Q-33,Q-34,Q-35,Q-36,Q-37,Q-38,Q-39,Q-40,Q-41,Q-42
 =story	sum	Draft=80	-	-	-
 stage-1	stage	Enabled	Intake	-	-
 stage-2	stage	Not enabled	Backlog	-	-
@@ -164,6 +164,7 @@ ADR-0018	adr	Proposed	FastAPI, Pydantic and uvicorn for the API surface	note=in 
 ADR-0019	adr	Proposed	CI categories: unit, integration, data, supply chain and static…	note=in force	cites:ADR-0013,Q-39
 ADR-0020	adr	Proposed	Harden the API surface, and a coverage floor	-	cites:ADR-0018,ADR-0019
 ADR-0021	adr	Proposed	Versioning: Semantic Versioning 0.x for releases, the commit…	-	cites:ADR-0019,ADR-0020,Q-40
+ADR-0022	adr	Proposed	Documentation site: MkDocs with the Material theme, published…	-	cites:Q-42
 C-01	component	Planned	Collectors	-	built-by:ST-107,ST-108,ST-109
 C-02	component	Planned	Point-in-time store	-	built-by:ST-102,ST-103,ST-104,ST-110
 C-03	component	Planned	AI ingestion	-	built-by:ST-111,ST-112,ST-113,ST-114
@@ -223,6 +224,7 @@ Q-38	owner-decision	Open	Say whether the Swagger UI and ReDoc pages may load the
 Q-39	owner-decision	Open	Accept or amend ADR-0019: CI's checks grouped in seven…	-	-
 Q-40	owner-decision	Open	Accept or amend ADR-0021: one Semantic Versioning number for…	-	-
 Q-41	owner-decision	Open	Accept the db-design.md proposal: one PostgreSQL database with…	-	-
+Q-42	owner-decision	Open	Accept or amend ADR-0022, which decides two things: (a) MkDocs…	-	-
 OQ-001	open-question	Answered	Market(s)?	-	-
 OQ-002	open-question	Answered	Primary user?	-	-
 OQ-003	open-question	Answered	Recommendation horizon?	-	-

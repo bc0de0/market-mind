@@ -1,0 +1,95 @@
+
+site_name: market-mind
+site_description: >-
+  An ML-Ops stock recommendation system, built documentation first. AI reads,
+  scores and watches. Rules fixed in advance and named humans decide.
+repo_url: https://github.com/bc0de0/market-mind
+repo_name: bc0de0/market-mind
+edit_uri: edit/main/docs/
+docs_dir: docs
+site_dir: site
+
+theme:
+  name: material
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - search.suggest
+    - content.code.copy
+
+markdown_extensions:
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+# MkDocs only sees docs_dir, so a correct relative link out of it (to CONTRIBUTING.md,
+# ../src/README.md and the like) looks broken to it. check_docs.py already resolves every
+# relative link in the repository, against the whole tree, so link checking stays its job.
+# Nav validation stays on: with --strict it is what catches a nav entry whose file is
+# missing, the drift ADR-0022 D2 warns about (ADR-0022 D9).
+validation:
+  nav:
+    not_found: warn
+    omitted_files: ignore
+    absolute_links: ignore
+  links:
+    not_found: ignore
+    absolute_links: ignore
+    unrecognized_links: ignore
+
+nav:
+  - Home: index.md
+  - Documentation:
+      - 01 Epistemics: 01-epistemics.md
+      - 02 Ontology: 02-ontology.md
+      - 03 Problem statement: 03-problem-statement.md
+      - 04 Scope: 04-scope.md
+      - 05 Architecture: 05-architecture.md
+      - 06 Project plan: 06-project-plan.md
+      - 07 Traceability: 07-traceability.md
+      - 08 Delivery loop: 08-delivery-loop.md
+      - 09 Engineering conventions: 09-engineering-conventions.md
+      - 10 API surface: 10-api-surface.md
+      - Database design: db-design.md
+      - Open questions: open-questions.md
+      - "Research note: qualitative sources": research-qualitative-sources.md
+  - Decision records:
+      - 0001 Review outcomes for 01 and 02: adr/0001-review-outcomes-01-02.md
+      - "0002 Language: Python": adr/0002-language-python.md
+      - "0003 Storage: PostgreSQL": adr/0003-storage-postgresql.md
+      - 0004 Orchestration: adr/0004-orchestration.md
+      - 0005 Model provider: adr/0005-model-provider.md
+      - 0006 Data sources: adr/0006-data-sources.md
+      - 0007 Hosting: adr/0007-hosting.md
+      - 0008 AI at the centre, with human gates: adr/0008-ai-central-mlops.md
+      - 0009 ML tooling: adr/0009-ml-tooling.md
+      - 0010 Delivery loop and storyboard: adr/0010-delivery-loop-and-storyboard.md
+      - 0011 Engineering tools: adr/0011-engineering-tools.md
+      - 0012 Data schema and repository layout: adr/0012-data-schema-and-repository-layout.md
+      - 0013 Lock file and one command: adr/0013-lock-file-and-one-command.md
+      - 0014 Pull request review and merge protection: adr/0014-pr-review-and-merge-protection.md
+      - 0015 Storyboard CSV is the record: adr/0015-storyboard-csv-is-the-record.md
+      - 0016 Generated object maps: adr/0016-generated-object-maps.md
+      - 0017 API surface first: adr/0017-api-surface-first.md
+      - 0018 FastAPI for the API surface: adr/0018-fastapi-for-the-api-surface.md
+      - 0019 CI categories and supply chain: adr/0019-ci-categories-and-supply-chain.md
+      - 0020 Backend hardening and coverage: adr/0020-backend-hardening-and-coverage.md
+      - 0021 Versioning: adr/0021-versioning.md
+      - 0022 MkDocs documentation site: adr/0022-mkdocs-documentation-site.md
