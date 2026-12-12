@@ -15,6 +15,11 @@ dev = [
     "pytest-cov",
     "ruff",
 ]
+# The documentation site (ADR-0022, Proposed). Not a check CI runs, so its own group.
+docs = [
+    "mkdocs",
+    "mkdocs-material",
+]
 
 [tool.uv]
 package = false

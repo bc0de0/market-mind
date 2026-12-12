@@ -646,3 +646,7 @@ Interrupted by the owner before any work. Continued in #16.
 ### 2026-12-12 · #126
 
 > can we use open knowledge format for defining the schemas in the recommender? no code
+
+### 2026-12-12 · #127
+
+> implement mkdocs for this project
