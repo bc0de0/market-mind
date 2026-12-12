@@ -1,6 +1,6 @@
 # Recommender: a crew of single-call steps around a self-expanding, point-in-time knowledge graph
 
-Status: **Proposal for review.** A broad outline of the design behind [ADR-0022](docs/adr/0022-recommender-crew-and-knowledge-graph.md), which is Proposed. The owner chose the architecture (prompt #116), set three lenses of equal weight and a self-expanding graph (prompts #117 and #120), and placed reported figures, outcomes and people (prompt #122) · Prompts #112 to #122, 2026-12-11 and 2026-12-12 · Rewritten as an outline on `feature/76-self-expanding-graph`, cut from `dev` at `dccde12` (prompt #121) · Kept in the root, at the owner's request · Depends on: [01](docs/01-epistemics.md), [02](docs/02-ontology.md), [05](docs/05-architecture.md), [ADR-0004](docs/adr/0004-orchestration.md), [ADR-0005](docs/adr/0005-model-provider.md), [ADR-0006](docs/adr/0006-data-sources.md), [ADR-0008](docs/adr/0008-ai-central-mlops.md), [ADR-0009](docs/adr/0009-ml-tooling.md), [knowledge-graph.md](knowledge-graph.md), [local-data MCP](tools/local-data-mcp/DOCUMENTATION.md)
+Status: **Proposal for review.** A broad outline of the design behind [ADR-0022](docs/adr/0022-recommender-crew-and-knowledge-graph.md), which is Proposed. The owner chose the architecture (prompt #116), set three lenses of equal weight and a self-expanding graph (prompts #117 and #120), placed reported figures, outcomes and people (prompt #122), and set a budget line-up of models (prompt #123) · Prompts #112 to #123, 2026-12-11 and 2026-12-12 · Rewritten as an outline on `feature/76-self-expanding-graph`, cut from `dev` at `dccde12` (prompt #121) · Kept in the root, at the owner's request · Depends on: [01](docs/01-epistemics.md), [02](docs/02-ontology.md), [05](docs/05-architecture.md), [ADR-0004](docs/adr/0004-orchestration.md), [ADR-0005](docs/adr/0005-model-provider.md), [ADR-0006](docs/adr/0006-data-sources.md), [ADR-0008](docs/adr/0008-ai-central-mlops.md), [ADR-0009](docs/adr/0009-ml-tooling.md), [knowledge-graph.md](knowledge-graph.md), [local-data MCP](tools/local-data-mcp/DOCUMENTATION.md)
 
 Labels as in doc 01. **Finding**: sourced, with URL and access date. **Assumption**: ours, including every design proposal. **Open question**: the owner's to answer. **Owner**: decided by the owner in a logged prompt.
 
@@ -9,6 +9,7 @@ Labels as in doc 01. **Finding**: sourced, with URL and access date. **Assumptio
 | Topic | Where |
 |---|---|
 | The knowledge graph: building blocks, discovery, strength, point in time, the three lenses, checks, build plan | [knowledge-graph.md](knowledge-graph.md) |
+| JSON Schemas for each step: input packets, LLM outputs, graph blocks, signals, attribution, rules (prompt #124) | [recommender/schemas](recommender/schemas/README.md) |
 | The earlier detailed version of this file: input packets, output schemas, the checks per output, the OpenRouter catalog, cutoffs, costs and trial criteria | `git show de5b499:recommender.md`. Its graph section (§5) and its four pillars (§6) are replaced by `knowledge-graph.md`. The rest still stands. |
 
 ## 0. In brief
@@ -16,12 +17,12 @@ Labels as in doc 01. **Finding**: sourced, with URL and access date. **Assumptio
 | # | Result | Where |
 |---|---|---|
 | 1 | **The architecture.** A crew of single-call LLM steps around a point-in-time knowledge graph. The "chief of staff" is code: a workflow that runs jobs in a fixed order. No LLM calls another, holds a tool or chooses what runs next (Owner, #116). | §2, §3 |
-| 2 | **The crew.** Nine single-call steps. The LLM writes only categories, verbatim quotes and choices from a list. Code builds every input and checks every output. | §4 |
+| 2 | **The crew.** Five single-call LLM steps from doc 05 (L-1, L-2, L-3, L-5, L-6) and a second reader. Routing, wording and coverage are code (Owner, #123). The LLM writes only categories, verbatim quotes and choices from a list. Code builds every input and checks every output. | §4 |
 | 3 | **The graph grows by itself, from evidence.** It has no fixed node schema. Edges are found four ways: stated in a source, named together, prices moving together, tone moving together. Every record has a receipt and two clocks (Owner, #120). | §5 |
 | 4 | **Three lenses, one third each:** sentiment, historical data, news and reportings (Owner, #117, #120). Reported figures sit in news and reportings, outcomes in historical data for elapsed time only, and people in sentiment (Owner, #122). | §6 |
 | 5 | **The web** is collected forward only, by code, from fixed query templates. The search vendor is open (Q-42). | §7 |
 | 6 | **Learning** is three loops, each closed by a person. No call has a tool, a plugin or a way out. | §8 |
-| 7 | **Models through OpenRouter**, each call pinned to one provider with zero data retention. Claude 5.5 on Google Vertex; OpenAI models as second readers; open weights for older documents. | §9 |
+| 7 | **Models through OpenRouter**, budget first (Owner, #123), each call pinned to one provider with zero data retention. Haiku 5.5 on Google Vertex in every step. GPT-6 Luna on OpenAI's flex tier, at half price, as the second reader on 10% of calls. Sonnet 5.5 only after it wins a gold-set trial. | §9 |
 | 8 | **Nothing is called** until ADR-0022 and ADR-0005 are accepted, OpenRouter's terms are read and the owner sets a spend cap. | §10, §11 |
 
 ## 1. What is decided, and what is not
@@ -33,7 +34,8 @@ Labels as in doc 01. **Finding**: sourced, with URL and access date. **Assumptio
 | Three lenses of equal weight: sentiment, historical data, news and reportings | The owner's direction | Prompts #117, #120; ADR-0022 D13 |
 | A self-expanding graph with no fixed node schema, and edges found loosely | The owner's direction | Prompt #120; ADR-0022 D4 |
 | Reported figures in news and reportings; outcomes in historical data, for elapsed time only; people in sentiment | Decided by the owner | Prompt #122 |
-| The steps, the graph's design, the routing settings and the line-up | Proposed | ADR-0022, under Q-41 |
+| A budget line-up: Haiku 5.5 first, Sonnet 5.5 only after a gold-set win; no LLM for routing, wording or coverage | The owner's direction | Prompt #123; ADR-0022 D2, D10 |
+| The steps, the graph's design and the routing settings | Proposed | ADR-0022, under Q-41 |
 | A web search vendor | Open | Q-42 |
 | The stack the design runs on | Proposed | ADR-0004, 0005, 0006 and 0009 (Q-06) |
 
@@ -59,10 +61,9 @@ flowchart LR
         WEB[Web search by<br/>fixed template] --> RAW
     end
     subgraph CREW["Read · single-call steps · TB-2"]
-        TR[Triage] --> TX[L-1 Transcriber]
-        TR --> JU[L-2 Judge]
-        TX --> MA[L-3 Matcher]
-        SR[Second reader]
+        TX[L-1 Transcriber] --> MA[L-3 Matcher]
+        JU[L-2 Judge]
+        SR[Second reader,<br/>on a sample]
     end
     CK{Checks · code}
     subgraph REC["Records · TB-3"]
@@ -72,9 +73,11 @@ flowchart LR
     subgraph DEC["Decide · trained model, code, rules"]
         FE[C-05 Signals by lens,<br/>as of t] --> SC[C-06 Composite<br/>of three lenses, rank]
         SC --> RK[C-07 Risk check]
-        RK --> DR[C-08 Draft,<br/>L-4 wording]
+        RK --> DR[C-08 Draft,<br/>code templates]
     end
-    RAW --> TR
+    RAW --> RT{Route · code}
+    RT --> TX
+    RT --> JU
     TX --> CK
     JU --> CK
     MA --> CK
@@ -91,13 +94,13 @@ flowchart LR
     CV --> AQ
     AQ --> G3{G-3 Disposer}
     WF -.-> SRC
-    WF -.-> TR
+    WF -.-> RT
     WF -.-> DS
     WF -.-> FE
 
     classDef crew fill:#eef,stroke:#446
     classDef human fill:#fee,stroke:#844
-    class TR,TX,JU,MA,SR,TW crew
+    class TX,JU,MA,SR,TW crew
     class G2,G3 human
 ```
 
@@ -121,7 +124,7 @@ Assumption. Each job is idempotent: a rerun with the same key writes nothing new
 | Job | Trigger | Writes |
 |---|---|---|
 | `collect.<source>`, `collect.web` | A schedule per source; templates from the rule registry | The raw store |
-| `triage`, `read.<step>` | A new raw document; a routed document | Checked outputs, refusals |
+| `route`, `read.<step>` | A new raw document; a routed document | A route, by a registered rule; checked outputs, refusals |
 | `graph.record` | New accepted outputs or structured records | Nodes, edges, readings, receipts |
 | `graph.discover` | Daily | "Named together" and "moves together" edges, on threshold crossings |
 | `graph.merge` | Daily, by a registered rule | Merge records |
@@ -134,28 +137,25 @@ What the workflow never does: ask a model what to run next, add a source, change
 
 ## 4. The crew
 
-Assumption, except Triage and Coverage review, which ADR-0022 D2 proposes.
+Assumption. The steps are doc 05's. Routing, claim wording and coverage are code, at the owner's direction (#123).
 
 | Step | Doc 05 | Reads | Writes | Bound by cutoff? | Model (§9) |
 |---|---|---|---|---|---|
-| Triage | New | Source, form, title, first paragraphs | Document type, language, "about a listed issuer?" | No | Haiku 5.5 |
-| Matcher | L-3 | A name, its sentence, candidates from the ID map and the graph's nodes as of `t` | One candidate key, or `none`, which makes a provisional node | No | Sonnet 5.5; GPT-6.2 Sol second |
-| Transcriber | L-1 | Labelled paragraphs; a fixed field list | Per field: paragraph, exact quote, or `not_found`. For the graph: names, relation phrases, descriptors, role phrases, each verbatim, and a coarse kind guess. | No | Sonnet 5.5; Opus 5.5 for long filings; GPT-6.2 Sol second |
-| Judge | L-2 | Masked paragraphs; the 22 categories | Events: category, tone, materiality, paragraph, quote. Tone about a role node, for sentiment. | **Yes** | Sonnet 5.5 forward, GPT-6 Luna second; gpt-oss-120b and Gemma 4 for older documents |
+| Matcher | L-3 | A name, its sentence, candidates from the ID map and the graph's nodes as of `t` | One candidate key, or `none`, which makes a provisional node | No | Haiku 5.5; GPT-6 Luna second; Sonnet 5.5 challenger |
+| Transcriber | L-1 | Labelled paragraphs; a fixed field list | Per field: paragraph, exact quote, or `not_found`. For the graph: names, relation phrases, descriptors, role phrases, each verbatim, and a coarse kind guess. | No | Haiku 5.5, on sections code cuts to at most 100,000 tokens; GPT-6 Luna second; Sonnet 5.5 challenger |
+| Judge | L-2 | Masked paragraphs; the 22 categories | Events: category, tone, materiality, paragraph, quote. Tone about a role node, for sentiment. | **Yes** | Haiku 5.5, forward; GPT-6 Luna second; Sonnet 5.5 challenger. Older documents deferred. |
 | Second reader | As the step it mirrors | The same packet | The same schema, from another model family | As the step | §9 |
-| Wording | L-4 | Attributions computed by code, with placeholders | Claim text with placeholders | No | Haiku 5.5 |
-| Thesis watcher | L-5 | Passages retrieved from new documents; the claims of an open recommendation | Per claim: contradicts, supports or unrelated, with a quote. Output goes only to the alert queue. | **Yes** | Sonnet 5.5 |
+| Thesis watcher | L-5 | Passages retrieved from new documents; the claims of an open recommendation | Per claim: contradicts, supports or unrelated, with a quote. Output goes only to the alert queue. | **Yes** | Haiku 5.5 |
 | Digest | L-6 | Tables of the run log and audit, made by code | Headed bullets with placeholders | No | Haiku 5.5 |
-| Coverage review | New | Coverage rows made by code | A reason and an action per row, from enums. Added only if it beats the coverage rules. | No | Haiku 5.5 |
 
-Not LLM steps: retrieval, every discovery method of the graph, signals, the scorer (C-06), the risk check (C-07) and every gate.
+Not LLM steps: routing, claim wording (code templates; doc 05 C-08 allows but does not require a model), coverage rules, retrieval, every discovery method of the graph, signals, the scorer (C-06), the risk check (C-07) and every gate.
 
 **Rules for every call** (ADR-0022 D3; detail in `de5b499` §4):
 
 - Code writes the envelope: IDs, versions, hashes, `knowable_at`, the cutoff flag, tokens, cost and the provider that served the call. The LLM writes only the payload.
-- Every output is checked: the schema (E-41); a quote must be a verbatim substring; a choice must be one it was given; no digit outside a placeholder in L-4 and L-6; the cutoff flag set by code (E-43).
+- Every output is checked: the schema (E-41); a quote must be a verbatim substring; a choice must be one it was given; no digit outside a placeholder in L-6; the cutoff flag set by code (E-43).
 - A schema-invalid output is retried at most twice (E-45). A valid output is never re-rolled (INV-012).
-- **The second reader.** Two model families read the same packet. A rule registered before any output is seen combines them. Where they disagree, the output is `disputed`, kept out of signals and sent to the gold-set queue. It starts on a sample, because it doubles its step's cost.
+- **The second reader.** Two model families read the same packet. A rule registered before any output is seen combines them. Where they disagree, the output is `disputed`, kept out of signals and sent to the gold-set queue. It reads 10% of calls, at a rate that becomes a registered rule.
 - Numbers come from code, never from the model. "18%" lives only inside a quote, and code parses it (INV-020).
 
 ## 5. The knowledge graph
@@ -200,10 +200,10 @@ Assumption. Every source passes data admission (C-18), with its terms read befor
 |---|---|---|---|
 | NSE prices, delivery, indices | Code only | Assumed next IST midnight | Collected (MCP) |
 | SEC submissions and XBRL facts | Code only | Acceptance time | Collected, 60 companies |
-| SEC filing text | Triage, then L-1, L-2, L-3 | Acceptance time | Not collected (F-019) |
-| News feeds | Triage, then L-2 and L-3 | Feed time, or the fetch if later | Collected (MCP) |
-| NSE and BSE announcements | Triage, then L-1, L-2, L-3 | The exchange's time stamp (Q-28) | Not collected (F-020) |
-| Web search results | Triage, then L-1, L-2, L-3 | Fetch time | Waits on Q-42 |
+| SEC filing text | Code routes to L-1, L-2, L-3 | Acceptance time | Not collected (F-019) |
+| News feeds | Code routes to L-2 and L-3 | Feed time, or the fetch if later | Collected (MCP) |
+| NSE and BSE announcements | Code routes to L-1, L-2, L-3 | The exchange's time stamp (Q-28) | Not collected (F-020) |
+| Web search results | Code routes to L-1, L-2, L-3 | Fetch time | Waits on Q-42 |
 
 **The web collector** is code, never a model.
 
@@ -227,8 +227,8 @@ Forbidden (ADR-0022 D8; INV-027): a model that edits its own prompt, schema, sou
 | Ingredient | How it is cut |
 |---|---|
 | A way out | No call has a tool or a plugin. An output reaches only a schema check, then a store or the alert queue. |
-| Untrusted content | Read only by Triage, L-1, L-2, L-3 and L-5. Their packets carry public text and public candidates. |
-| Private data | Read only by L-4 and L-6, whose packets carry no outside text. L-5 is the exception; its output goes only to the alert queue. |
+| Untrusted content | Read only by L-1, L-2, L-3 and L-5. Their packets carry public text and public candidates. |
+| Private data | Read only by L-6, whose packets carry no outside text. Claims are worded by code templates. L-5 is the exception; its output goes only to the alert queue. |
 
 The STRIDE pass for TB-1, TB-2 and TB-3 is in `de5b499` §9.2. It still holds. For the graph it adds a poisoning risk under T and D: a planted story could create nodes and edges. Independent receipts, origin limits and growth alerts bound it ([knowledge-graph.md](knowledge-graph.md) §10).
 
@@ -245,22 +245,20 @@ The STRIDE pass for TB-1, TB-2 and TB-3 is in `de5b499` §9.2. It still holds. F
 
 Code refuses an alias, a `:free` or `:online` variant, and any `plugins` field. It reads back the provider that served each call. A call served by another provider is refused.
 
-**The line-up.** Assumption: candidates for trials (ADR-0022 D10). **Finding:** endpoints and prices from OpenRouter's public [models API](https://openrouter.ai/api/v1/models) and [ZDR list](https://openrouter.ai/api/v1/endpoints/zdr), accessed 2026-12-12. USD per million tokens, input / output.
+**The line-up.** Budget first, at the owner's direction (#123). Assumption: candidates for trials (ADR-0022 D10). **Finding:** endpoints and prices from OpenRouter's public [models API](https://openrouter.ai/api/v1/models), each model's endpoints list and the [ZDR list](https://openrouter.ai/api/v1/endpoints/zdr), accessed 2026-12-12. USD per million tokens, input / output.
 
 | Role | Model | Endpoint | Price | Cutoff used |
 |---|---|---|---|---|
-| Triage, L-4, L-6, Coverage review | `anthropic/claude-haiku-5.5` | Google Vertex | 0.10 / 0.50 | 30 Sep 2026 |
-| L-3, L-1, L-2 forward, L-5 | `anthropic/claude-sonnet-5.5` | Google Vertex | 2 / 10 | 30 Sep 2026 |
-| L-1, long filings | `anthropic/claude-opus-5.5` | Google Vertex | 4 / 20 | 30 Sep 2026 |
-| Second reader, L-1 and L-3 | `openai/gpt-6.2-sol` | OpenAI | 2 / 10 | 30 Sep 2026 |
-| Second reader, L-2 forward | `openai/gpt-6-luna` | OpenAI | 0.10 / 0.50 | 31 Aug 2026 |
-| L-2, older documents | `openai/gpt-oss-120b` | DeepInfra, bf16 | 0.037 / 0.17 | 30 Sep 2024 |
-| Second reader, L-2 older documents | `google/gemma-4-26b-a4b-it` | CoreWeave, bf16 | 0.10 / 0.30 | 30 Apr 2025 |
-| Challengers | `anthropic/claude-haiku-5.5` for L-2; `openai/gpt-oss-20b` for L-2 on older documents | As above | 0.03 / 0.14 for gpt-oss-20b | As above |
+| L-3, L-1, L-2 forward, L-5, L-6 | `anthropic/claude-haiku-5.5` | Google Vertex | 0.10 / 0.50 | 30 Sep 2026 |
+| Second reader for L-3, L-1 and L-2, on 10% of calls | `openai/gpt-6-luna` | OpenAI, flex tier | 0.05 / 0.25 | 31 Aug 2026 |
+| Challenger for L-3, L-1 and L-2, gold set only | `anthropic/claude-sonnet-5.5` | Google Vertex | 2 / 10 | 30 Sep 2026 |
 
-- Google Vertex is the only endpoint with both strict schemas and zero data retention for Claude 5.5. Claude Fable 5.2 has no endpoint with zero data retention.
-- `cutoff_used` follows the margin proposed under Q-25: the maker's stated month's end plus one quarter. The cutoffs for GPT-6.x, gpt-oss and Gemma 4 must be re-read at the maker's page before their rows are registered (E-47).
-- Cost, our arithmetic on assumed token counts: from about $0.20 per 1,000 triage calls to $22 per 1,000 filing sections transcribed by Sonnet 5.5 (`de5b499` §10.6).
+- **Haiku first.** Sonnet 5.5 costs twenty times as much per token. It replaces Haiku on a step only if it beats Haiku on that step's gold set (SC-8).
+- **Cheaper without a change of model.** OpenAI serves GPT-6 Luna on a `flex` service tier at half its standard price, with zero data retention. The `:batch` variants of Haiku 5.5 and GPT-6 Luna are also half price, but only endpoints without zero data retention serve them, so they are not used. What the flex tier promises on speed and availability was not read.
+- **Cheaper models, not taken.** The catalog lists cheaper models with strict schemas, such as gpt-oss-120b, gpt-oss-20b, Gemma 4 and older Mistral, Llama and GPT models. None has shown on a gold set that it reads as well as Haiku 5.5. Most have no cutoff from their maker (E-47). They can join as challengers, as registered trials.
+- **Not LLM steps.** Routing, claim wording and coverage are code. Code cuts long filings into sections, so there is no long-filing model. Judgements on documents before a model's cutoff are deferred, which leaves the sentiment lens without history for now.
+- `cutoff_used` follows the margin proposed under Q-25: the maker's stated month's end plus one quarter. GPT-6 Luna's cutoff must be re-read at the maker's page before its row is registered (E-47).
+- **Cost**, our arithmetic on the assumed token counts of `de5b499` §10.6, per 1,000 calls: L-3 $0.11, L-2 $0.30, L-5 $0.38, L-1 $1.10 per filing section. Sonnet 5.5 would cost twenty times as much. A second reader on 10% of calls adds about 5%.
 
 **Keys.** **Finding:** a management key "cannot be used to make API calls to OpenRouter's completion endpoints"; it creates keys and sets budgets ([management keys](https://openrouter.ai/docs/guides/overview/auth/management-api-keys), accessed 2026-12-12). So calls use an ordinary key, `LLM_API_KEY`, created with a credit limit. The management key stays on the owner's machine, never where jobs run.
 
@@ -272,17 +270,17 @@ Once ADR-0022 and ADR-0005 are accepted, OpenRouter's terms are read and a spend
 
 1. **Tier 4 on price features**, the floor every other part must beat (BL-205, BL-304), once a licensed dataset exists.
 2. **The graph's tables**, nodes from the ID map, price readings and "prices move together" edges ([knowledge-graph.md](knowledge-graph.md) §14, steps 1 and 2).
-3. **L-3 on headlines**: Sonnet 5.5 against GPT-6.2 Sol. Then mentions and "named together" edges.
-4. **Triage and L-2 on headlines and 8-K records**, against the rule baseline.
+3. **L-3 on headlines**: Haiku 5.5, with GPT-6 Luna as second reader and Sonnet 5.5 as challenger. Then mentions and "named together" edges.
+4. **Routing rules, and L-2 on headlines and 8-K records**, against the rule baseline.
 5. **L-1 on SEC 10-K text**, with a declared contact. Stated edges and provisional nodes.
 6. **Tone by L-2, forward**, role nodes, and "tone moves together" edges.
 7. **Signals per lens and the rung 0 composite**, in shadow.
-8. **Coverage rules**; Coverage review only if it beats them.
+8. **Coverage rules**, by code.
 9. **The web collector**, after Q-42.
 
 ## 11. Decisions for the owner
 
-Decided: the reshaped form and models from OpenRouter (#116); three lenses of equal weight and a self-expanding graph (#117, #120); where reported figures, outcomes and people sit (#122).
+Decided: the reshaped form and models from OpenRouter (#116); three lenses of equal weight and a self-expanding graph (#117, #120); where reported figures, outcomes and people sit (#122); a budget line-up (#123).
 
 | # | Decision | Item | Blocks |
 |---|---|---|---|
@@ -306,7 +304,7 @@ Decisions 10 to 12 have no Q-item yet. Q-41 points to them.
 | Not done | Why |
 |---|---|
 | No model was called, downloaded or signed up for. No spend. OpenRouter's public catalog was read without a key. | ADR-0022 and ADR-0005 are Proposed |
-| OpenRouter's terms were not read | Q-41 |
+| OpenRouter's terms were not read, nor what OpenAI's flex tier promises on speed and availability | Q-41 |
 | The MCP was not run. Every volume is as its author documented it. | Not installed on this machine |
 | No graph, table, job or signal was built | A proposal; code waits on the `dl-code` preconditions |
 | No lens signal or composite was computed or tested | No data pull; the lenses lack depth together before 2026-12-10 |
