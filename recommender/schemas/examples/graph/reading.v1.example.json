@@ -1,0 +1,29 @@
+{
+  "id": "rd-880011",
+  "block": "reading",
+  "knowable_at": "2026-05-20T00:00:00Z",
+  "recorded_at": "2026-05-20T04:00:00Z",
+  "made_by": {
+    "kind": "parser",
+    "ref": "returns-lib:v1"
+  },
+  "run_id": "run-2026-05-20-graph-record",
+  "status": "accepted",
+  "supersedes": null,
+  "node_id": "n-0007",
+  "measure": "excess_return_net_63d",
+  "event_at": "2026-05-19T20:00:00Z",
+  "content": {
+    "value": 0.021,
+    "number": 0.021,
+    "unit": "ratio",
+    "period": {
+      "start": "2026-02-20",
+      "end": "2026-05-19"
+    },
+    "quote": null,
+    "horizon": "63 trading days",
+    "observation_class": null,
+    "at_or_before_cutoff": null
+  }
+}

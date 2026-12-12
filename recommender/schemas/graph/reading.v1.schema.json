@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:market-mind:recommender:graph:reading:v1",
+  "title": "Graph reading",
+  "description": "A value about one node (knowledge-graph.md §3): a price, a reported figure, a tone, a matured outcome, a new name or attribute. Measures are free; code groups them by the measure-group rule, which also gives the lens. A restatement is a new reading (INV-010). Content is open.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/record_id"
+    },
+    "knowable_at": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/utc"
+    },
+    "recorded_at": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/utc"
+    },
+    "made_by": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/made_by"
+    },
+    "run_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/run_id"
+    },
+    "status": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/status"
+    },
+    "supersedes": {
+      "anyOf": [
+        {
+          "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/record_id"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "block": {
+      "const": "reading"
+    },
+    "node_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/record_id"
+    },
+    "measure": {
+      "type": "string",
+      "description": "What the source calls it, an XBRL concept, or a measure code computes."
+    },
+    "event_at": {
+      "anyOf": [
+        {
+          "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/utc",
+          "description": "When the fact happened (PRIM-001). Null when the source gives no time."
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "content": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "value"
+      ],
+      "description": "Open content. value is as the source wrote it or as code computed it.",
+      "properties": {
+        "value": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        "number": {
+          "anyOf": [
+            {
+              "type": "number",
+              "description": "The number code parsed from a quoted value."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "period": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "start": {
+                  "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/date"
+                },
+                "end": {
+                  "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/date"
+                }
+              },
+              "required": [
+                "start",
+                "end"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "quote": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "horizon": {
+          "anyOf": [
+            {
+              "type": "string",
+              "description": "For a matured outcome: the registered horizon. knowable_at is never before it ends (INV-014)."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observation_class": {
+          "anyOf": [
+            {
+              "enum": [
+                "reported",
+                "transcribed",
+                "judgement"
+              ],
+              "description": "ObservationClass in the API surface. Null for a reading code computes."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "at_or_before_cutoff": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "required": [
+    "id",
+    "block",
+    "knowable_at",
+    "recorded_at",
+    "made_by",
+    "run_id",
+    "status",
+    "supersedes",
+    "node_id",
+    "measure",
+    "event_at",
+    "content"
+  ],
+  "additionalProperties": false
+}

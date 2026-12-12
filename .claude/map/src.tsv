@@ -2,7 +2,7 @@ path	kind	label	defs	links
 .claude/skills/delivery-loop/scripts/storyboard.ps1	harness	Read and write storyboard.xlsx through Excel, keeping its formulas, drop-downs…	-	-
 .claude/skills/dl-validate/scripts/check_docs.py	harness	Check the docs, the harness and the storyboard export for broken references.	Findings,Doc,slugify(),log_starts(),strip_link_targets(),strip_code_spans(),collect_docs(),read_board(),defined_ids(),cited_ids(),check_ids(),check_links(),check_sections(),adr_status(),check_register(),check_board(),list_values(),check_listed(),computed_ready(),check_ready(),check_epic_counts(),check_diagrams(),check_hygiene(),check_maps(),main()	imports:.claude/skills/dl-validate/scripts/object_map.py
 .claude/skills/dl-validate/scripts/object_map.py	harness	Build the object maps: three directed graphs of the repository (ADR-0016).	MapError,Node,clean(),cut(),cells(),ids_in(),id_key(),link_cell(),tsv(),state_of(),expand_ranges(),table_rows(),section_tables(),doc_key(),kind_of(),defining_rows(),trace_edges(),doc_refs(),docs_rows(),stage_nodes(),sprint_nodes(),gate_nodes(),board_nodes(),adr_nodes(),component_nodes(),question_nodes(),summary_nodes(),state_rows(),tracked_files(),source_kind(),read_text(),module_name(),first_line(),public_names(),resolve(),imports_of(),describe_python(),describe_project(),import_contracts(),describe_other(),src_rows(),build(),stale(),write(),main()	imports:.claude/skills/dl-validate/scripts/check_docs.py
-.env.example	config	Copy to .env and fill in. Never commit .env.	APP_ENV,LOG_LEVEL,API_PORT,LLM_API_KEY,OPENROUTER_MANAGEMENT_KEY,LLM_BASE_URL,LLM_TRIAGE_MODEL,LLM_TRIAGE_ENDPOINT,LLM_MATCHER_MODEL,LLM_MATCHER_ENDPOINT,LLM_MATCHER_SECOND_MODEL,LLM_MATCHER_SECOND_ENDPOINT,LLM_TRANSCRIBER_MODEL,LLM_TRANSCRIBER_ENDPOINT,LLM_TRANSCRIBER_LONG_MODEL,LLM_TRANSCRIBER_LONG_ENDPOINT,LLM_TRANSCRIBER_SECOND_MODEL,LLM_TRANSCRIBER_SECOND_ENDPOINT,LLM_JUDGE_MODEL,LLM_JUDGE_ENDPOINT,LLM_JUDGE_SECOND_MODEL,LLM_JUDGE_SECOND_ENDPOINT,LLM_JUDGE_HISTORY_MODEL,LLM_JUDGE_HISTORY_ENDPOINT,LLM_JUDGE_HISTORY_QUANT,LLM_JUDGE_HISTORY_SECOND_MODEL,LLM_JUDGE_HISTORY_SECOND_ENDPOINT,LLM_JUDGE_HISTORY_SECOND_QUANT,LLM_THESIS_MODEL,LLM_THESIS_ENDPOINT,LLM_WORDING_MODEL,LLM_WORDING_ENDPOINT,LLM_DIGEST_MODEL,LLM_DIGEST_ENDPOINT,LLM_COVERAGE_MODEL,LLM_COVERAGE_ENDPOINT,LLM_JUDGE_CHALLENGER_MODEL,LLM_JUDGE_CHALLENGER_ENDPOINT,LLM_JUDGE_HISTORY_CHALLENGER_MODEL,LLM_JUDGE_HISTORY_CHALLENGER_ENDPOINT,LLM_JUDGE_HISTORY_CHALLENGER_QUANT,MARKET_DATA_API_KEY,DATABASE_URL,SEC_CONTACT,MM_PG_ADMIN_PASSWORD,MM_PG_READER_PASSWORD,MM_PG_BUILDER_PASSWORD	cites:ADR-0005,ADR-0020,ADR-0022,C-12,E-75,E-76,RB-1
+.env.example	config	Copy to .env and fill in. Never commit .env.	APP_ENV,LOG_LEVEL,API_PORT,LLM_API_KEY,OPENROUTER_MANAGEMENT_KEY,LLM_BASE_URL,LLM_MATCHER_MODEL,LLM_MATCHER_ENDPOINT,LLM_MATCHER_SECOND_MODEL,LLM_MATCHER_SECOND_ENDPOINT,LLM_MATCHER_SECOND_SAMPLE,LLM_TRANSCRIBER_MODEL,LLM_TRANSCRIBER_ENDPOINT,LLM_TRANSCRIBER_MAX_INPUT_TOKENS,LLM_TRANSCRIBER_SECOND_MODEL,LLM_TRANSCRIBER_SECOND_ENDPOINT,LLM_TRANSCRIBER_SECOND_SAMPLE,LLM_JUDGE_MODEL,LLM_JUDGE_ENDPOINT,LLM_JUDGE_SECOND_MODEL,LLM_JUDGE_SECOND_ENDPOINT,LLM_JUDGE_SECOND_SAMPLE,LLM_THESIS_MODEL,LLM_THESIS_ENDPOINT,LLM_DIGEST_MODEL,LLM_DIGEST_ENDPOINT,LLM_MATCHER_CHALLENGER_MODEL,LLM_MATCHER_CHALLENGER_ENDPOINT,LLM_TRANSCRIBER_CHALLENGER_MODEL,LLM_TRANSCRIBER_CHALLENGER_ENDPOINT,LLM_JUDGE_CHALLENGER_MODEL,LLM_JUDGE_CHALLENGER_ENDPOINT,MARKET_DATA_API_KEY,DATABASE_URL,SEC_CONTACT,MM_PG_ADMIN_PASSWORD,MM_PG_READER_PASSWORD,MM_PG_BUILDER_PASSWORD	cites:ADR-0005,ADR-0020,ADR-0022,C-12,E-73,E-75,E-76,RB-1
 .gitattributes	config	Text is stored with LF line ends in the repository.	-	-
 .github/CODEOWNERS	config	ADR-0014 D5 (Proposed). The owner reviews these paths themselves (doc 08 §5…	-	cites:ADR-0014,R-11
 .github/copilot-instructions.md	config	Review instructions for GitHub Copilot	-	cites:ADR-0008,ADR-0014,E-02,E-06,E-103,INV-010,INV-014,INV-020,INV-021,INV-022,INV-024,INV-026,INV-027,RB-1,RB-2,RB-3,RB-4
@@ -25,6 +25,56 @@ packages/returns/src/mm_returns/__init__.py	module	The shared returns library: t
 packages/returns/src/mm_returns/py.typed	config	-	-	-
 packages/returns/tests/test_returns_package.py	test	Unit test: the returns package imports and declares a version (ST-101).	test_version_is_declared()	imports:packages/returns/src/mm_returns/__init__.py cites:ST-101
 pyproject.toml	package	Workspace root. The product is the three packages under packages/ (ADR-0002…	market-mind	needs:packages/evaluation/pyproject.toml,packages/generation/pyproject.toml,packages/returns/pyproject.toml,src/pyproject.toml uses:httpx2,import-linter,mypy,pre-commit,pytest,pytest-cov,ruff cites:ADR-0002,ADR-0011,ADR-0012,E-18
+recommender/schemas/collect/source-document.v1.schema.json	config	-	-	cites:ADR-0003,ADR-0006,C-01,C-18,PRIM-002,TB-1
+recommender/schemas/common/defs.v1.schema.json	config	-	-	cites:ADR-0022,C-12,G-4,H-4,PRIM-002,PRIM-004,PRIM-009,PRIM-010,PRIM-015,RB-4
+recommender/schemas/decide/attribution.v1.schema.json	config	-	-	cites:C-08,INV-023,PRIM-011,PRIM-016
+recommender/schemas/examples/graph/edge.v1.computed.example.json	config	-	-	-
+recommender/schemas/examples/graph/edge.v1.example.json	config	-	-	-
+recommender/schemas/examples/graph/merge.v1.example.json	config	-	-	-
+recommender/schemas/examples/graph/node.v1.example.json	config	name: the Hsinchu panel plant	-	-
+recommender/schemas/examples/graph/reading.v1.example.json	config	-	-	-
+recommender/schemas/examples/graph/receipt.v1.example.json	config	-	-	-
+recommender/schemas/examples/read/l1-transcriber.out.v1.example.json	config	name: Northwind Retail	-	-
+recommender/schemas/examples/read/l2-judge.out.v1.example.json	config	-	-	-
+recommender/schemas/examples/read/l3-matcher.in.v1.example.json	config	name: Northwind Retail	-	-
+recommender/schemas/examples/read/l3-matcher.out.v1.example.json	config	-	-	-
+recommender/schemas/examples/rules/graph-settings.v1.example.json	config	-	-	-
+recommender/schemas/examples/signals/composite.v1.example.json	config	-	-	-
+recommender/schemas/examples/watch/l5-thesis-watcher.out.v1.example.json	config	-	-	-
+recommender/schemas/examples/watch/l6-digest.out.v1.example.json	config	-	-	-
+recommender/schemas/graph/edge.v1.schema.json	config	-	-	cites:G-4
+recommender/schemas/graph/envelope.v1.schema.json	config	-	-	-
+recommender/schemas/graph/merge.v1.schema.json	config	-	-	-
+recommender/schemas/graph/node.v1.schema.json	config	-	-	cites:PRIM-003,PRIM-004
+recommender/schemas/graph/reading.v1.schema.json	config	-	-	cites:INV-010,INV-014,PRIM-001
+recommender/schemas/graph/receipt.v1.schema.json	config	-	-	-
+recommender/schemas/read/call-envelope.v1.schema.json	config	-	-	cites:ADR-0022,E-43,E-45,INV-025
+recommender/schemas/read/check-result.v1.schema.json	config	-	-	-
+recommender/schemas/read/l1-transcriber.in.v1.schema.json	config	-	-	cites:L-1,TB-2
+recommender/schemas/read/l1-transcriber.out.v1.schema.json	config	-	-	cites:INV-020,L-1
+recommender/schemas/read/l2-judge.in.v1.schema.json	config	-	-	cites:L-2,TB-2
+recommender/schemas/read/l2-judge.out.v1.schema.json	config	-	-	cites:E-43,INV-014,INV-020,L-2,Q-24
+recommender/schemas/read/l3-matcher.in.v1.schema.json	config	-	-	cites:L-3,TB-2
+recommender/schemas/read/l3-matcher.out.v1.schema.json	config	-	-	cites:L-3
+recommender/schemas/read/second-reading.v1.schema.json	config	-	-	cites:INV-012
+recommender/schemas/route/route-decision.v1.schema.json	config	-	-	-
+recommender/schemas/rules/field-list.v1.schema.json	config	-	-	cites:G-4,L-1
+recommender/schemas/rules/graph-settings.v1.schema.json	config	-	-	cites:E-73,G-4
+recommender/schemas/rules/measure-group.v1.schema.json	config	-	-	cites:G-4
+recommender/schemas/rules/relation-group.v1.schema.json	config	-	-	cites:G-4
+recommender/schemas/rules/role-list.v1.schema.json	config	-	-	cites:G-4
+recommender/schemas/rules/route-rule.v1.schema.json	config	-	-	cites:G-4
+recommender/schemas/rules/signal-definition.v1.schema.json	config	-	-	cites:G-4,INV-011,INV-012,PRIM-007
+recommender/schemas/rules/web-template.v1.schema.json	config	-	-	cites:ADR-0006,ADR-0022,G-4
+recommender/schemas/runs/snapshot.v1.schema.json	config	-	-	cites:INV-025
+recommender/schemas/signals/composite.v1.schema.json	config	-	-	cites:ADR-0022,G-4,PRIM-009
+recommender/schemas/signals/lens-score.v1.schema.json	config	-	-	cites:ADR-0008
+recommender/schemas/signals/signal-value.v1.schema.json	config	-	-	cites:C-05,PRIM-008
+recommender/schemas/watch/coverage-row.v1.schema.json	config	-	-	cites:ADR-0022,G-3
+recommender/schemas/watch/l5-thesis-watcher.in.v1.schema.json	config	-	-	cites:L-5
+recommender/schemas/watch/l5-thesis-watcher.out.v1.schema.json	config	-	-	cites:G-3,L-5
+recommender/schemas/watch/l6-digest.in.v1.schema.json	config	-	-	cites:L-6
+recommender/schemas/watch/l6-digest.out.v1.schema.json	config	-	-	cites:L-6
 src/backend/__init__.py	module	The market-mind API surface (doc 10).	-	-
 src/backend/__main__.py	module	Serve the surface on this machine: `uv run python -m backend [--port N]…	parse(),server_config(),dump_openapi(),main()	imports:src/backend/controllers/docs.py,src/backend/core/logs.py,src/backend/core/settings.py,src/backend/main.py uses:uvicorn cites:ADR-0020,E-07,RB-1,RB-3,TB-6
 src/backend/controllers/__init__.py	module	HTTP routes, request checks, the edge and the error envelope. No business rules.	-	-

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:market-mind:recommender:read:l3-matcher-out:v1",
+  "title": "L-3 Matcher output",
+  "description": "Strict output. One candidate key, or none, which makes a provisional node. Code checks the key is one it gave (check: choice).",
+  "type": "object",
+  "properties": {
+    "choice": {
+      "type": "string",
+      "description": "A key from the candidates, or the word none."
+    }
+  },
+  "required": [
+    "choice"
+  ],
+  "additionalProperties": false
+}

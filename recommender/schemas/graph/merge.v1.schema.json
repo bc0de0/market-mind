@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:market-mind:recommender:graph:merge:v1",
+  "title": "Graph merge",
+  "description": "A record that two nodes are one thing, or, with undoes set, that a merge no longer holds (knowledge-graph.md §8). Made by a registered rule on a hard identifier, or by a named person. All typed columns, no free content.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/record_id"
+    },
+    "knowable_at": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/utc"
+    },
+    "recorded_at": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/utc"
+    },
+    "made_by": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/made_by"
+    },
+    "run_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/run_id"
+    },
+    "status": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/status"
+    },
+    "supersedes": {
+      "anyOf": [
+        {
+          "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/record_id"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "block": {
+      "const": "merge"
+    },
+    "kept_node": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/record_id"
+    },
+    "joined_node": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/record_id"
+    },
+    "undoes": {
+      "anyOf": [
+        {
+          "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/record_id"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "basis": {
+      "enum": [
+        "rule",
+        "person"
+      ]
+    },
+    "rule": {
+      "anyOf": [
+        {
+          "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/rule_ref"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "actor": {
+      "anyOf": [
+        {
+          "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/actor_id"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "cites": {
+      "description": "The receipts it rests on.",
+      "type": "array",
+      "items": {
+        "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/record_id"
+      }
+    }
+  },
+  "required": [
+    "id",
+    "block",
+    "knowable_at",
+    "recorded_at",
+    "made_by",
+    "run_id",
+    "status",
+    "supersedes",
+    "kept_node",
+    "joined_node",
+    "undoes",
+    "basis",
+    "rule",
+    "actor",
+    "cites"
+  ],
+  "additionalProperties": false
+}

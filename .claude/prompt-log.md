@@ -595,3 +595,54 @@ Interrupted by the owner before any work. Continued in #16.
 ### 2026-12-12 · #122
 
 > to answer the 3 questions - #1 yes #2 yes outcomes are part of historical data for elasped time never for forcasted or future dates #3 people are sentiment - good people give good vibes
+
+### 2026-12-12 · #123
+
+> ```
+> # Production steps: Haiku first; Sonnet only after it wins a gold-set trial
+> LLM_MATCHER_MODEL=anthropic/claude-haiku-5.5
+> LLM_MATCHER_ENDPOINT=google-vertex/global
+> LLM_MATCHER_SECOND_MODEL=openai/gpt-6-luna
+> LLM_MATCHER_SECOND_ENDPOINT=openai
+> LLM_MATCHER_SECOND_SAMPLE=0.10
+>
+> LLM_TRANSCRIBER_MODEL=anthropic/claude-haiku-5.5
+> LLM_TRANSCRIBER_ENDPOINT=google-vertex/global
+> LLM_TRANSCRIBER_MAX_INPUT_TOKENS=100000
+> LLM_TRANSCRIBER_SECOND_MODEL=openai/gpt-6-luna
+> LLM_TRANSCRIBER_SECOND_ENDPOINT=openai
+> LLM_TRANSCRIBER_SECOND_SAMPLE=0.10
+>
+> LLM_JUDGE_MODEL=anthropic/claude-haiku-5.5
+> LLM_JUDGE_ENDPOINT=google-vertex/global
+> LLM_JUDGE_SECOND_MODEL=openai/gpt-6-luna
+> LLM_JUDGE_SECOND_ENDPOINT=openai
+> LLM_JUDGE_SECOND_SAMPLE=0.10
+>
+> LLM_THESIS_MODEL=anthropic/claude-haiku-5.5
+> LLM_THESIS_ENDPOINT=google-vertex/global
+> LLM_DIGEST_MODEL=anthropic/claude-haiku-5.5
+> LLM_DIGEST_ENDPOINT=google-vertex/global
+>
+> # Challengers: gold set only, never in production
+> LLM_MATCHER_CHALLENGER_MODEL=anthropic/claude-sonnet-5.5
+> LLM_TRANSCRIBER_CHALLENGER_MODEL=anthropic/claude-sonnet-5.5
+> LLM_JUDGE_CHALLENGER_MODEL=anthropic/claude-sonnet-5.5
+>
+> # Removed: TRIAGE (code routes), TRANSCRIBER_LONG/Opus (code cuts sections),
+> # WORDING (code templates), JUDGE_HISTORY_* (deferred), COVERAGE (see note)
+> ```
+>
+> use this models for budget friendliness instead in env if you find cheaper models change it to the cheaper version without compromising quality
+
+### 2026-12-12 · #124
+
+> design the schema as per the recommender,md now for each step of the recommender pipeline where needed, keep the schema open ended where needed create it in /recommender/schemas
+
+### 2026-12-12 · #125
+
+> yes push to dev, skip the hooks
+
+### 2026-12-12 · #126
+
+> can we use open knowledge format for defining the schemas in the recommender? no code

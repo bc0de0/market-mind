@@ -1,0 +1,16 @@
+{
+  "sections": [
+    {
+      "heading": "failures",
+      "bullets": [
+        "{{runs_failed}} of {{runs_total}} runs failed; all were collector timeouts."
+      ]
+    },
+    {
+      "heading": "graph_growth",
+      "bullets": [
+        "{{nodes_born}} provisional nodes were born, inside the band."
+      ]
+    }
+  ]
+}

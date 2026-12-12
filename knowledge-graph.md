@@ -131,6 +131,8 @@ A measure is whatever the source calls it: an XBRL concept, a phrase copied from
 
 What is learned about a node after its birth is a reading, never an edit: a new name, a new attribute, a new figure. So the node record is written once.
 
+The JSON Schemas for the five blocks are in [recommender/schemas/graph](recommender/schemas/README.md) (prompt #124). Receipt and merge are typed columns only, as in §3.3. The lens is not stored: it follows from an edge's method and from a reading's measure group.
+
 ### 3.3 The blocks together
 
 ```mermaid
@@ -303,7 +305,7 @@ sequenceDiagram
 | Co-movement from a shared cause | Two names in one sector move with the sector | Returns net of the market. A sector-net version is a choice for the owner (§13, decision 2). |
 | Named together because news is busy | Mentions follow attention, and attention follows events (INV-011) | Degree and counts of links are not signals (§9) |
 | Stated by one loud origin | One publisher repeating itself | Strength counts origins, not copies (§6.1) |
-| A phrase read the wrong way round | "Acme buys from Bolt" | L-1 picks the order from the sentence, and the second reader checks it ([recommender.md](recommender.md) §4) |
+| A phrase read the wrong way round | "Acme buys from Bolt" | L-1 picks the order from the sentence, and the second reader checks a sample of calls ([recommender.md](recommender.md) §4) |
 
 ## 6. Strength, fading and views
 
@@ -503,7 +505,7 @@ Assumption. Each step waits on what its last column names. [recommender.md](reco
 |---|---|---|---|
 | 1 | The five tables; "as of" reads in both modes; nodes from the ID map; receipts from the document store | – | ADR-0022 and ADR-0004 accepted; the ID map (H-4) |
 | 2 | Price and volume readings; matured outcomes from the shared returns library; "prices move together" edges | Historical data | Licensed history (ADR-0006); corporate actions (H-3); decision 2 |
-| 3 | XBRL figures as readings; news documents; mentions by L-3; "named together" edges | News and reportings | The Triage and L-3 trials; decision 3 |
+| 3 | XBRL figures as readings; news documents; mentions by L-3; "named together" edges | News and reportings | Routing rules by code; the L-3 trial; decision 3 |
 | 4 | Stated edges from SEC 10-K text and news; provisional nodes; relation groups, version 1; merges by rule | News and reportings | The SEC contact; the L-1 trial; decisions 1, 5 and 9 |
 | 5 | Tone readings by L-2, forward; role nodes and their tone; "tone moves together" edges | Sentiment | Q-24, Q-25, Q-27; decision 8 |
 | 6 | Signal definitions per lens; the rung 0 composite, in shadow; strength and views | All three | The gold-set gates (Q-26); a spend cap; decisions 4, 6 and 7 |

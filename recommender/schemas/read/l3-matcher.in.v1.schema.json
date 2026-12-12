@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:market-mind:recommender:read:l3-matcher-in:v1",
+  "title": "L-3 Matcher input packet",
+  "description": "Built by code from the store as of the run (TB-2). One name, its sentence, and candidates from the ID map and the graph's nodes as of t. No internal data beyond public candidates.",
+  "type": "object",
+  "properties": {
+    "mention": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "sentence": {
+          "type": "string"
+        },
+        "paragraph": {
+          "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/paragraph"
+        },
+        "document_hash": {
+          "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/sha256"
+        }
+      },
+      "required": [
+        "name",
+        "sentence",
+        "paragraph",
+        "document_hash"
+      ],
+      "additionalProperties": false
+    },
+    "as_of": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/utc"
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "names": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "kind": {
+            "enum": [
+              "issuer",
+              "instrument",
+              "document",
+              "product",
+              "place",
+              "organisation",
+              "role",
+              "other"
+            ]
+          },
+          "descriptor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "enum": [
+              "id_map",
+              "graph"
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "names",
+          "kind",
+          "descriptor",
+          "source"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "mention",
+    "as_of",
+    "candidates"
+  ],
+  "additionalProperties": false
+}

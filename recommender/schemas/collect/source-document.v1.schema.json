@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:market-mind:recommender:collect:source-document:v1",
+  "title": "Source Document",
+  "description": "One external artefact as received (PRIM-002), written by a collector (C-01) behind TB-1. The bytes are stored by hash; this record describes them. Open-ended: metadata holds whatever the source gives.",
+  "type": "object",
+  "properties": {
+    "document_hash": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/sha256"
+    },
+    "source": {
+      "type": "string",
+      "description": "The collector's source key, such as sec.submissions or news.rss."
+    },
+    "origin": {
+      "type": "string",
+      "description": "Who published it: a publisher's domain or a filer key. Used to count independent receipts."
+    },
+    "url": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "form": {
+      "anyOf": [
+        {
+          "type": "string",
+          "description": "The source's own form or type, such as 10-K or 8-K."
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "title": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "language": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "media_type": {
+      "type": "string"
+    },
+    "published_at": {
+      "anyOf": [
+        {
+          "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/utc"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "retrieved_at": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/utc"
+    },
+    "knowable_at": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/utc"
+    },
+    "knowable_rule": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/rule_ref"
+    },
+    "recorded_at": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/utc"
+    },
+    "licence_ref": {
+      "type": "string",
+      "description": "The data admission record (C-18) with the terms read (ADR-0006)."
+    },
+    "bytes_ref": {
+      "type": "string",
+      "description": "The content-addressed object that holds the raw bytes (ADR-0003)."
+    },
+    "collector_version": {
+      "type": "string"
+    },
+    "run_id": {
+      "$ref": "urn:market-mind:recommender:common:defs:v1#/$defs/run_id"
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Open: anything else the source gives, such as SEC items, feed tags or the web template that found it."
+    }
+  },
+  "required": [
+    "document_hash",
+    "source",
+    "origin",
+    "media_type",
+    "retrieved_at",
+    "knowable_at",
+    "knowable_rule",
+    "recorded_at",
+    "licence_ref",
+    "bytes_ref",
+    "collector_version",
+    "run_id"
+  ],
+  "additionalProperties": false
+}

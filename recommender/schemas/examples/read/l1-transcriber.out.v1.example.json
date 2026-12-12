@@ -1,0 +1,54 @@
+{
+  "fields": [
+    {
+      "field": "major_customer",
+      "status": "found",
+      "paragraph": "p7",
+      "quote": "Acme supplies display panels to Northwind Retail."
+    },
+    {
+      "field": "fiscal_year_end",
+      "status": "not_found",
+      "paragraph": null,
+      "quote": null
+    }
+  ],
+  "mentions": [
+    {
+      "paragraph": "p7",
+      "name": "Northwind Retail",
+      "descriptor": null,
+      "kind_guess": "issuer"
+    },
+    {
+      "paragraph": "p8",
+      "name": "the Hsinchu panel plant",
+      "descriptor": "our sole source of glass substrates",
+      "kind_guess": "place"
+    }
+  ],
+  "relations": [
+    {
+      "paragraph": "p7",
+      "sentence": "Acme supplies display panels to Northwind Retail.",
+      "from_name": "Acme",
+      "phrase": "supplies display panels to",
+      "to_name": "Northwind Retail"
+    }
+  ],
+  "roles": [
+    {
+      "paragraph": "p9",
+      "role_phrase": "chief executive officer",
+      "of_name": "Acme"
+    }
+  ],
+  "attributes": [
+    {
+      "paragraph": "p2",
+      "name": "Acme",
+      "phrase": "headquartered in",
+      "quote": "Austin, Texas"
+    }
+  ]
+}

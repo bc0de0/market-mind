@@ -1,0 +1,38 @@
+{
+  "rule_version_id": "rv-graph-settings-001",
+  "rule_id": "graph-settings",
+  "version": 1,
+  "status": "proposed",
+  "author_actor_id": "actor-owner",
+  "approved_by": null,
+  "approved_at": null,
+  "established_receipts": 3,
+  "dormant_days": 365,
+  "half_life_days": 180,
+  "view_floor": 1.0,
+  "named_together": {
+    "scope": "paragraph",
+    "independent_documents": 3,
+    "window_days": 90
+  },
+  "prices_move_together": {
+    "measure": "market_net_correlation",
+    "window": {
+      "length": 120,
+      "unit": "trading_days"
+    },
+    "enter": 0.6,
+    "leave": 0.5
+  },
+  "tone_moves_together": {
+    "window": {
+      "length": 26,
+      "unit": "weeks"
+    },
+    "min_weeks_with_text": 10,
+    "enter": 0.6,
+    "leave": 0.5
+  },
+  "missing_lens_score": 0.5,
+  "min_lenses_present": 2
+}
