@@ -583,3 +583,15 @@ Interrupted by the owner before any work. Continued in #16.
 ### 2026-12-12 · #119
 
 > I have added a openrouter management key to .env, also add the models we are selecting to the env file and example env as well. We will evaluate the models we want to use after that
+
+### 2026-12-12 · #120
+
+> the architecture of the knowledge graph is wrong - the primitives are based on 3 factors - sentiment, historical data and news and reportings only - also the graph must be a self expanding graph without a fixed node schema and also we need a loose self discovery of the edges and relationships now give me the idea in easy to understand terms first before modifying tthe recommender
+
+### 2026-12-12 · #121
+
+> now change the recommender.md giving a broad outline and create another doc in root called knowledge-graph.md with this new design then push to dev
+
+### 2026-12-12 · #122
+
+> to answer the 3 questions - #1 yes #2 yes outcomes are part of historical data for elasped time never for forcasted or future dates #3 people are sentiment - good people give good vibes
