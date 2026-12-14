@@ -788,3 +788,47 @@ With a screenshot of the Cloudflare token summary. Account details in it are not
 ### 2026-12-13 · #159
 
 > keep it in the /recommender in repo root
+
+### 2026-12-14 · #160
+
+> good now the design as per last prompt
+
+### 2026-12-14 · #161
+
+> no code just reasoning
+
+### 2026-12-14 · #162
+
+> 1. Fix the input parameters
+> 2. Fix the universe
+> 3. define the services (routes)
+> 4. Job Creation - Once a day
+> 		i) collectors and data dump
+> 		ii) structure and storage
+> 		iii) run analytics to extract statistics and key figures
+> 		iv) reference historical data
+> 		v) factor in recent sentiment
+> 		vi) create the knowledge graph
+> 		vii) extract key insights
+> 5. define the api surface
+> 6. Run a test job for today with the best recommendations
+> 7. Check out the outcome in the coming days
+> 8. Create a feedback or loop mechanism
+>
+> this is how we should progresss - break the tasks in chuncks that can be picked by 3-4 teams in a doc called sprint.md in root for now
+
+### 2026-12-14 · #163
+
+> show the current build process the target dir and how it is done and then explain how we can create docker instances of the same build for better orchestration
+
+### 2026-12-14 · #164
+
+> explain in easy terms the current state of .venv and the build that runs dont include the ci checks yet and then the docker part we want api, recommender and response-creater as 3 services in 3 docker instances
+
+### 2026-12-14 · #165
+
+> We want to do the following - 1) santify the main (production branch) that means pick the production files that pass CI to merge to main only disregarding docs and other unessential files 2) builds are 100% dockerized only no local builds 3) Dev CI and main CI as different classes of tests and CD on main only create a document called infra.md in root with this plan of action in easy action steps
+
+### 2026-12-14 · #166
+
+> yes commit, push and open the PR into dev
